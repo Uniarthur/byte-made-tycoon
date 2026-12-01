@@ -940,7 +940,7 @@ function eventsHour(){
     for(const[k,E]of opts){r-=E.w;if(r<=0){startEvent(k);break}}
     S.evCool=10;
   }
-  if(S.day>=2&&Math.random()<.025&&!S.offers.some(o=>o.contra)&&!S.active.some(o=>o.contra)){
+  if(S.day>=2&&Math.random()<.04&&!S.offers.some(o=>o.contra)&&!S.active.some(o=>o.contra)){
     const o=newOffer('contra');toast(`Um ${o.client.toLowerCase()} deixou um bilhete: ${o.qty} ${ITEMS[o.item].n}, sem perguntas, ${fmt(o.pay)}.`);sfx('alert');
   }
   if(S.heat>.08&&Math.random()<S.heat*.035)inspection();
