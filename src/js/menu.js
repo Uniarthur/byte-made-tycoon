@@ -93,6 +93,8 @@ function deserialize(j){
   for(const w of o.workers){w.energy=w.energy??100;if(w.fem==null)w.fem=FEM_NAMES.has(w.name);if(typeof w.hs!=='string')w.hs=pick(w.fem?HAIR_F:HAIR_M);if(w.vest==null)w.vest=false;if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
+  migrateLayout(o);
+  o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }
 let saveChain=Promise.resolve();
@@ -105,8 +107,9 @@ function save(){
 }
 let inGame=false,prevSpeed=1;
 function demoState(){G3.actors.clear();
-  fresh({demo:true});S.money=99999;S.decor=new Set(['planta','rgb']);
-  const a=addWorker(1);a.task='pcb';const b=addWorker(2);b.task='cooler';b.lvl=1;
+  fresh({demo:true});S.money=99999;S.decor=new Set(['rgb']);
+  newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
+  const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
 }
 function showM(name){
   $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');

@@ -35,10 +35,13 @@ python3 build.py --check
 | `src/template.html` | Estrutura da página: painéis, barra de ferramentas, menus e telas. |
 | `src/styles.css` | Todo o visual da interface (cores, botões, painéis, celular). |
 | `src/js/core.js` | **Regras do jogo.** Preços, receitas, traços dos funcionários, esteiras, acessórios, eventos, conquistas, áreas da oficina, pedidos, como os funcionários trabalham e as contas da meia-noite. |
+| `src/js/layout.js` | Móveis (`FURN`), grade do piso, caminhos dos funcionários (A*), traçado das esteiras e a checagem de onde um móvel cabe. |
 | `src/js/ui.js` | Painéis e botões: pedidos, equipe, estoque, melhorias, pesquisa e o tutorial. |
 | `src/js/people.js` | Funcionários 3D low poly: corpo, uniforme ByteMade, cabelos e as poses animadas (andar, correr, sentar, digitar, bater palmas, carregar caixa). |
 | `src/js/gl.js` | Motor 3D (three.js) e modelos de caminhão, carros e árvores. |
 | `src/js/draw.js` | Desenho da oficina em perspectiva: piso, paredes, mesas, estante, esteiras, câmera e zoom. |
+| `src/js/trucks.js` | Caminhão de entrega e van do fornecedor que passam na rua. |
+| `src/js/build.js` | Modo Construir: catálogo, fantasma verde/vermelho, mover e vender móveis. |
 | `src/js/menu.js` | Som e música, saves, tela inicial, configurações e a linha que inicia o jogo. |
 | `models/` | Modelos 3D originais (`.glb`) e a licença deles. |
 
@@ -52,6 +55,8 @@ Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de
 - **Nova conquista:** adicione em `ACH` e a condição na função `checkAch()` (`core.js`).
 - **Novo corte de cabelo:** adicione o nome em `HAIR_M` ou `HAIR_F` e monte os blocos dele na função `hair()` (`people.js`).
 - **Mudar o uniforme:** cores `UNI`, `UNI_D` e `NAVY` no começo de `buildPeople()` (`people.js`).
+- **Novo móvel:** adicione em `FURN` (`layout.js`), em `FURN_ORDER` (`build.js`) e crie a função de desenho dele em `draw.js` (veja `drawSofa`).
+- **Contratos, rival e filiais:** final de `core.js` (`midnightExtras`, `rivalHour`, `openFranchise`, `CITIES`).
 - **Textos da interface:** a maioria está em `ui.js` e `template.html`.
 
 ## Fluxo de trabalho (branches e Pull Requests)
@@ -75,3 +80,7 @@ Não tente resolver esses dois arquivos na mão. Resolva os conflitos dos arquiv
 ## Licenças
 
 Os modelos 3D são de [Kenney](https://kenney.nl) e [Quaternius](https://quaternius.com), em domínio público (CC0); veja `models/NOTICE.txt`. O three.js é carregado de uma CDN e usa a licença MIT.
+
+## Checagem automática
+
+Todo PR roda `.github/workflows/check.yml`: confere se o `index.html` e o `models.js` foram gerados pelo `build.py` e se o JavaScript não tem erro de sintaxe. Se der vermelho, rode `python3 build.py`, faça commit dos arquivos gerados e envie de novo.

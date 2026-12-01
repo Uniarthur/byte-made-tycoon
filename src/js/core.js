@@ -1,5 +1,7 @@
 {
 const UW=18,UH=9,HOUR=3,BASE_T=3,WALK=2.9,GOAL=50000;
+const CITIES=['São Paulo','Curitiba','Belo Horizonte','Recife','Porto Alegre','Manaus'];
+const goalOf=()=>GOAL*2**(S.fr||0);
 const ITEMS={
   sil:{n:'Silício',c:'#8fa3c0',cost:4},
   cobre:{n:'Cobre',c:'#e0894a',cost:3},
@@ -58,13 +60,10 @@ const TECH={
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
   maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
 const DECOR={
-  planta:{n:'Plantas extras',cost:150,m:.04,d:'Deixam o ar mais leve.'},
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
-  tapete:{n:'Tapete fofinho',cost:250,m:.05,d:'Pé descalço liberado.'},
+  tapete:{n:'Tapetes antifadiga',cost:250,m:.05,d:'Embaixo de cada bancada.'},
   rgb:{n:'Luzes RGB',cost:450,m:.06,d:'Brilham à noite.'},
-  sofa:{n:'Sofá na copa',cost:600,m:.04,d:'Descanso 40% mais rápido.'},
-  ar:{n:'Ar-condicionado',cost:900,m:.04,d:'Anula a onda de calor.'},
-  aquario:{n:'Aquário',cost:1200,m:.08,d:'Peixinhos acalmam todo mundo.'}};
+  ar:{n:'Ar-condicionado',cost:900,m:.04,d:'Anula a onda de calor.'}};
 const EVENTS={
   falta:{n:'Falta de silício',d:'Silício custa 2,5x',h:36,w:3},
   promo:{n:'Promoção de cobre',d:'Cobre pela metade',h:24,w:3},
@@ -89,9 +88,7 @@ const ACH=[
   {id:'decor',n:'Decorador',d:'Compre 4 decorações.',r:{crate:1}},
   {id:'day10',n:'Sobrevivente',d:'Chegue ao dia 10.',r:{money:1000}},
   {id:'goal',n:'Império',d:'Chegue a $50.000.',r:{crate:3}}];
-const ZONES=[{x0:2.5,x1:7.5,cost:0,n:'Garagem'},{x0:7.5,x1:12.7,cost:1500,n:'Escritório'},{x0:12.7,x1:18,cost:4000,n:'Galpão'}];
-const SLOTS=[];[[3.75,6.25],[8.85,11.35],[14.1,16.6]].forEach((xs,z)=>[3.05,6.25].forEach((y,row)=>xs.forEach(x=>SLOTS.push({x,y,z,row}))));
-const SHELF={x:1.3,y:1.4},COPA={x:1.3,y:5.75};
+const ZONES=[{x0:2.5,x1:7.5,cost:0,n:'Garagem'},{x0:7.5,x1:12.5,cost:1500,n:'Escritório'},{x0:12.5,x1:18,cost:4000,n:'Galpão'}];
 const NAMES=['Ana','Beto','Caio','Duda','Enzo','Fê','Gabi','Hugo','Iara','Juca','Lia','Malu','Nico','Tati','Rafa','Bia'];
 const SKINS=['#f1c8a0','#dba57a','#b57a52','#8a5636','#5e3b25','#f5d6b8'],HAIRS=['#2b1d16','#141414','#5a3420','#a8743c','#d9b170','#7a2f22','#8c8c8c'],SHIRTS=['#3f5f8a','#2f6f6a','#6b4f7a','#8a3c33','#4b5563','#355e3b','#c26a2e'];
 const CLIENTS=['Loja Vitrine','PixelHouse','Lan House Turbo','Startup Nuvem','GameZone','Escola Aprender','TechMania','Data Center Sul','Clã dos Gamers','Montadora Byte','Fone Já'];
@@ -102,7 +99,6 @@ let S,U=50,uid=1,floaters=[];
 const fmt=n=>'$'+Math.round(n).toLocaleString('pt-BR');
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const lanes=row=>row?8.2:4.75;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- estado ---------- */
@@ -113,25 +109,24 @@ function fresh(o={}){
      auto:{sil:true,cobre:true,plast:true,alu:true},un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
+     contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
   S.st.sil=6;
-  const w=addWorker(0);w.task='wafer';w.trait='rapido';w.state='go';w.path=pathTo(w);S.sel=w.id;
+  const d0=defaultLayout();
+  const w=addWorker(d0.id);w.task='wafer';w.trait='rapido';w.state='go';w.path=pathTo(w);S.sel=w.id;
   newOffer();newOffer();
 }
 function addWorker(slot,machine){
   const used=new Set(S.workers.map(w=>w.name));
   const n=S.workers.filter(w=>w.machine).length+1;
   const name=machine?`Robô ${String(n).padStart(2,'0')}`:pick(NAMES.filter(n=>!used.has(n)))||'Novato';
-  const s=SLOTS[slot];
-  const w={id:uid++,name,slot,lvl:0,task:null,state:'idle',x:s.x,y:s.y+.95,path:[],carry:null,hold:null,next:null,ct:0,wait:null,face:1,energy:100,
+  const f=furnById(slot),s=f?deskSeat(f):{x:4,y:4};
+  const w={id:uid++,name,slot,lvl:0,task:null,state:'idle',x:s.x,y:s.y,path:[],carry:null,hold:null,next:null,ct:0,wait:null,face:1,energy:100,
     trait:machine?null:pick(Object.keys(TRAITS)),machine:!!machine,broken:false,
     skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(SHIRTS),fem:FEM_NAMES.has(name),hs:null,vest:Math.random()<.3,pants:pick(['#2e3a52','#3b3f47','#5d5546','#2f3d33']),ph:Math.random()*6};
   w.hs=pick(w.fem?HAIR_F:HAIR_M);
   S.workers.push(w);return w;
 }
-function seat(w){const s=SLOTS[w.slot];return{x:s.x,y:s.y+.95}}
-function pathTo(w){const s=SLOTS[w.slot],l=lanes(s.row);return[{x:s.x,y:l},{x:SHELF.x,y:l},{x:SHELF.x,y:SHELF.y}]}
-function pathBack(w){const s=SLOTS[w.slot],l=lanes(s.row);return[{x:SHELF.x,y:l},{x:s.x,y:l},seat(w)]}
 
 /* ---------- itens com qualidade ---------- */
 const isProd=k=>!!RECIPES[k];
@@ -165,54 +160,58 @@ function newOffer(kind){
     const top=bestProds()[0];o.item=item=top;pr=ITEMS[item].price;o.qty=qty=Math.max(2,Math.round(rnd(2,5)*Math.sqrt(15/pr)*2));
     o.dl=Math.round(qty*3*RECIPES[item].t*.7+8);o.pay=qty*pr*3;o.exp=5;o.streamer=true;o.client=pick(STREAMERS);
   }else if(S.rep>=3.5&&Math.random()<.2){o.vip=true;o.minQ=Math.random()<.6?1:2;o.pay*=o.minQ===1?1.8:3;o.qty=Math.max(2,Math.round(qty*.6));o.client+=' VIP'}
-  o.pay=Math.round(o.pay);S.offers.push(o);return o;
+  else if(kind!=='contra'&&kind!=='streamer'&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=8}
+  o.pay*=1+.15*(S.fr||0);o.pay=Math.round(o.pay);S.offers.push(o);return o;
 }
 function accept(o){
   S.offers=S.offers.filter(x=>x!==o);S.active.push({...o,left:o.dl});
+  if(o.contract){const c={id:uid++,client:o.client,item:o.item,qty:o.qty,dl:o.dl,pay:o.pay,minQ:o.minQ,next:S.day+3,streak:0,fails:0};S.contracts.push(c);S.active[S.active.length-1].cid=c.id;toast(`Contrato fechado com ${o.client}: o mesmo pedido volta a cada 3 dias, pagando mais a cada entrega seguida.`)}
   if(o.contra){S.heat=Math.min(1,S.heat+.15);toast('Pedido aceito. A polícia ficou um pouco mais desconfiada…');sfx('alert')}
   ui();
 }
 function deliver(id){
   const o=S.active.find(o=>o.id===id);if(!o||!takeIt(o.item,o.qty,o.minQ||0))return;
-  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);S.stats.del++;S.cheer=2.5;
+  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);
+  {const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak++;c.fails=0}}
+  S.workers.forEach(w=>{if(!w.machine&&Math.random()<.35)say(w,pick(['Entregue!','Mais um cliente feliz','Bora!','Foi!']))});S.stats.del++;S.cheer=2.5;spawnTruck('deliv',o.contra?'Carga discreta':o.client);
   if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.vip||o.streamer?.35:.2));
   if((o.vip||o.contra||o.streamer)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
   floaters.push({x:1.3,y:7.9,txt:'+'+fmt(o.pay),col:'#2fb67c',life:1.4});sfx('coin');
   toast(`${o.client} recebeu ${o.qty} ${ITEMS[o.item].n} e pagou ${fmt(o.pay)}!`);ui();
 }
 function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
-function buy(k,n){const c=n*rawCost(k);if(S.money<c)return;S.money-=c;addIt(k,n);sfx('click');ui()}
+function buy(k,n){n=Math.min(n,stockRoom());if(n<=0){fullWarn(true);return}const c=n*rawCost(k);if(S.money<c)return;S.money-=c;addIt(k,n);sfx('click');spawnTruck('supply');ui()}
 function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
 const fxOf=(w,type)=>w.belt?w.belt.acc.reduce((s,a)=>s+(a&&a.type===type?ACC[type].fx[a.rar]:0),0):0;
 const beltOK=w=>!!(w.belt&&!w.belt.jam&&!hasEv('apagao'));
 const beltSpd=w=>BELTS[w.belt.tier].spd*(1+fxOf(w,'turbo'));
-const morale=()=>Math.min(.4,[...S.decor].reduce((a,k)=>a+DECOR[k].m,0));
+const morale=()=>Math.min(.4,[...S.decor].reduce((a,k)=>a+(DECOR[k]?DECOR[k].m:0),0)+S.furn.reduce((a,f)=>a+(FURN[f.t].m||0),0));
 function craftSpd(w){
   if(w.machine)return MACH.spd;
   const tr={rapido:1.25,preg:.85,perf:.9}[w.trait]||1;
   return LV[w.lvl].spd*(1+.1*S.up.cafe)*tr*(w.energy<25?.8:1);
 }
 const walkSpd=w=>WALK*LV[w.lvl].spd*(1+.25*S.up.tenis)*(w.trait==='atleta'?1.35:1);
-const salary=w=>w.machine?0:LV[w.lvl].sal+(w.trait==='desas'?-10:0);
+const salary=w=>w.machine?0:LV[w.lvl].sal+(w.trait==='desas'?-10:0)+(w.raise||0);
 const unitT=task=>BASE_T*RECIPES[task].t;
-function beltPath(w){const s=SLOTS[w.slot],bl=s.row?8.38:5.1;return[{x:.95,y:.95},{x:.95,y:bl},{x:s.x-1.25,y:bl},{x:s.x-1.25,y:s.y+.25}]}
 const pathLen=P=>P.slice(1).reduce((a,p,i)=>a+Math.hypot(p.x-P[i].x,p.y-P[i].y),0);
 function ptAt(P,d){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(d<=L){const k=L?d/L:0;return{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}d-=L}return P[P.length-1]}
 function tryPick(w,viaBelt){
   const R=RECIPES[w.task];let sets=(w.machine?MACH.bat:LV[w.lvl].bat)+(viaBelt?fxOf(w,'sensor'):0),lack=null;
   for(const[k,n]of Object.entries(R.in)){
     const miss=n*sets-S.st[k];
-    if(miss>0&&RAW.includes(k)&&S.auto[k]){const c=rawCost(k),can=Math.min(miss,Math.floor(S.money/c));S.money-=can*c;addIt(k,can)}
+    if(miss>0&&RAW.includes(k)&&S.auto[k]){const c=rawCost(k),can=Math.max(0,Math.min(miss,Math.floor(S.money/c),stockRoom()));S.money-=can*c;addIt(k,can);if(can>0)spawnTruck('supply')}
     const fit=Math.floor(S.st[k]/n);if(fit<sets){sets=fit;if(!fit&&!lack)lack=k}
   }
-  if(sets<1){w.wait=lack;return null}
+  if(sets<1){if(w.wait!==lack)say(w,`Cadê ${ITEMS[lack].n}?`);w.wait=lack;return null}
   for(const[k,n]of Object.entries(R.in))takeIt(k,n*sets);
   w.wait=null;return{task:w.task,sets,made:0,qs:[],d:0};
 }
 function retPkg(p){if(!p)return;const R=RECIPES[p.task];for(const k in R.in)addIt(k,R.in[k]*(p.sets-p.made));p.qs.forEach(q=>addIt(p.task,1,q))}
 function putOut(o){o.qs.forEach(q=>addIt(o.k,1,q))}
+let fullT=0;function fullWarn(now){if(now||performance.now()-fullT>25000){fullT=performance.now();toast('Estoque cheio! Venda peças ou compre outra estante no modo Construir.');sfx('bad')}}
 function refund(w){retPkg(w.hold);w.hold=null;retPkg(w.next);w.next=null;if(w.belt){w.belt.in.forEach(retPkg);w.belt.in=[]}if(w.carry){putOut(w.carry);w.carry=null}}
 function setTask(w,task){
   if(w.task===(task||null))return;
@@ -238,8 +237,8 @@ function stepBelt(w,dt){
   while(B.in.length&&B.in[0].d>=L){const p=B.in.shift();
     if(!w.hold&&w.state==='seat'){w.hold=p;w.state='work';w.ct=0}else w.next=p;
     if(Math.random()<BELTS[B.tier].jam*(1-Math.min(.95,fxOf(w,'rol')))){B.jam=true;sfx('bad');toast(`A esteira de ${w.name} travou! Clique em Consertar no card.`)}}
-  for(const p of B.out)p.d+=sp;
-  B.out=B.out.filter(p=>{if(p.d<L)return true;putOut(p);floaters.push({x:SHELF.x,y:SHELF.y-.6,txt:`+${p.qs.length} ${ITEMS[p.k].n}`,col:ITEMS[p.k].c,life:1,small:1});return false});
+  for(const p of B.out)p.d=Math.min(p.d+sp,L);
+  B.full=false;B.out=B.out.filter(p=>{if(p.d<L)return true;if(stockRoom()<p.qs.length){p.d=L;B.full=true;fullWarn();return true}putOut(p);{const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${p.qs.length} ${ITEMS[p.k].n}`,col:ITEMS[p.k].c,life:1,small:1})}return false});
 }
 function rollQ(w){
   if(w.machine)return Math.random()<.8?0:1;
@@ -247,18 +246,18 @@ function rollQ(w){
   const r=Math.random();return r<o?2:r<o+b?1:0;
 }
 function goBreak(w,fromShelf){
-  const s=SLOTS[w.slot],l=lanes(s.row);w.state='tobreak';
-  w.path=fromShelf?[{x:COPA.x,y:COPA.y}]:[{x:s.x,y:l},{x:COPA.x,y:l},{x:COPA.x,y:COPA.y}];
+  say(w,pick(['Preciso de um café','Pausa rápida!','Tô morto…','Café, por favor']));
+  w.state='tobreak';w.path=pathCopa(w);
 }
 function drain(w,dt,k=1){
   if(w.machine)return;
-  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1);
+  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1)*(w.sad>0?1.3:1)*(w.glad>0?.8:1);
   w.energy=Math.max(0,w.energy-r*dt);
 }
 function finishUnit(w){
   const h=w.hold;h.made++;
   if(w.trait==='desas'&&Math.random()<.08){floaters.push({x:w.x,y:w.y-1,txt:'Ops!',col:'#e5484d',life:1,small:1});sfx('bad')}
-  else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop')}
+  else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
     if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++}
   if(w.machine&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
 }
@@ -275,7 +274,8 @@ function stepWorker(w,dt){
       request(w,dt);break;
     case'go':drain(w,dt);if(walk(w,dt))w.state='shelf';break;
     case'shelf':
-      if(w.carry){const c=w.carry;putOut(c);floaters.push({x:SHELF.x,y:SHELF.y-.6,txt:`+${c.qs.length} ${ITEMS[c.k].n}`,col:ITEMS[c.k].c,life:1,small:1});w.carry=null}
+      w.full=false;if(w.carry&&stockRoom()<w.carry.qs.length){w.full=true;fullWarn();say(w,'Estoque lotado!');break}
+      if(w.carry){const c=w.carry;putOut(c);const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${c.qs.length} ${ITEMS[c.k].n}`,col:ITEMS[c.k].c,life:1,small:1});w.carry=null}
       if(w.energy<20&&!w.hold){goBreak(w,true);break}
       if(!w.task||beltOK(w)){w.state='back';w.path=pathBack(w);break}
       w.ct+=dt;if(w.ct<.25)break;w.ct=0;
@@ -293,10 +293,10 @@ function stepWorker(w,dt){
       break}
     case'tobreak':if(walk(w,dt)){w.state='break';w.face=1}break;
     case'break':
-      w.energy=Math.min(100,w.energy+9*dt*(1+.25*S.up.cafe)*(S.decor.has('sofa')?1.4:1));
-      if(w.energy>=98){const s=SLOTS[w.slot],l=lanes(s.row);
-        if(beltOK(w)||!w.task||w.next){w.state='back';w.path=[{x:COPA.x,y:l},{x:s.x,y:l},seat(w)]}
-        else{w.state='go';w.path=[{x:SHELF.x,y:SHELF.y}]}}
+      w.energy=Math.min(100,w.energy+9*dt*(1+.25*S.up.cafe)*(hasFurn('sofa')?1.4:1));
+      if(w.energy>=98){
+        if(beltOK(w)||!w.task||w.next){w.state='back';w.path=pathBack(w)}
+        else{w.state='go';w.path=pathTo(w)}}
       break;
   }
 }
@@ -324,6 +324,7 @@ function statusOf(w){
     if(hasEv('apagao'))return['Sem energia: queda de luz.',true];
     if(w.belt&&w.belt.jam)return['Esteira travada.',true];
     if(!w.task)return['Desligada. Escolha uma tarefa.',true];
+    if(w.belt&&w.belt.full)return['Estoque cheio: a esteira parou',true];
     if(w.state==='seat'&&w.wait)return[`Esperando ${ITEMS[w.wait].n} no estoque`,true];
     if(w.state==='work')return[`Montando ${ITEMS[w.hold.task].n} (${w.hold.made+1} de ${w.hold.sets})`,false];
     return['Esperando a esteira trazer as peças',false];
@@ -332,6 +333,7 @@ function statusOf(w){
   if(w.state==='break')return['No intervalo do café',false];
   if(w.belt&&w.belt.jam)return['Esteira travada! Voltou a andar.',true];
   if(!w.task&&(w.state==='idle'||w.state==='seat'))return['Sem tarefa. Escolha o que montar.',true];
+  if(w.state==='shelf'&&w.full)return['Estoque cheio! Esperando espaço',true];
   if((w.state==='shelf'||w.state==='seat')&&w.wait)return[`Esperando ${ITEMS[w.wait].n} no estoque`,true];
   if(w.state==='work')return[`Montando ${ITEMS[w.hold.task].n} (${w.hold.made+1} de ${w.hold.sets})`,false];
   if(w.state==='seat')return['Esperando a esteira trazer as peças',false];
@@ -372,7 +374,7 @@ function fix(w){
   toast(`${w.name} consertado.`);sfx('click');ui();
 }
 function installMachine(slot){
-  if(!S.tech.has('maq')||S.money<MACH.cost)return;const s=slot??freeSlot();if(s<0){toast('Não há mesa livre. Expanda a oficina!');return}
+  if(!S.tech.has('maq')||S.money<MACH.cost)return;const s=slot??freeSlot();if(s<0){toast('Não há bancada livre. Compre uma no modo Construir.');return}
   S.money-=MACH.cost;const w=addWorker(s,true);w.belt={tier:0,acc:[null],jam:false,in:[],out:[],ph:0};S.sel=w.id;
   toast(`${w.name} instalado! Já vem com uma esteira Comum. Escolha a tarefa.`);sfx('pop');ui();
 }
@@ -418,7 +420,7 @@ function marketHour(){
 function checkAch(){
   if(!S||S.demo)return;
   const W=S.workers,t={d1:S.stats.del>0,m1k:S.money>=1000,m10k:S.money>=10000,team4:W.length>=4,gpu:S.stats.gpu>0,pc:S.stats.pc>0,master:S.stats.master>0,
-    nowalk:W.length>=3&&W.every(w=>w.belt),leg:S.stats.leg>0,contra:S.stats.contra>0,robot:W.some(w=>w.machine),zone2:S.zone>=2,decor:S.decor.size>=4,day10:S.day>=10,goal:S.money>=GOAL};
+    nowalk:W.length>=3&&W.every(w=>w.belt),leg:S.stats.leg>0,contra:S.stats.contra>0,robot:W.some(w=>w.machine),zone2:S.zone>=2,decor:S.decor.size+S.furn.filter(f=>FURN[f.t].m).length>=4,day10:S.day>=10,goal:S.money>=GOAL||(S.fr||0)>0};
   for(const A of ACH)if(t[A.id]&&!S.ach.has(A.id)){S.ach.add(A.id);
     if(A.r.crate)S.free+=A.r.crate;if(A.r.money)S.money+=A.r.money;
     sfx('ach');showAch(A);header();if(S.tab==='mel')renderPane()}
@@ -436,20 +438,62 @@ function step(dt){
 function hourTick(){
   if(S.offers.length<1||(S.hour%3===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
-  for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
+  if(!S.demo)rivalHour();
+  for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
   if(!S.demo)eventsHour();marketHour();
   S.hour++;if(S.hour>=24){S.hour=0;S.day++;midnight();if(CFG.auto&&!S.over)save()}
-  if(!S.won&&S.money>=GOAL){S.won=true;over('Você virou um império!',`Chegou a ${fmt(S.money)} em ${S.day} dias. Pode continuar jogando.`,'Continuar')}
+  if(!S.won&&S.money>=goalOf()){S.won=true;const nc=CITIES[(S.fr||0)+1];over('Você virou um império!',`Chegou a ${fmt(S.money)} em ${S.day} dias.`+(nc?` Dá para abrir uma filial em ${nc}: você começa uma oficina nova do zero, mas mantém as pesquisas, as receitas e os acessórios, e todo pedido paga +15% pela marca conhecida. A meta dobra.`:' Você já está em todas as cidades!'),'Continuar aqui',nc?`Abrir filial em ${nc}`:null)}
   hourly();
 }
 function midnight(){
   const sal=S.workers.reduce((a,w)=>a+salary(w),0),rent=80+S.zone*70,pow=Math.round(S.workers.reduce((a,w)=>a+powerOf(w),0));
   const mult=DIFFS[S.diff??1].bills;S.money-=Math.round((sal+rent+pow)*mult);S.dayStart=S.money;S.heat=Math.max(0,S.heat-.04);
+  midnightExtras();
   toast(`Meia-noite: salários ${fmt(sal*mult)} + aluguel ${fmt(rent*mult)}${pow?` + luz ${fmt(pow*mult)}`:''}.`);
   if(S.money<0){if(!S.bail){S.bail=true;S.money+=1500;toast('O banco emprestou $1.500. Só acontece uma vez!')}
     else{S.over=true;sfx('bad');over('Faliu!',`A oficina fechou no dia ${S.day}. Dica: entregar pedidos paga bem mais que vender no mercado.`,'Recomeçar')}}
 }
-function over(t,p,b){if(S.demo)return;$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ov').classList.add('show');S.speed=0}
+function over(t,p,b,b2){if(S.demo)return;$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ovB2').textContent=b2||'';$('ovB2').hidden=!b2;$('ov').classList.add('show');S.speed=0}
 function toast(m){if(!CFG.tips||(S&&S.demo))return;const d=document.createElement('div');d.className='toast';d.textContent=m;$('toasts').prepend(d);
   while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)},5000)}
+
+/* ---------- contratos, rival, filial, aumentos ---------- */
+function say(w,t,force){if(!w||w.machine)return;const now=performance.now();if(!force&&w.sayT&&now-w.sayT<9000)return;w.sayT=now;w.say={t,life:3.2}}
+function rivalHour(){
+  const R=S.rival||(S.rival={rep:2.6,steal:0});
+  if(R.rep<=S.rep+.05)return;
+  const pool=S.offers.filter(o=>!o.contra&&!o.streamer&&!o.contract);
+  if(!pool.length||Math.random()>(R.rep-S.rep)*.12)return;
+  const o=pick(pool);S.offers=S.offers.filter(x=>x!==o);R.steal++;
+  toast(`A TechNova pegou o pedido de ${o.client}. Suba sua reputação para ganhar deles!`);
+}
+function midnightExtras(){
+  const R=S.rival||(S.rival={rep:2.6,steal:0});
+  const target=Math.min(4.6,2.6+S.day*.045+(S.fr||0)*.3);R.rep=Math.max(1,Math.min(5,R.rep+(target-R.rep)*.25+rnd(-.12,.12)));
+  for(const c of S.contracts||[]){if(S.day<c.next)continue;c.next=S.day+3;
+    const pay=Math.round(c.pay*(1+Math.min(.5,.1*c.streak)));
+    S.active.push({id:uid++,item:c.item,client:c.client,qty:c.qty,dl:c.dl,left:c.dl,pay,minQ:c.minQ,cid:c.id,exp:0});
+    toast(`Contrato: ${c.client} pediu de novo ${c.qty} ${ITEMS[c.item].n} (${fmt(pay)}${c.streak?`, sequência ${c.streak}`:''}).`)}
+  for(const w of S.workers){if(w.machine)continue;
+    w.days=(w.days||0)+1;if(w.sad>0)w.sad--;if(w.glad>0)w.glad--;
+    if(w.ask){w.askD=(w.askD||0)+1;if(w.askD>=2){answerRaise(w,false,true)}continue}
+    if(w.days>=6&&Math.random()<.3){w.ask=Math.max(5,Math.round(salary(w)*.2/5)*5);w.askD=0;say(w,'Posso falar com você?',true);toast(`${w.name} quer um aumento de ${fmt(w.ask)}/dia. Responda no card dele, na Equipe.`);sfx('alert')}}
+}
+function answerRaise(w,yes,silent){
+  if(!w||!w.ask)return;
+  if(yes){w.raise=(w.raise||0)+w.ask;w.glad=4;w.energy=Math.min(100,w.energy+25);say(w,'Valeu, chefe!',true);toast(`${w.name} ficou feliz com o aumento e vai cansar menos por uns dias.`)}
+  else{w.sad=3;say(w,silent?'Fui ignorado…':'Poxa…',true);
+    if(Math.random()<.2){toast(`${w.name} ficou chateado${silent?' por ser ignorado':''} e pediu demissão.`);quitWorker(w);w.ask=0;return}
+    toast(`${w.name} ficou chateado e vai render menos por uns dias.`)}
+  w.ask=0;w.days=0;w.askD=0;
+}
+function quitWorker(w){refund(w);if(w.belt)w.belt.acc.forEach(a=>a&&S.inv.push(a));S.workers=S.workers.filter(x=>x!==w);if(S.sel===w.id)S.sel=S.workers[0]?.id??null}
+function openFranchise(){
+  const fr=(S.fr||0)+1,city=CITIES[fr];if(!city)return;
+  const keep={tech:S.tech,un:S.un,inv:[...S.inv,...S.workers.flatMap(w=>w.belt?w.belt.acc.filter(Boolean):[])],ach:S.ach,stats:S.stats,diff:S.diff,slot:S.slot,day:S.day,free:S.free,rival:S.rival,mh:S.mh,mk:S.mk};
+  const tut=CFG.tutDone;CFG.tutDone=true;fresh({diff:keep.diff});CFG.tutDone=tut;
+  Object.assign(S,keep);S.rival={rep:Math.min(4.6,2.6+.3*fr),steal:0};S.fr=fr;S.city=fr;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
+  TRUCKS=[];G3.actors.clear();
+  toast(`Bem-vindo à filial de ${city}! Nova meta: ${fmt(goalOf())}.`);sfx('ach');
+}

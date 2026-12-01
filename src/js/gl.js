@@ -36,7 +36,7 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     const makePerson=buildPeople(THREE);
     G3.makeWorker=w=>makePerson(w);
     G3.play=(a,name,ts=1)=>setMode(a,name,ts);
-    G3.prop=(name,target,axis)=>{const g=G3.models[name];if(!g)return null;const o=g.scene.clone(true);o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const wrap=new THREE.Group();wrap.add(o);fit(o,target,axis);return wrap};
+    G3.prop=(name,target,axis)=>{const g=G3.models[name];if(!g)return null;const o=g.scene.clone(true);o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const wrap=new THREE.Group();wrap.userData.k=name;wrap.add(o);fit(o,target,axis);return wrap};
     G3.truck=G3.prop('delivery_van',3.2,'len')||G3.prop('truck',3.1,'len');
     try{G3.truck.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material._rec){const src=m.material.map.image,cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);const im=c2.getImageData(0,0,cv2.width,cv2.height),d=im.data;
       for(let i=0;i<d.length;i+=4){const r0=d[i],g0=d[i+1],b0=d[i+2],mx=Math.max(r0,g0,b0),mn=Math.min(r0,g0,b0);

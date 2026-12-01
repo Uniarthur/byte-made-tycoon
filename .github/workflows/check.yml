@@ -1,0 +1,26 @@
+name: Checar build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: index.html e models.js batem com src/
+        run: python3 build.py --check
+      - name: Sintaxe do JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open('index.html',encoding='utf-8').read()
+          js=re.findall(r'<script>(.*?)</script>',s,re.S)
+          open('/tmp/game.js','w',encoding='utf-8').write(max(js,key=len))
+          PY
+          node --check /tmp/game.js

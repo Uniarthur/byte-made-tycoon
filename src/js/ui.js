@@ -4,7 +4,7 @@ const dot=k=>`<span class="dot" style="background:${ITEMS[k].c}"></span>${ITEMS[
 const chip=k=>`<span class="chip" style="background:${ITEMS[k].c}">${ITEMS[k].n}</span>`;
 const rchip=r=>`<span class="chip" style="background:${RAR[r].c}">${RAR[r].n}</span>`;
 const qchip=q=>`<span class="chip" style="background:${QC[q]}">${q===1?'Boa ou melhor':'Obra-prima'}</span>`;
-const freeSlot=()=>SLOTS.findIndex((s,i)=>s.z<=S.zone&&!S.workers.some(w=>w.slot===i));
+const freeSlot=()=>{const f=furnOf('desk').find(d=>!S.workers.some(w=>w.slot===d.id));return f?f.id:-1};
 const selW=()=>S.workers.find(w=>w.id===S.sel)||S.workers[0];
 function spark(arr){const w=60,h=18,mn=.5,mx=1.75;const pts=arr.map((v,i)=>`${(i/(Math.max(1,arr.length-1)))*w},${h-(v-mn)/(mx-mn)*h}`).join(' ');
   const up=arr.length>1&&arr[arr.length-1]>=arr[arr.length-2];return`<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#2fb67c':'#e5484d'}" stroke-width="2" stroke-linejoin="round"/></svg>`}
@@ -15,12 +15,13 @@ const ICON={
   pes:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
   hire:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3-6.5 7-6.5 1.5 0 2.8.4 3.9 1"/><path d="M18 14v6M15 17h6"/></svg>',
   mach:'<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/><circle cx="12" cy="3.5" r="1"/></svg>',
+  build:'<svg viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l9-9M13 4l7 7-3 3-7-7z"/></svg>',
   exp:'<svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>'};
-const TABN={team:'Equipe',est:'Estoque',mel:'Melhorias',pes:'Pesquisa'};
+const TABN={team:'Equipe',est:'Estoque',mel:'Melhorias',pes:'Pesquisa',build:'Construir'};
 let lastMoney=null;
 function header(){
   const f=Math.round(S.rep*2)/2;$('sRep').textContent='★'.repeat(Math.floor(f))+(f%1?'½':'')+'☆'.repeat(5-Math.ceil(f));
-  $('sRepN').textContent=`Meta ${fmt(GOAL)}`;
+  $('sRepN').textContent=`Meta ${fmt(goalOf())}${S.fr?' · '+CITIES[S.city||0]:''}`;
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
@@ -29,18 +30,18 @@ function header(){
   renderToolbar();
 }
 function renderToolbar(){
-  const cap=SLOTS.filter(s=>s.z<=S.zone).length,nz=ZONES[S.zone+1],tot=Object.values(S.st).reduce((a,b)=>a+b,0);
+  const cap=furnOf('desk').length,nz=ZONES[S.zone+1],tot=Object.values(S.st).reduce((a,b)=>a+b,0);
   const bad=S.workers.filter(w=>(w.belt&&w.belt.jam)||w.broken).length;
   const T=(id,ic,label,sub,badge)=>`<button class="tool${S.tab===id&&drawerOpen?' on':''}" data-tool="${id}" aria-label="${label}">${ICON[ic]}${label}${sub!=null?`<small>${sub}</small>`:''}${badge?`<em>${badge}</em>`:''}</button>`;
-  $('toolbar').innerHTML=T('team','team','Equipe',`${S.workers.length}/${cap}`,bad||'')+T('est','est','Estoque',tot)+T('mel','mel','Melhorias',null,S.free||'')+T('pes','pes','Pesquisa')
+  $('toolbar').innerHTML=T('team','team','Equipe',`${S.workers.length}/${cap}`,bad||'')+T('est','est','Estoque',`${tot}/${capacity()}`,stockRoom()<=0?'!':'')+T('mel','mel','Melhorias',null,S.free||'')+T('pes','pes','Pesquisa')+T('build','build','Construir')
     +'<div class="tsep"></div>'
     +`<button class="tool act" id="hire" ${S.money<150||freeSlot()<0?'disabled':''}>${ICON.hire}Contratar<small>$150</small></button>`
     +(S.tech.has('maq')?`<button class="tool" id="machBtn" ${S.money<MACH.cost||freeSlot()<0?'disabled':''}>${ICON.mach}Máquina<small>${fmt(MACH.cost)}</small></button>`:'')
     +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
 }
 let drawerOpen=false;
-function openDrawer(tab){S.tab=tab;drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
-function closeDrawer(){drawerOpen=false;$('drawer').classList.remove('open');renderToolbar()}
+function openDrawer(tab){S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
+function closeDrawer(){drawerOpen=false;exitBuild();$('drawer').classList.remove('mini');$('drawer').classList.remove('open');renderToolbar()}
 function ui(){header();renderOrders();if(drawerOpen)renderPane();refresh()}
 function hourly(){header();renderOrders();if(drawerOpen&&S.tab==='est')renderPane();refresh()}
 function teamHTML(){
@@ -50,13 +51,14 @@ function teamHTML(){
     <div class="who">${w.machine?'<div class="av robo"><i></i></div>':`<div class="av" style="background:${w.skin}"><i style="background:${w.hair}"></i></div>`}
       <div><b>${esc(w.name)}</b><span class="lvl">${w.machine?`Máquina · luz ${fmt(MACH.pow)}/dia · ${MACH.bat} por vez`:`${LVN[w.lvl]} · ${fmt(salary(w))}/dia · ${LV[w.lvl].bat} por vez`}</span></div></div>
     ${T?`<span class="trait" style="--c:${T.c}" title="${T.d}">${T.n}<small>${T.d}</small></span>`:''}
+    ${w.ask?`<div class="raise"><span>Pediu aumento de <b>${fmt(w.ask)}/dia</b></span><div class="row"><button class="btn sm go" data-raise="${w.id}:1">Dar aumento</button><button class="btn sm" data-raise="${w.id}:0">Recusar</button></div></div>`:''}
     <div class="status" data-st></div><div class="bar"><i data-bar></i></div>
     ${w.machine?'':'<div class="en"><span>Energia</span><div class="ebar"><i data-en></i></div></div>'}
     <label class="task">Tarefa<select data-task="${w.id}">${opts(w)}</select></label>
     <div class="beltline"><span data-belt></span><button class="btn sm" data-mel="${w.id}">Esteira</button><button class="btn sm fix" data-fix="${w.id}">Consertar</button></div>
     <div class="row">${w.machine?'':nx?`<button class="btn sm" data-train="${w.id}">Treinar · ${fmt(nx.cost)}</button>`:'<span class="lvl">Nível máximo</span>'}<button class="btn sm" data-fire="${w.id}">${w.machine?'Vender · +'+fmt(MACH.cost/2):'Demitir'}</button></div></div>`}).join('');
-  const fs=freeSlot(),cap=SLOTS.filter(s=>s.z<=S.zone).length;
-  return`<div class="teamtop"><small>${S.workers.length} de ${cap} mesas ocupadas</small></div><div class="team">`+html+(fs>=0?`<button class="empty-slot" data-hireslot><span><b>Mesa vaga</b>Contratar alguém · $150</span></button>`:'')+'</div>';
+  const fs=freeSlot(),cap=furnOf('desk').length;
+  return`<div class="teamtop"><small>${S.workers.length} de ${cap} bancadas ocupadas</small></div><div class="team">`+html+(fs>=0?`<button class="empty-slot" data-hireslot><span><b>Bancada vaga</b>Contratar alguém · $150</span></button>`:'')+'</div>';
 }
 function renderTeam(){if(drawerOpen&&S.tab==='team')renderPane()}
 function renderSide(){renderOrders();if(drawerOpen)renderPane()}
@@ -64,22 +66,27 @@ function renderOrders(){
   const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length;
   if(!S.otab)S.otab='new';
   $('otabs').innerHTML=`<button data-otab="new" class="${S.otab==='new'?'on':''}">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:''}</button><button data-otab="act" class="${S.otab==='act'?'on':''}">Aceitos ${S.active.length}${ready?`<em>${ready} pronto${ready>1?'s':''}</em>`:''}</button>`;
-  $('ordersBody').innerHTML=S.otab==='act'
-    ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')
-    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 3 horas.</p>');
+  const Rv=S.rival||{rep:0},ahead=Rv.rep>S.rep+.05;
+  const rival=S.demo?'':`<div class="rival${ahead?' bad':''}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">vs</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span><small>${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}</small></div>`;
+  const ctr=(S.contracts||[]).length?'<h4 class="ctrh">Contratos</h4>'+S.contracts.map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join(''):'';
+  $('ordersBody').innerHTML=rival+(S.otab==='act'
+    ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
+    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 3 horas.</p>'));
 }
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
-  const tag=o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
     :`<b>${o.qty} un</b> · prazo <b>${o.dl}h</b> · paga <b>${fmt(o.pay)}</b> · some em ${o.exp}h`;
   const btns=active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`;
-  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
+  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
 }
 function renderPane(){
   let h='';$('drTitle').textContent=TABN[S.tab]||'';
   if(S.tab==='team'){h=teamHTML()}
+  else if(S.tab==='build'){h=buildHTML()}
   else if(S.tab==='est'){
+    {const u=stockTotal(),c=capacity(),pc=Math.min(100,Math.round(u/c*100));h+=`<div class="cap"><span>Ocupação do estoque <b>${u}/${c}</b> · ${furnOf('shelf').length} estante${furnOf('shelf').length>1?'s':''}</span><div class="hbar"><i style="width:${pc}%;background:${pc>=100?'#e5484d':pc>80?'#f2a541':'#2fb67c'}"></i></div>${pc>=90?'<small>Quase cheio: compre outra estante no modo Construir.</small>':''}</div>`}
     h+='<h3>Peças prontas</h3><p class="m">Preço de mercado muda toda hora. Venda quando a linha estiver verde.</p><table class="st">'+PRODS.filter(k=>S.un.has(k)).map(k=>{const q=S.q[k],mk=S.mk[k];
       return`<tr><td>${dot(k)}<br><span class="qs">${q.map((n,i)=>`<i style="background:${QC[i]}" title="${QN[i]}">${n}</i>`).join('')}</span></td><td class="mk">${fmt(sellPrice(k))}${spark(S.mh[k])}<small class="${mk>=1?'up':'dn'}">${mk>=1?'+':''}${Math.round((mk-1)*100)}%</small></td><td class="a"><button class="btn sm" data-sell="${k}">Vender <span data-val="${k}">${fmt(stockValue(k))}</span></button></td></tr>`}).join('')+'</table>';
     h+='<p class="m qleg">Qualidade: '+QN.map((n,i)=>`<span><i style="background:${QC[i]}"></i>${n}${i?` (x${QV[i]})`:''}</span>`).join(' ')+'</p>';
@@ -108,6 +115,7 @@ function renderPane(){
     h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req);return`<div class="rs${ok?'':' lock'}"><div><b>${T.n}</b><br><small>${T.d}</small></div>${ok?'<span class="pr">Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`}</div>`}).join('');
   }
   $('pane').innerHTML=h;
+  $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
 }
 function refresh(){
   $('sMoney').textContent=fmt(S.money);$('sMoney').style.color=S.money<100?'#ff7b6e':'';
@@ -136,7 +144,7 @@ function refresh(){
   checkAch();tutTick();
 }
 function hire(slot){
-  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as mesas estão ocupadas. Expanda a oficina!');return}
+  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.');return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 const W=id=>S.workers.find(w=>w.id===+id);
@@ -166,7 +174,10 @@ document.addEventListener('click',e=>{
   else if(d.up)upgrade(d.up);
   else if(d.decor)buyDecor(d.decor);
   else if(d.train){const w=W(d.train),nx=w&&LV[w.lvl+1];if(nx&&S.money>=nx.cost){S.money-=nx.cost;w.lvl++;toast(`${w.name} agora é ${LVN[w.lvl]}: mais rápido e leva mais peças por vez!`);sfx('pop');ui()}}
-  else if(d.fire){const w=W(d.fire);if(w){refund(w);if(w.belt)w.belt.acc.forEach(a=>a&&S.inv.push(a));if(w.machine)S.money+=MACH.cost/2;S.workers=S.workers.filter(x=>x!==w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
+  else if(d.fire){const w=W(d.fire);if(w){if(w.machine)S.money+=MACH.cost/2;quitWorker(w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
+  else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;closeDrawer();ui();save()}
+  else if(d.cancel){const c=S.contracts.find(c=>c.id===+d.cancel);if(c){S.contracts=S.contracts.filter(x=>x!==c);toast(`Contrato com ${c.client} cancelado. Os pedidos já aceitos continuam.`);renderOrders()}}
+  else if(d.raise){const[id,y]=d.raise.split(':');answerRaise(W(id),y==='1');ui()}
   else if(b.id==='ovB'){$('ov').classList.remove('show');if(S.over){newSlot=S.slot||1;newDiff=S.diff??1;startGame()}else{S.speed=1;ui()}}
 });
 document.addEventListener('change',e=>{
@@ -176,13 +187,14 @@ document.addEventListener('change',e=>{
   if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked}
 });
 document.addEventListener('keydown',e=>{if($('menu').classList.contains('show'))return;if(e.key===' '&&!['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();if(!S.over){S.speed=S.speed?0:1;header()}}});
+function deskAt(x,y){return furnOf('desk').find(f=>x>f.x-.1&&x<f.x+2.1&&y>f.y-.3&&y<f.y+2.1)}
 function clickWorld(x,y){
-  const i=SLOTS.findIndex(s=>Math.abs(x-s.x)<1.15&&y>s.y-1&&y<s.y+1.4);
-  if(i<0){const z=ZONES.findIndex(z=>x>=z.x0&&x<z.x1&&y>0&&y<UH);if(z>S.zone)toast(`Área bloqueada: expanda para ${ZONES[z].n} por ${fmt(ZONES[z].cost)}.`);return}
-  if(SLOTS[i].z>S.zone){toast(`Essa mesa fica no ${ZONES[SLOTS[i].z].n}. Expanda primeiro.`);return}
-  const w=S.workers.find(w=>w.slot===i);
+  if(BUILD.on){buildClick(x,y);return}
+  const d=deskAt(x,y);
+  if(!d){const z=ZONES.findIndex(z=>x>=z.x0&&x<z.x1&&y>0&&y<UH);if(z>S.zone)toast(`Área bloqueada: expanda para ${ZONES[z].n} por ${fmt(ZONES[z].cost)}.`);return}
+  const w=S.workers.find(w=>w.slot===d.id);
   if(w){S.sel=w.id;openDrawer('team');setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
-  else hire(i);
+  else hire(d.id);
 }
 
 /* ---------- tutorial ---------- */
