@@ -94,6 +94,8 @@ function deserialize(j){
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
+  if(!o.supply){o.supply=[];o.min={sil:10,cobre:10,plast:10,alu:10};if(Object.values(o.auto||{}).some(Boolean))o.tech.add('repo')}
+  o.supply.forEach(s=>{if(s.sent){s.sent=false;s.eta=1}});o.min=o.min||{sil:10,cobre:10,plast:10,alu:10};
   o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }

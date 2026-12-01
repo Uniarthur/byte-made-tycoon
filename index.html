@@ -387,6 +387,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .seg button[data-cfgpace]{padding:0 10px;white-space:nowrap;font-size:13px}
 /* interface proporcional à tela: fica menor em telas baixas/estreitas */
 @media (min-width:761px){.hud,.toolbar,.drawer,.zoom,.achpop,.toasts{zoom:var(--ui,.9)}}
+.st.raw td.a{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.st.raw .way{color:#2f5f9e;font-weight:700}
+.stp{display:inline-flex;align-items:center;gap:4px;margin-left:4px}.btn.xs{min-height:22px;min-width:22px;padding:0 6px;font-size:12px}
+.ways{background:#eef3fb;border:1px solid #c9d6ea;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px;color:#26324a}.ways div+div{margin-top:4px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -574,6 +577,7 @@ const GLOBAL={
 const TECH={
   esteira:{n:'Esteiras',d:'Libera as esteiras Comum e Rápida na aba Melhorias.',cost:600},
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
+  repo:{n:'Reposição automática',d:'O fornecedor repõe sozinho cada matéria-prima quando ela fica abaixo do mínimo que você escolher. Ainda chega de van.',cost:400},
   maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
 const DECOR={
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
@@ -622,12 +626,12 @@ function fresh(o={}){
   const diff=o.diff??1;
   S={diff,demo:!!o.demo,slot:null,money:DIFFS[diff].money,hour:8,day:1,rep:2.5,zone:0,workers:[],
      st:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0])),q:Object.fromEntries(PRODS.map(k=>[k,[0,0,0]])),
-     auto:{sil:true,cobre:true,plast:true,alu:true},un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
+     auto:{sil:false,cobre:false,plast:false,alu:false},min:{sil:10,cobre:10,plast:10,alu:10},supply:[],un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
      contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
-  S.st.sil=6;S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
+  Object.assign(S.st,{sil:10,cobre:4,plast:4,alu:2});S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
   newOffer();newOffer();
 }
 function addWorker(slot,machine){
@@ -694,7 +698,33 @@ function deliver(id){
   toast(`${o.client} recebeu ${o.qty} ${ITEMS[o.item].n} e pagou ${fmt(o.pay)}!`);ui();
 }
 function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
-function buy(k,n){n=Math.min(n,stockRoom());if(n<=0){fullWarn(true);return}const c=n*rawCost(k);if(S.money<c)return;S.money-=c;addIt(k,n);sfx('click');spawnTruck('supply');ui()}
+/* ---------- fornecedor: a matéria-prima chega de van, umas horas depois do pedido ---------- */
+const SUP_ETA=2;
+const pendingOf=k=>(S.supply||[]).reduce((a,o)=>a+(o.items[k]||0),0);
+const pendingTotal=()=>RAW.reduce((a,k)=>a+pendingOf(k),0);
+const freeRoom=()=>stockRoom()-pendingTotal();
+const bulkPrice=(k,n)=>Math.round(rawCost(k)*n*(n>=30?.85:1));
+function orderRaw(k,n,auto){
+  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.');return false}
+  const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`);return false}
+  S.money-=c;S.stats.orders=(S.stats.orders||0)+1;
+  let o=S.supply.find(o=>!o.sent&&o.eta>=SUP_ETA);if(!o){o={id:uid++,items:{},eta:SUP_ETA,sent:false};S.supply.push(o)}
+  o.items[k]=(o.items[k]||0)+n;
+  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${SUP_ETA} horas.`);sfx('click');ui()}
+  return true;
+}
+function buy(k,n){return orderRaw(k,n)}
+function supplyHour(){
+  if(S.tech.has('repo'))for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,mn*2-have),true)}
+  for(const o of S.supply){if(o.sent)continue;o.eta--;if(o.eta<=0){o.sent=true;if(S.demo)deliverSupply([o.id]);else spawnTruck('supply',null,o.id)}}
+}
+function deliverSupply(ids){
+  for(const id of ids){const o=S.supply.find(o=>o.id===id);if(!o)continue;S.supply=S.supply.filter(x=>x!==o);
+    let tx=[];for(const[k,n]of Object.entries(o.items)){addIt(k,n);tx.push(`${n} ${ITEMS[k].n}`)}
+    floaters.push({x:1.3,y:UH-1,txt:'+'+tx.join(', '),col:'#2f5f9e',life:1.4,small:1})}
+  if(drawerOpen&&S.tab==='est')renderPane();
+}
+let lackT=0;function lackWarn(k){if(S.tech.has('repo')&&S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! Peça mais ao fornecedor na aba Estoque.`);sfx('alert')}}
 function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
@@ -716,10 +746,9 @@ function tryPick(w,viaBelt){
   const R=RECIPES[w.task];let sets=(w.machine?MACH.bat:LV[w.lvl].bat)+(viaBelt?fxOf(w,'sensor'):0),lack=null;
   for(const[k,n]of Object.entries(R.in)){
     const miss=n*sets-S.st[k];
-    if(miss>0&&RAW.includes(k)&&S.auto[k]){const c=rawCost(k),can=Math.max(0,Math.min(miss,Math.floor(S.money/c),stockRoom()));S.money-=can*c;addIt(k,can);if(can>0)spawnTruck('supply')}
     const fit=Math.floor(S.st[k]/n);if(fit<sets){sets=fit;if(!fit&&!lack)lack=k}
   }
-  if(sets<1){if(w.wait!==lack)say(w,`Cadê ${ITEMS[lack].n}?`);w.wait=lack;return null}
+  if(sets<1){if(w.wait!==lack)say(w,`Cadê ${ITEMS[lack].n}?`);w.wait=lack;if(RAW.includes(lack))lackWarn(lack);return null}
   for(const[k,n]of Object.entries(R.in))takeIt(k,n*sets);
   w.wait=null;return{task:w.task,sets,made:0,qs:[],d:0};
 }
@@ -954,6 +983,7 @@ function hourTick(){
   if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
+  supplyHour();
   for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
   if(!S.demo)eventsHour();marketHour();
@@ -1028,14 +1058,14 @@ function setupCheck(){
 const CELL=.5,GW=Math.round(UW/CELL),GH=Math.round(UH/CELL);
 const FURN={
   desk:{n:'Bancada',w:4,h:4,cost:120,d:'Lugar para um funcionário ou uma máquina.'},
-  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 40 peças. O estoque soma todas as estantes.'},
+  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 60 peças. O estoque soma todas as estantes.'},
   copa:{n:'Copa',w:2,h:2,cost:250,d:'Cafeteira onde a equipe descansa. Mais copas, menos fila.'},
   planta:{n:'Planta',w:2,h:2,cost:60,m:.015,d:'+1,5% de ânimo cada.'},
   vending:{n:'Máquina de lanches',w:2,h:2,cost:200,m:.03,d:'+3% de ânimo.'},
   sofa:{n:'Sofá',w:2,h:2,cost:400,m:.03,d:'+3% de ânimo e descanso 40% mais rápido.'},
   aquario:{n:'Aquário',w:4,h:2,cost:900,m:.06,d:'+6% de ânimo.'}
 };
-const SHELF_CAP=40,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
+const SHELF_CAP=60,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
 const furnOf=t=>S.furn.filter(f=>f.t===t);
 const furnById=id=>S.furn.find(f=>f.id===id);
 const hasFurn=t=>S.furn.some(f=>f.t===t);
@@ -1263,7 +1293,10 @@ function renderPane(){
     h+='<h3>Peças prontas</h3><p class="m">Preço de mercado muda toda hora. Venda quando a linha estiver verde.</p><table class="st">'+PRODS.filter(k=>S.un.has(k)).map(k=>{const q=S.q[k],mk=S.mk[k];
       return`<tr><td>${dot(k)}<br><span class="qs">${q.map((n,i)=>`<i style="background:${QC[i]}" title="${QN[i]}">${n}</i>`).join('')}</span></td><td class="mk">${fmt(sellPrice(k))}${spark(S.mh[k])}<small class="${mk>=1?'up':'dn'}">${mk>=1?'+':''}${Math.round((mk-1)*100)}%</small></td><td class="a"><button class="btn sm" data-sell="${k}">Vender <span data-val="${k}">${fmt(stockValue(k))}</span></button></td></tr>`}).join('')+'</table>';
     h+='<p class="m qleg">Qualidade: '+QN.map((n,i)=>`<span><i style="background:${QC[i]}"></i>${n}${i?` (x${QV[i]})`:''}</span>`).join(' ')+'</p>';
-    h+='<h3 style="margin-top:14px">Matéria-prima</h3><table class="st">'+RAW.map(k=>`<tr><td>${dot(k)}<br><label class="tg"><input type="checkbox" data-auto="${k}" ${S.auto[k]?'checked':''}>compra automática</label></td><td class="n" data-cnt="${k}">${S.st[k]}</td><td class="a"><button class="btn sm" data-buy="${k}">+10 · ${fmt(rawCost(k)*10)}</button></td></tr>`).join('')+'</table>';
+    {const repo=S.tech.has('repo');
+    h+=`<h3 style="margin-top:14px">Matéria-prima</h3><p class="m">Pedidos chegam de van em ${SUP_ETA} horas. Pedindo 30 de uma vez sai 15% mais barato. Espaço livre: <b>${Math.max(0,freeRoom())}</b>.</p><table class="st raw">`+RAW.map(k=>{const pend=pendingOf(k);return`<tr><td>${dot(k)}${pend?`<br><small class="way">+${pend} a caminho</small>`:''}${repo?`<br><label class="tg"><input type="checkbox" data-auto="${k}" ${S.auto[k]?'checked':''}>repor abaixo de</label> <span class="stp"><button class="btn xs" data-min="${k}:-5">−</button><b>${S.min[k]||10}</b><button class="btn xs" data-min="${k}:5">+</button></span>`:''}</td><td class="n" data-cnt="${k}">${S.st[k]}</td><td class="a"><button class="btn sm" data-order="${k}:10">+10 · ${fmt(bulkPrice(k,10))}</button><button class="btn sm" data-order="${k}:30">+30 · ${fmt(bulkPrice(k,30))}</button></td></tr>`}).join('')+'</table>';
+    const ways=S.supply||[];if(ways.length)h+='<div class="ways">'+ways.map(o=>`<div><b>${o.sent?'Descarregando':`Chega em ${o.eta}h`}</b> · ${Object.entries(o.items).map(([k,n])=>`${n} ${ITEMS[k].n}`).join(', ')}</div>`).join('')+'</div>';
+    if(!repo)h+='<p class="m">Dica: a pesquisa <b>Reposição automática</b> faz os pedidos sozinha.</p>'}
   }else if(S.tab==='mel'){
     const w=selW();
     h+='<h3>Esteiras</h3>';
@@ -1310,7 +1343,7 @@ function refresh(){
   document.querySelectorAll('[data-up]').forEach(b=>b.disabled=S.money<GLOBAL[b.dataset.up].cost[S.up[b.dataset.up]]);
   document.querySelectorAll('[data-decor]').forEach(b=>b.disabled=S.money<DECOR[b.dataset.decor].cost);
   document.querySelectorAll('[data-crate]').forEach(b=>b.disabled=!S.free&&S.money<CRATE);
-  document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=S.money<rawCost(b.dataset.buy)*10);
+  document.querySelectorAll('[data-order]').forEach(b=>{const[k,n]=b.dataset.order.split(':');b.disabled=S.money<bulkPrice(k,+n)||freeRoom()<=0});
   document.querySelectorAll('[data-sell]').forEach(b=>b.disabled=!S.st[b.dataset.sell]);
   const hb=$('hire');if(hb)hb.disabled=S.money<150||freeSlot()<0;const mb=$('machBtn');if(mb)mb.disabled=S.money<MACH.cost||freeSlot()<0;
   const nz=ZONES[S.zone+1],eb=$('expand');if(nz&&eb)eb.disabled=S.money<nz.cost;
@@ -1336,7 +1369,8 @@ document.addEventListener('click',e=>{
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
   else if(d.dlv)deliver(+d.dlv);
   else if(d.sell)sellAll(d.sell);
-  else if(d.buy)buy(d.buy,10);
+  else if(d.order){const[k,n]=d.order.split(':');orderRaw(k,+n)}
+  else if(d.min){const[k,dv]=d.min.split(':');S.min[k]=Math.max(5,Math.min(40,(S.min[k]||10)+ +dv));renderPane()}
   else if(d.res)research(d.res);
   else if(d.tech)buyTech(d.tech);
   else if(d.tier!==undefined)buyBelt(W(d.belt),+d.tier);
@@ -1374,6 +1408,7 @@ function clickWorld(x,y){
 /* ---------- tutorial ---------- */
 const TUT=[
   {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
+  {t:()=>'A matéria-prima acaba! Na aba Estoque, peça mais ao fornecedor: a van chega em 2 horas e descarrega na expedição.',sel:'[data-tool="est"]',c:()=>(S.stats.orders||0)>0,skip:1},
   {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
   {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
   {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',sel:'#hire',c:()=>S.workers.length>=2},
@@ -2089,11 +2124,11 @@ const LANE_IN=UH+2.65;
    a carga passa por uma esteira de roletes em L até a porta */
 const REAR_X=3.0,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
 const RAMP=[{x:REAR_X-.15,y:CURB},{x:1.3,y:CURB},{x:1.3,y:UH-.5}];
-function spawnTruck(kind,client){
+function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
   const same=TRUCKS.find(v=>v.kind===kind&&v.client===client&&v.ph!=='out');
-  if(same){same.n=Math.min(6,same.n+2);if(same.ph==='stop')same.wait=Math.max(same.wait,1.5);return}
-  TRUCKS.push({kind,client,n:3,ph:'in',wait:0,x:-26-TRUCKS.length*4,y:LANE_IN,rot:Math.PI/2,path:[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB}],sp:5,liv:liveryOf(kind,client)});
+  if(same){same.n=Math.min(6,same.n+2);if(oid!=null)same.orders.push(oid);if(same.ph==='stop')same.wait=Math.max(same.wait,1.5);return}
+  TRUCKS.push({kind,client,orders:oid!=null?[oid]:[],n:3,ph:'in',wait:0,x:-26-TRUCKS.length*4,y:LANE_IN,rot:Math.PI/2,path:[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB}],sp:5,liv:liveryOf(kind,client)});
 }
 function stepTrucks(t){
   const dt=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?Math.min(2,S.speed):0);truckT=t;
@@ -2106,7 +2141,7 @@ function stepTrucks(t){
     v.path=onRoad?[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB},tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
   for(const v of TRUCKS){
     if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
-      if(v.wait<=0){v.ph='out';v.dock=false;v.path=[{x:UW+2.4,y:CURB},{x:UW+5.2,y:LANE_IN},{x:UW+28,y:LANE_IN}]}continue}
+      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.path=[{x:UW+2.4,y:CURB},{x:UW+5.2,y:LANE_IN},{x:UW+28,y:LANE_IN}]}continue}
     const last=v.path.length===1;let d=v.sp*dt*(last&&v.ph==='in'?Math.max(.25,Math.min(1,Math.hypot(v.path[0].x-v.x,v.path[0].y-v.y)/2.5)):1);
     while(d>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,L=Math.hypot(dx,dy);
       if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*5)}
@@ -2347,6 +2382,8 @@ function deserialize(j){
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
+  if(!o.supply){o.supply=[];o.min={sil:10,cobre:10,plast:10,alu:10};if(Object.values(o.auto||{}).some(Boolean))o.tech.add('repo')}
+  o.supply.forEach(s=>{if(s.sent){s.sent=false;s.eta=1}});o.min=o.min||{sil:10,cobre:10,plast:10,alu:10};
   o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }

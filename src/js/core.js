@@ -61,6 +61,7 @@ const GLOBAL={
 const TECH={
   esteira:{n:'Esteiras',d:'Libera as esteiras Comum e Rápida na aba Melhorias.',cost:600},
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
+  repo:{n:'Reposição automática',d:'O fornecedor repõe sozinho cada matéria-prima quando ela fica abaixo do mínimo que você escolher. Ainda chega de van.',cost:400},
   maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
 const DECOR={
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
@@ -109,12 +110,12 @@ function fresh(o={}){
   const diff=o.diff??1;
   S={diff,demo:!!o.demo,slot:null,money:DIFFS[diff].money,hour:8,day:1,rep:2.5,zone:0,workers:[],
      st:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0])),q:Object.fromEntries(PRODS.map(k=>[k,[0,0,0]])),
-     auto:{sil:true,cobre:true,plast:true,alu:true},un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
+     auto:{sil:false,cobre:false,plast:false,alu:false},min:{sil:10,cobre:10,plast:10,alu:10},supply:[],un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
      contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
-  S.st.sil=6;S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
+  Object.assign(S.st,{sil:10,cobre:4,plast:4,alu:2});S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
   newOffer();newOffer();
 }
 function addWorker(slot,machine){
@@ -181,7 +182,33 @@ function deliver(id){
   toast(`${o.client} recebeu ${o.qty} ${ITEMS[o.item].n} e pagou ${fmt(o.pay)}!`);ui();
 }
 function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
-function buy(k,n){n=Math.min(n,stockRoom());if(n<=0){fullWarn(true);return}const c=n*rawCost(k);if(S.money<c)return;S.money-=c;addIt(k,n);sfx('click');spawnTruck('supply');ui()}
+/* ---------- fornecedor: a matéria-prima chega de van, umas horas depois do pedido ---------- */
+const SUP_ETA=2;
+const pendingOf=k=>(S.supply||[]).reduce((a,o)=>a+(o.items[k]||0),0);
+const pendingTotal=()=>RAW.reduce((a,k)=>a+pendingOf(k),0);
+const freeRoom=()=>stockRoom()-pendingTotal();
+const bulkPrice=(k,n)=>Math.round(rawCost(k)*n*(n>=30?.85:1));
+function orderRaw(k,n,auto){
+  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.');return false}
+  const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`);return false}
+  S.money-=c;S.stats.orders=(S.stats.orders||0)+1;
+  let o=S.supply.find(o=>!o.sent&&o.eta>=SUP_ETA);if(!o){o={id:uid++,items:{},eta:SUP_ETA,sent:false};S.supply.push(o)}
+  o.items[k]=(o.items[k]||0)+n;
+  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${SUP_ETA} horas.`);sfx('click');ui()}
+  return true;
+}
+function buy(k,n){return orderRaw(k,n)}
+function supplyHour(){
+  if(S.tech.has('repo'))for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,mn*2-have),true)}
+  for(const o of S.supply){if(o.sent)continue;o.eta--;if(o.eta<=0){o.sent=true;if(S.demo)deliverSupply([o.id]);else spawnTruck('supply',null,o.id)}}
+}
+function deliverSupply(ids){
+  for(const id of ids){const o=S.supply.find(o=>o.id===id);if(!o)continue;S.supply=S.supply.filter(x=>x!==o);
+    let tx=[];for(const[k,n]of Object.entries(o.items)){addIt(k,n);tx.push(`${n} ${ITEMS[k].n}`)}
+    floaters.push({x:1.3,y:UH-1,txt:'+'+tx.join(', '),col:'#2f5f9e',life:1.4,small:1})}
+  if(drawerOpen&&S.tab==='est')renderPane();
+}
+let lackT=0;function lackWarn(k){if(S.tech.has('repo')&&S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! Peça mais ao fornecedor na aba Estoque.`);sfx('alert')}}
 function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
@@ -203,10 +230,9 @@ function tryPick(w,viaBelt){
   const R=RECIPES[w.task];let sets=(w.machine?MACH.bat:LV[w.lvl].bat)+(viaBelt?fxOf(w,'sensor'):0),lack=null;
   for(const[k,n]of Object.entries(R.in)){
     const miss=n*sets-S.st[k];
-    if(miss>0&&RAW.includes(k)&&S.auto[k]){const c=rawCost(k),can=Math.max(0,Math.min(miss,Math.floor(S.money/c),stockRoom()));S.money-=can*c;addIt(k,can);if(can>0)spawnTruck('supply')}
     const fit=Math.floor(S.st[k]/n);if(fit<sets){sets=fit;if(!fit&&!lack)lack=k}
   }
-  if(sets<1){if(w.wait!==lack)say(w,`Cadê ${ITEMS[lack].n}?`);w.wait=lack;return null}
+  if(sets<1){if(w.wait!==lack)say(w,`Cadê ${ITEMS[lack].n}?`);w.wait=lack;if(RAW.includes(lack))lackWarn(lack);return null}
   for(const[k,n]of Object.entries(R.in))takeIt(k,n*sets);
   w.wait=null;return{task:w.task,sets,made:0,qs:[],d:0};
 }
@@ -441,6 +467,7 @@ function hourTick(){
   if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
+  supplyHour();
   for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
   if(!S.demo)eventsHour();marketHour();

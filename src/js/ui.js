@@ -90,7 +90,10 @@ function renderPane(){
     h+='<h3>Peças prontas</h3><p class="m">Preço de mercado muda toda hora. Venda quando a linha estiver verde.</p><table class="st">'+PRODS.filter(k=>S.un.has(k)).map(k=>{const q=S.q[k],mk=S.mk[k];
       return`<tr><td>${dot(k)}<br><span class="qs">${q.map((n,i)=>`<i style="background:${QC[i]}" title="${QN[i]}">${n}</i>`).join('')}</span></td><td class="mk">${fmt(sellPrice(k))}${spark(S.mh[k])}<small class="${mk>=1?'up':'dn'}">${mk>=1?'+':''}${Math.round((mk-1)*100)}%</small></td><td class="a"><button class="btn sm" data-sell="${k}">Vender <span data-val="${k}">${fmt(stockValue(k))}</span></button></td></tr>`}).join('')+'</table>';
     h+='<p class="m qleg">Qualidade: '+QN.map((n,i)=>`<span><i style="background:${QC[i]}"></i>${n}${i?` (x${QV[i]})`:''}</span>`).join(' ')+'</p>';
-    h+='<h3 style="margin-top:14px">Matéria-prima</h3><table class="st">'+RAW.map(k=>`<tr><td>${dot(k)}<br><label class="tg"><input type="checkbox" data-auto="${k}" ${S.auto[k]?'checked':''}>compra automática</label></td><td class="n" data-cnt="${k}">${S.st[k]}</td><td class="a"><button class="btn sm" data-buy="${k}">+10 · ${fmt(rawCost(k)*10)}</button></td></tr>`).join('')+'</table>';
+    {const repo=S.tech.has('repo');
+    h+=`<h3 style="margin-top:14px">Matéria-prima</h3><p class="m">Pedidos chegam de van em ${SUP_ETA} horas. Pedindo 30 de uma vez sai 15% mais barato. Espaço livre: <b>${Math.max(0,freeRoom())}</b>.</p><table class="st raw">`+RAW.map(k=>{const pend=pendingOf(k);return`<tr><td>${dot(k)}${pend?`<br><small class="way">+${pend} a caminho</small>`:''}${repo?`<br><label class="tg"><input type="checkbox" data-auto="${k}" ${S.auto[k]?'checked':''}>repor abaixo de</label> <span class="stp"><button class="btn xs" data-min="${k}:-5">−</button><b>${S.min[k]||10}</b><button class="btn xs" data-min="${k}:5">+</button></span>`:''}</td><td class="n" data-cnt="${k}">${S.st[k]}</td><td class="a"><button class="btn sm" data-order="${k}:10">+10 · ${fmt(bulkPrice(k,10))}</button><button class="btn sm" data-order="${k}:30">+30 · ${fmt(bulkPrice(k,30))}</button></td></tr>`}).join('')+'</table>';
+    const ways=S.supply||[];if(ways.length)h+='<div class="ways">'+ways.map(o=>`<div><b>${o.sent?'Descarregando':`Chega em ${o.eta}h`}</b> · ${Object.entries(o.items).map(([k,n])=>`${n} ${ITEMS[k].n}`).join(', ')}</div>`).join('')+'</div>';
+    if(!repo)h+='<p class="m">Dica: a pesquisa <b>Reposição automática</b> faz os pedidos sozinha.</p>'}
   }else if(S.tab==='mel'){
     const w=selW();
     h+='<h3>Esteiras</h3>';
@@ -137,7 +140,7 @@ function refresh(){
   document.querySelectorAll('[data-up]').forEach(b=>b.disabled=S.money<GLOBAL[b.dataset.up].cost[S.up[b.dataset.up]]);
   document.querySelectorAll('[data-decor]').forEach(b=>b.disabled=S.money<DECOR[b.dataset.decor].cost);
   document.querySelectorAll('[data-crate]').forEach(b=>b.disabled=!S.free&&S.money<CRATE);
-  document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=S.money<rawCost(b.dataset.buy)*10);
+  document.querySelectorAll('[data-order]').forEach(b=>{const[k,n]=b.dataset.order.split(':');b.disabled=S.money<bulkPrice(k,+n)||freeRoom()<=0});
   document.querySelectorAll('[data-sell]').forEach(b=>b.disabled=!S.st[b.dataset.sell]);
   const hb=$('hire');if(hb)hb.disabled=S.money<150||freeSlot()<0;const mb=$('machBtn');if(mb)mb.disabled=S.money<MACH.cost||freeSlot()<0;
   const nz=ZONES[S.zone+1],eb=$('expand');if(nz&&eb)eb.disabled=S.money<nz.cost;
@@ -163,7 +166,8 @@ document.addEventListener('click',e=>{
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
   else if(d.dlv)deliver(+d.dlv);
   else if(d.sell)sellAll(d.sell);
-  else if(d.buy)buy(d.buy,10);
+  else if(d.order){const[k,n]=d.order.split(':');orderRaw(k,+n)}
+  else if(d.min){const[k,dv]=d.min.split(':');S.min[k]=Math.max(5,Math.min(40,(S.min[k]||10)+ +dv));renderPane()}
   else if(d.res)research(d.res);
   else if(d.tech)buyTech(d.tech);
   else if(d.tier!==undefined)buyBelt(W(d.belt),+d.tier);
@@ -201,6 +205,7 @@ function clickWorld(x,y){
 /* ---------- tutorial ---------- */
 const TUT=[
   {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
+  {t:()=>'A matéria-prima acaba! Na aba Estoque, peça mais ao fornecedor: a van chega em 2 horas e descarrega na expedição.',sel:'[data-tool="est"]',c:()=>(S.stats.orders||0)>0,skip:1},
   {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
   {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
   {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',sel:'#hire',c:()=>S.workers.length>=2},

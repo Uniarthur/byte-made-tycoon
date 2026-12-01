@@ -5,14 +5,14 @@
 const CELL=.5,GW=Math.round(UW/CELL),GH=Math.round(UH/CELL);
 const FURN={
   desk:{n:'Bancada',w:4,h:4,cost:120,d:'Lugar para um funcionário ou uma máquina.'},
-  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 40 peças. O estoque soma todas as estantes.'},
+  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 60 peças. O estoque soma todas as estantes.'},
   copa:{n:'Copa',w:2,h:2,cost:250,d:'Cafeteira onde a equipe descansa. Mais copas, menos fila.'},
   planta:{n:'Planta',w:2,h:2,cost:60,m:.015,d:'+1,5% de ânimo cada.'},
   vending:{n:'Máquina de lanches',w:2,h:2,cost:200,m:.03,d:'+3% de ânimo.'},
   sofa:{n:'Sofá',w:2,h:2,cost:400,m:.03,d:'+3% de ânimo e descanso 40% mais rápido.'},
   aquario:{n:'Aquário',w:4,h:2,cost:900,m:.06,d:'+6% de ânimo.'}
 };
-const SHELF_CAP=40,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
+const SHELF_CAP=60,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
 const furnOf=t=>S.furn.filter(f=>f.t===t);
 const furnById=id=>S.furn.find(f=>f.id===id);
 const hasFurn=t=>S.furn.some(f=>f.t===t);
