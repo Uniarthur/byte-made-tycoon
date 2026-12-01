@@ -427,3 +427,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tk.setup{margin-bottom:12px;border-color:#f2622a}.tk.setup ul{list-style:none;margin:8px 0 0;padding:0;display:flex;gap:12px;flex-wrap:wrap;font-weight:700}.tk.setup li.ok{color:#1f8a70}
 .tk.setup>b,.tk.bpick>b{display:block}
 .seg button[data-cfgpace]{padding:0 10px;white-space:nowrap;font-size:13px}
+/* interface proporcional à tela: fica menor em telas baixas/estreitas */
+@media (min-width:901px){.hud,.toolbar,.drawer,.zoom,.achpop,.toasts{zoom:var(--ui,.9)}}
+.st.raw td.a{display:flex;flex-direction:column;gap:4px;align-items:flex-end}.st.raw .way{color:#2f5f9e;font-weight:700}
+.stp{display:inline-flex;align-items:center;gap:4px;margin-left:4px}.btn.xs{min-height:22px;min-width:22px;padding:0 6px;font-size:12px}
+.ways{background:#eef3fb;border:1px solid #c9d6ea;border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px;color:#26324a}.ways div+div{margin-top:4px}

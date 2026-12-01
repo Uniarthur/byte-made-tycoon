@@ -5,14 +5,14 @@
 const CELL=.5,GW=Math.round(UW/CELL),GH=Math.round(UH/CELL);
 const FURN={
   desk:{n:'Bancada',w:4,h:4,cost:120,d:'Lugar para um funcionário ou uma máquina.'},
-  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 40 peças. O estoque soma todas as estantes.'},
+  shelf:{n:'Estante',w:4,h:2,cost:300,d:'Guarda até 60 peças. O estoque soma todas as estantes.'},
   copa:{n:'Copa',w:2,h:2,cost:250,d:'Cafeteira onde a equipe descansa. Mais copas, menos fila.'},
   planta:{n:'Planta',w:2,h:2,cost:60,m:.015,d:'+1,5% de ânimo cada.'},
   vending:{n:'Máquina de lanches',w:2,h:2,cost:200,m:.03,d:'+3% de ânimo.'},
   sofa:{n:'Sofá',w:2,h:2,cost:400,m:.03,d:'+3% de ânimo e descanso 40% mais rápido.'},
   aquario:{n:'Aquário',w:4,h:2,cost:900,m:.06,d:'+6% de ânimo.'}
 };
-const SHELF_CAP=40,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
+const SHELF_CAP=60,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
 const furnOf=t=>S.furn.filter(f=>f.t===t);
 const furnById=id=>S.furn.find(f=>f.id===id);
 const hasFurn=t=>S.furn.some(f=>f.t===t);
@@ -103,7 +103,17 @@ function beltPath(w){
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
   if(out.length<2)out.push({...out[0]});
-  B.route=out;B.lv=S.lv;B.z=S.zone;return out;
+  B.route=roundPath(out,.5);B.grow=0;B.lv=S.lv;B.z=S.zone;return out;
+}
+/* arredonda as quinas de um caminho reto: cada curva vira um arco (bezier quadrática) */
+function roundPath(P,r){
+  if(P.length<3)return P.map(p=>({x:p.x,y:p.y}));
+  const out=[{x:P[0].x,y:P[0].y}];
+  for(let i=1;i<P.length-1;i++){const a=P[i-1],c=P[i],b=P[i+1],l1=Math.hypot(c.x-a.x,c.y-a.y),l2=Math.hypot(b.x-c.x,b.y-c.y);
+    const rr=Math.min(r,l1*(i===1?.9:.5),l2*(i===P.length-2?.9:.5));if(rr<.05||!l1||!l2){out.push({x:c.x,y:c.y});continue}
+    const p1={x:c.x-(c.x-a.x)/l1*rr,y:c.y-(c.y-a.y)/l1*rr},p2={x:c.x+(b.x-c.x)/l2*rr,y:c.y+(b.y-c.y)/l2*rr};
+    for(let k=0;k<=8;k++){const t=k/8,u=1-t;out.push({x:u*u*p1.x+2*u*t*c.x+t*t*p2.x,y:u*u*p1.y+2*u*t*c.y+t*t*p2.y})}}
+  out.push({x:P[P.length-1].x,y:P[P.length-1].y});return out;
 }
 /* confere se um móvel cabe e se ninguém fica sem caminho */
 function canPlace(t,x,y,ignoreId,r=0){
