@@ -99,13 +99,18 @@ function drawGround(t,v){
   // pátio de asfalto e calçada
   floorQ(-1.6,-1.4,UW+3.2,UH+3,'#9c9a94');
   for(let x=-1.6;x<UW+1.6;x+=1.6)floorQ(x,-1.4,.03,UH+3,'#8d8b85');for(let y=-1.4;y<UH+1.6;y+=1.6)floorQ(-1.6,y,UW+3.2,.03,'#8d8b85');
-  floorQ(-1.6,UH+.25,UW+3.2,1.35,'#5a5d63');
-  for(let x=3.5;x<UW+1;x+=2.1)floorQ(x,UH+.3,.07,1.2,'#e8e6df');
-  floorQ(-40,UH+1.6,UW+80,2.4,'#3f4247');floorQ(-40,UH+1.58,UW+80,.08,'#c9c5ba');floorQ(-40,UH+3.95,UW+80,.08,'#c9c5ba');
-  for(let x=-40;x<UW+40;x+=2)floorQ(x,UH+2.75,1,.07,'#d8c35a');
-  for(let i=0;i<40;i++){const x=-6+hsh(i,3)*30,y=UH+1.7+hsh(i,7)*2.2;floorQ(x,y,.5,.05,'#36393d')}
+  // via de carga e descarga, separada da rua por um canteiro
+  floorQ(-40,UH+.25,UW+80,1.3,'#55585e');
+  for(let x=-40;x<UW+40;x+=1.2)floorQ(x,UH+1.48,.6,.05,'#e8e6df');
+  {const x0=REAR_X-.2,w=3.6;floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('CARGA E DESCARGA',x0+w/2,UH+.9,0,.2,'#e2b93bcc','F',900)}
+  for(const x of [-6,8.5,14]){const[a,b]=P(x,UH+.9,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,UH+.86,.75,.08,'#e8e6df99')}
+  // canteiro com aberturas para entrar e sair
+  for(const[x0,x1]of[[-40,-9],[-7,UW+2.2],[UW+4.2,UW+40]]){box(x0,UH+1.55,0,x1-x0,.4,.1,'#b9b5aa','#7d9a62');for(let x=Math.ceil(x0);x<x1-.4;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}}
+  floorQ(-40,UH+1.95,UW+80,2.45,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+4.34,UW+80,.08,'#c9c5ba');
+  for(let x=-40;x<UW+40;x+=2)floorQ(x,UH+3.15,1,.07,'#d8c35a');
+  for(let i=0;i<40;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*2.2;floorQ(x,y,.5,.05,'#36393d')}
 }
-function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+3.45;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+3.1;shadowQ(cx,y,1.7,.75,.3);
+function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+3.75;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+3.4;shadowQ(cx,y,1.7,.75,.3);
   box(cx,y,.15,1.7,.72,.32,'#7a1f24','#8f262c');box(cx+.35,y+.06,.47,.95,.6,.3,'#7a1f24','#5f171b');faceY(cx+.4,y+.66,.5,.85,.24,'#8fb6c9');faceX(cx+1.3,y+.1,.5,.52,.24,'#8fb6c9');
   [[cx+.35],[cx+1.35]].forEach(([wx])=>{const[a,b]=P(wx,y+.72,.15);E(a,b,.15,.16,'#141518');E(a,b,.07,.08,'#8d939b')});
   faceX(cx+1.7,y+.08,.25,.12,.08,'#fff3c4');faceX(cx+1.7,y+.52,.25,.12,.08,'#fff3c4')}
@@ -129,7 +134,7 @@ function drawTruck2D(X,Y){
   box(cx+.5,y+.9,1.05,.05,.1,.2,'#14171c');
   for(const wx of [x+.32,x+.62,cx+.58]){const[a,b]=P(wx,y+.95,.22);E(a,b,.2,.22,'#141518');E(a,b,.1,.11,'#9aa0a8');E(a,b,.04,.04,'#55595f')}
 }
-const LAMPS=[-2.5,6.5,11.5,16.5];
+const LAMPS=[-3.5,1.5,6.5,11.5,16.5];
 function drawLamp(x,y,on){const[a,b]=P(x,y,0);R(a-.06,b-2.6,.12,2.6,.03,'#4a4f57');R(a-.06,b-2.64,.55,.09,.03,'#4a4f57');R(a+.32,b-2.62,.26,.1,.03,'#2e3238');E(a+.45,b-2.5,.12,.04,on?'#fff3c4':'#c9c5ba')}
 function drawFloor(t){
   const open=ZONES[S.zone].x1;
@@ -354,7 +359,7 @@ function draw(t){
   drawFrontWalls();
   // frente: caminhão, postes, árvores da frente, carro
   const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=h>=20||h<5?.45:h>=18.5||h<6.5?.22:0;if(off)night=Math.max(night,.3);
-  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:1.3+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+UH+1.2,f:()=>drawLamp(x,UH+1.2,night>0)});
+  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:1.3+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+UH+1.75,f:()=>drawLamp(x,UH+1.75,night>0)});
   TREES.filter(([x,y])=>!(y<0||x<0)).forEach(([x,y,k])=>front.push({k:x+y,f:()=>tree(x,y,k)}));
   front.push({k:UH+3+60,f:()=>drawCar(t)});
   front.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
@@ -365,7 +370,7 @@ function draw(t){
   ctx.restore();
   if(night){ctx.globalCompositeOperation='lighter';
     const glow=(x,y,z,r,c)=>{const[a,b]=P(x,y,z);const g=ctx.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(a-r,b-r,r*2,r*2)};
-    for(const x of LAMPS)glow(x+.45,UH+1.2,2.5,2.4,`rgba(255,220,140,${night*.75})`);
+    for(const x of LAMPS)glow(x+.45,UH+1.75,2.5,2.4,`rgba(255,220,140,${night*.75})`);
     if(!off){S.workers.forEach(w=>{if(w.machine)return;const s=deskOf(w);glow(s.x-.6,s.y-.1,1.2,1.7,`rgba(255,200,120,${night*.75})`)});
       if(S.decor.has('rgb'))glow(9,0,2.2,6,`hsla(${(t/12)%360},90%,60%,${night*.35})`)}
     ctx.globalCompositeOperation='source-over'}

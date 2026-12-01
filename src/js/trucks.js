@@ -25,7 +25,7 @@ function liveryOf(kind,client){
   const h=[...base].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),col=STREAM_LIV[h%STREAM_LIV.length];
   return{key:base,model:'van',body:col,ink:col,name:base,sub:'ao vivo',mark:base[0]||'?'};
 }
-const LANE_IN=UH+2.55,DOCK={x:1.65,y:UH+.85};
+const LANE_IN=UH+2.65;
 /* o veículo encosta no meio-fio com a traseira ao lado da expedição;
    a carga passa por uma esteira de roletes em L até a porta */
 const REAR_X=3.0,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
@@ -34,23 +34,25 @@ function spawnTruck(kind,client){
   if(!S||S.demo)return;
   const same=TRUCKS.find(v=>v.kind===kind&&v.client===client&&v.ph!=='out');
   if(same){same.n=Math.min(6,same.n+2);if(same.ph==='stop')same.wait=Math.max(same.wait,1.5);return}
-  TRUCKS.push({kind,client,n:3,ph:'in',wait:0,x:-24-TRUCKS.length*4,y:LANE_IN,rot:Math.PI/2,path:[{x:-3,y:LANE_IN}],sp:5,liv:liveryOf(kind,client)});
+  TRUCKS.push({kind,client,n:3,ph:'in',wait:0,x:-26-TRUCKS.length*4,y:LANE_IN,rot:Math.PI/2,path:[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB}],sp:5,liv:liveryOf(kind,client)});
 }
 function stepTrucks(t){
   const dt=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?Math.min(2,S.speed):0);truckT=t;
-  // fila: só um veículo por vez na doca; os outros esperam na rua, um atrás do outro
+  // entra pela abertura do canteiro, segue pela via de carga e espera em fila atrás da vaga
   let busy=TRUCKS.some(v=>v.dock),q=0;
-  for(const v of TRUCKS){if(v.ph!=='in'||v.dock)continue;
-    if(!busy){busy=v.dock=true;const cx=REAR_X+vLen(v)/2;v.path=[{x:cx-1.8,y:LANE_IN},{x:cx,y:CURB}];continue}
-    v.path=[{x:-3.2-q*3.6,y:LANE_IN}];q++}
+  for(const v of TRUCKS){if(v.ph!=='in')continue;
+    if(!v.dock&&!busy){busy=v.dock=true}
+    const tgt=v.dock?{x:REAR_X+vLen(v)/2,y:CURB}:{x:-2.4-(q++)*3.6,y:CURB};
+    const onRoad=v.y>CURB+.05;
+    v.path=onRoad?[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB},tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
   for(const v of TRUCKS){
     if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
-      if(v.wait<=0){v.ph='out';v.dock=false;v.path=[{x:v.x+2.2,y:LANE_IN},{x:UW+26,y:LANE_IN}]}continue}
+      if(v.wait<=0){v.ph='out';v.dock=false;v.path=[{x:UW+2.4,y:CURB},{x:UW+5.2,y:LANE_IN},{x:UW+28,y:LANE_IN}]}continue}
     const last=v.path.length===1;let d=v.sp*dt*(last&&v.ph==='in'?Math.max(.25,Math.min(1,Math.hypot(v.path[0].x-v.x,v.path[0].y-v.y)/2.5)):1);
     while(d>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,L=Math.hypot(dx,dy);
       if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*5)}
       if(L<=d){v.x=p.x;v.y=p.y;v.path.shift();d-=L}else{v.x+=dx/L*d;v.y+=dy/L*d;d=0}}
-    if(!v.path.length){if(v.ph==='in'&&v.dock){v.ph='stop';v.wait=1.8+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
+    if(!v.path.length){if(v.ph==='in'&&v.dock&&Math.abs(v.x-(REAR_X+vLen(v)/2))<.05){v.ph='stop';v.wait=1.8+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
 }
