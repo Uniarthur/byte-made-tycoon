@@ -55,9 +55,9 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
-  if(isHome()){/* tela inicial: no computador a oficina fica à direita do título; no celular, entre o título e os botões */
-    const W=fig.clientWidth,H=fig.clientHeight;
-    return fitView(cw,ch,(wide?Math.min(640,W*.46):16)*DPR,24*DPR,(wide?40:H*.34)*DPR,(wide?40:H*.3)*DPR);
+  if(isHome()){/* tela inicial: a oficina fica no meio, entre o título (em cima) e os botões (embaixo) */
+    const H=fig.clientHeight;
+    return fitView(cw,ch,24*DPR,24*DPR,H*.33*DPR,H*.28*DPR);
   }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
@@ -422,7 +422,7 @@ function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
   if(isHome()){/* câmera passeando devagar pela oficina da tela inicial */
     const m=isMob(),z=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t/1000;/* no celular, mais perto da garagem */
-    CAM.z=(m?1.55:1)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:0)+Math.sin(z/11)*.7;CAM.y=(m?-.9:0)+Math.cos(z/13)*.35-(z?0:.35)}
+    CAM.z=(m?1.55:1.25)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:-1.6)+Math.sin(z/11)*.7;CAM.y=(m?-.9:-.5)+Math.cos(z/13)*.35-(z?0:.35)}
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}

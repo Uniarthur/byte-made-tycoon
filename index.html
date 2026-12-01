@@ -453,22 +453,23 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
 .drop .accc{border:0;padding:4px 0 0}
 /* ---------- tela inicial (toque cartoon) ----------
-   A oficina de demonstração aparece limpa ao fundo (sem os painéis do jogo) com a câmera passeando.
-   Contorno azul-marinho fino e sombra sólida curta (toque de desenho, sem exagero). Raios de sol fracos girando atrás do logo.
-   Computador: título e botões à esquerda; oficina à direita. Celular: título em cima, oficina no meio, botões embaixo. */
+   Layout em palco, igual em qualquer tela:
+     em cima, centralizados: chip + nome, faixa TYCOON e a frase;
+     no meio: a oficina de demonstração (limpa, sem os painéis do jogo) com a câmera passeando;
+     embaixo, centralizados: Jogar e os outros três botões. Versão no canto.
+   Estética: contorno azul-marinho fino, sombra sólida curta, raios de sol fracos saindo do topo. */
 body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
-.menu.home{--ln:#1f2433;place-items:center start;padding:clamp(20px,5vw,88px);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;
-  background:radial-gradient(115% 95% at 0% 45%,#203063f2 0%,#203063d0 36%,#2030636b 58%,#20306300 78%),linear-gradient(180deg,#20306300 62%,#203063a8 100%)}
-/* raios de sol atrás do logo */
-.menu.home::before{content:"";position:absolute;width:1500px;height:1500px;left:calc(clamp(20px,5vw,88px) + 140px - 750px);top:calc(50% - 900px);pointer-events:none;
-  background:repeating-conic-gradient(#ffe08a12 0 9deg,#0000 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 10%,#0000 58%);mask:radial-gradient(closest-side,#000 10%,#0000 58%);animation:rays 70s linear infinite}
+.menu.home{--ln:#1f2433;place-items:stretch center;padding:clamp(16px,4vh,40px) clamp(16px,4vw,48px);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;
+  background:linear-gradient(180deg,#203063f0 0%,#203063b0 20%,#20306300 38%,#20306300 62%,#203063b8 80%,#203063f2 100%)}
+.menu.home::before{content:"";position:absolute;width:1600px;height:1600px;left:calc(50% - 800px);top:-640px;pointer-events:none;
+  background:repeating-conic-gradient(#ffe08a14 0 9deg,#0000 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 10%,#0000 62%);mask:radial-gradient(closest-side,#000 10%,#0000 62%);animation:rays 70s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
-.menu.home .mcard.bare{position:relative;width:min(560px,100%)}
-#m-main{align-items:flex-start;justify-content:center;gap:clamp(24px,4.5vh,44px);min-height:0;padding:0}
-#m-main .mtop{align-items:flex-start;animation:none}
-#m-main .mlogo{flex-direction:column;align-items:flex-start;gap:clamp(10px,1.8vh,18px)}
-/* chip com contorno */
-.chip{width:clamp(84px,9.5vw,118px);height:auto;overflow:visible;filter:drop-shadow(0 10px 16px #0006);animation:chipfloat 4.5s ease-in-out infinite}
+.menu.home .mcard.bare{position:static;width:min(1100px,100%);display:flex}
+#m-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:0;min-height:0;padding:0}
+#m-main .mtop{display:flex;flex-direction:column;align-items:center;animation:none}
+#m-main .mlogo{display:flex;flex-direction:row;align-items:center;gap:clamp(12px,1.6vw,22px)}
+.mname{display:flex;flex-direction:column;align-items:center}
+.chip{width:clamp(62px,7vw,100px);height:auto;overflow:visible;filter:drop-shadow(0 10px 16px #0006);animation:chipfloat 4.5s ease-in-out infinite}
 .chip .pins rect{fill:#ffd23f;stroke:var(--ln);stroke-width:3}
 .chip .base{fill:var(--ln)}
 .chip .top{fill:#ff6b4a;stroke:var(--ln);stroke-width:3.5}
@@ -476,17 +477,12 @@ body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach
 .chip .dot{fill:#fff}
 .chip text{font:700 60px Fredoka,sans-serif;fill:#fff;stroke:var(--ln);stroke-width:3;paint-order:stroke}
 @keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(1deg)}}
-/* nome: branco com contorno grosso e sombra sólida */
-.mname{display:flex;flex-direction:column;align-items:flex-start}
-#m-main .mname b{display:block;white-space:nowrap;font:700 clamp(54px,7.4vw,100px)/.95 Fredoka,sans-serif;color:#fff;letter-spacing:.005em;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.5px 1.5px 0 var(--ln),1.5px -1.5px 0 var(--ln),-1.5px 1.5px 0 var(--ln),-1.5px -1.5px 0 var(--ln),0 6px 0 var(--ln),0 14px 22px #0007}
-/* TYCOON numa faixa inclinada */
-#m-main .mname span{display:inline-block;margin-top:clamp(12px,1.8vh,18px);padding:.06em .5em .12em;border:3px solid var(--ln);border-radius:14px;background:#ff6b4a;transform:rotate(-1.5deg);
-  font:700 clamp(22px,2.7vw,36px)/1 Fredoka,sans-serif;color:#fff;letter-spacing:.14em;text-transform:uppercase;
+#m-main .mname b{display:block;white-space:nowrap;font:700 clamp(40px,6.4vw,92px)/.95 Fredoka,sans-serif;color:#fff;letter-spacing:.005em;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.5px 1.5px 0 var(--ln),1.5px -1.5px 0 var(--ln),-1.5px 1.5px 0 var(--ln),-1.5px -1.5px 0 var(--ln),0 6px 0 var(--ln),0 14px 22px #0007}
+#m-main .mname span{display:inline-block;margin-top:clamp(8px,1.2vh,14px);padding:.06em .5em .12em;border:3px solid var(--ln);border-radius:14px;background:#ff6b4a;transform:rotate(-1.5deg);
+  font:700 clamp(18px,2.3vw,32px)/1 Fredoka,sans-serif;color:#fff;letter-spacing:.14em;text-transform:uppercase;
   text-shadow:0 2px 0 #0000004d;box-shadow:inset 0 -5px 0 #00000026,0 4px 0 var(--ln)}
-/* frase num balão claro */
-#m-main .tag{margin:clamp(14px,2.4vh,22px) 0 0;max-width:32ch;color:#eef0f7;font:700 clamp(16px,1.6vw,19px)/1.45 Nunito,sans-serif;text-align:left;text-shadow:0 2px 8px #000a;opacity:1}
-/* botões */
-#m-main .mbtns{width:min(460px,100%);gap:14px}
+#m-main .tag{margin:clamp(10px,1.8vh,18px) 0 0;max-width:40ch;color:#eef0f7;font:700 clamp(15px,1.5vw,19px)/1.45 Nunito,sans-serif;text-align:center;text-shadow:0 2px 8px #000a;opacity:1;text-wrap:balance}
+#m-main .mbtns{margin-top:auto;width:min(480px,100%);gap:14px}
 #m-main .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:2.5px solid #1f2433!important;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
 #m-main .mbtn.big{position:relative;overflow:hidden;min-height:76px;font:700 34px Fredoka,sans-serif;border-radius:22px;background:#ff6b4a;color:#fff;
   text-shadow:0 2px 0 #00000059;box-shadow:inset 0 -6px 0 #00000029,inset 0 3px 0 #ffffff40,0 5px 0 var(--ln),0 16px 30px #ff6b4a40}
@@ -501,29 +497,24 @@ body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach
 #m-main .mrow [data-m="settings"] svg{fill:#7ad3c7}#m-main .mrow [data-m="help"] svg{fill:#b9a7ff}#m-main .mrow [data-m="credits"] svg{fill:#ffd23f}
 #m-main .mrow .mbtn:hover{transform:translateY(-2px);background:#fff}
 #m-main .mbtn:focus-visible{outline:4px solid #ffd23f;outline-offset:4px}
-#m-main .ver{display:inline-flex;align-items:center;gap:8px;margin:0;padding:4px 12px;border-radius:99px;background:#1f2433c0;color:#e9ecf5;font:700 13px Nunito,sans-serif;border:2px solid #ffffff22}
+#m-main .ver{position:absolute;left:clamp(16px,2vw,28px);bottom:clamp(14px,2vh,24px);display:inline-flex;align-items:center;gap:8px;margin:0;padding:4px 12px;border-radius:99px;background:#1f2433c0;color:#e9ecf5;font:700 13px Nunito,sans-serif;border:2px solid #ffffff22}
 #m-main .ver i{width:9px;height:9px;border-radius:50%;background:#2fb67c;border:2px solid var(--ln)}
-/* entrada com pulinho, em sequência */
-.menu.home.show #m-main>*{animation:boing .6s cubic-bezier(.3,1.25,.6,1) both}
-.menu.home.show #m-main>.mbtns{animation-delay:.12s}.menu.home.show #m-main>.ver{animation-delay:.24s}
+/* entrada: título desce, botões sobem */
+.menu.home.show #m-main>.mtop{animation:dropin .6s cubic-bezier(.3,1.25,.6,1) both}
+.menu.home.show #m-main>.mbtns{animation:boing .6s cubic-bezier(.3,1.25,.6,1) .12s both}
+.menu.home.show #m-main>.ver{animation:boing .5s ease-out .3s both}
 @keyframes boing{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes dropin{from{opacity:0;transform:translateY(-18px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){.chip,.menu.home::before,#m-main .mbtn.big::after,.menu.home.show #m-main>*{animation:none}}
-/* celular / tablet em pé */
+/* telas estreitas: versão volta para baixo dos botões */
 @media(max-width:900px){
-  .menu.home{place-items:stretch center;padding:clamp(16px,4vh,32px) 18px;background:linear-gradient(180deg,#203063e8 0%,#2030639c 24%,#20306300 42%,#20306300 58%,#203063c8 74%,#203063f0 100%)}
-  .menu.home::before{width:900px;height:900px;left:calc(50% - 450px);top:-330px}
-  .menu.home .mcard.bare{width:min(460px,100%);display:flex}
-  #m-main{flex:1;align-items:center;justify-content:flex-start;text-align:center}
-  #m-main .mbtns{margin-top:auto}
-  #m-main .mtop,#m-main .mlogo,.mname{align-items:center}
-  #m-main .mlogo{flex-direction:row;gap:12px}
-  .chip{width:clamp(62px,10vw,92px)}
+  .menu.home{padding:clamp(16px,4vh,32px) 18px}
+  .menu.home::before{width:1000px;height:1000px;left:calc(50% - 500px);top:-420px}
   #m-main .mname b{font-size:clamp(38px,10vw,84px);text-shadow:2px 0 0 var(--ln),-2px 0 0 var(--ln),0 2px 0 var(--ln),0 -2px 0 var(--ln),1px 1px 0 var(--ln),1px -1px 0 var(--ln),-1px 1px 0 var(--ln),-1px -1px 0 var(--ln),0 4px 0 var(--ln),0 12px 22px #0007}
   #m-main .mname span{font-size:clamp(17px,4vw,30px);border-width:3px;margin-top:8px}
-  #m-main .tag{text-align:center;max-width:30ch;font-size:clamp(14px,2.2vw,19px)}
-  #m-main .mbtns{width:100%}
+  #m-main .mbtns{width:min(460px,100%)}
   #m-main .mbtn.big{min-height:66px;font-size:30px}
-  #m-main .ver{align-self:center}
+  #m-main .ver{position:static;margin-top:14px}
 }
 @media(max-width:520px){#m-main .mrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#m-main .mrow .mbtn{flex-direction:column;gap:4px;font-size:14px;min-height:68px}}
 </style>
@@ -1989,9 +1980,9 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
-  if(isHome()){/* tela inicial: no computador a oficina fica à direita do título; no celular, entre o título e os botões */
-    const W=fig.clientWidth,H=fig.clientHeight;
-    return fitView(cw,ch,(wide?Math.min(640,W*.46):16)*DPR,24*DPR,(wide?40:H*.34)*DPR,(wide?40:H*.3)*DPR);
+  if(isHome()){/* tela inicial: a oficina fica no meio, entre o título (em cima) e os botões (embaixo) */
+    const H=fig.clientHeight;
+    return fitView(cw,ch,24*DPR,24*DPR,H*.33*DPR,H*.28*DPR);
   }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
@@ -2356,7 +2347,7 @@ function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
   if(isHome()){/* câmera passeando devagar pela oficina da tela inicial */
     const m=isMob(),z=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t/1000;/* no celular, mais perto da garagem */
-    CAM.z=(m?1.55:1)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:0)+Math.sin(z/11)*.7;CAM.y=(m?-.9:0)+Math.cos(z/13)*.35-(z?0:.35)}
+    CAM.z=(m?1.55:1.25)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:-1.6)+Math.sin(z/11)*.7;CAM.y=(m?-.9:-.5)+Math.cos(z/13)*.35-(z?0:.35)}
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
