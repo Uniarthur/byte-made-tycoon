@@ -1,5 +1,8 @@
 {
-const UW=18,UH=9,HOUR=3,BASE_T=3,WALK=2.9,GOAL=50000;
+const UW=18,UH=9,BASE_T=3,WALK=2.9,GOAL=50000;
+/* ritmo do relógio: segundos reais por hora do jogo (escolhido nas Configurações) */
+const PACES=[{n:'Tranquilo',h:6,d:'1 dia ≈ 2,4 min'},{n:'Normal',h:4.5,d:'1 dia ≈ 1,8 min'},{n:'Corrido',h:3,d:'1 dia ≈ 1,2 min'}];
+const hourLen=()=>PACES[CFG.pace??0].h;
 const CITIES=['São Paulo','Curitiba','Belo Horizonte','Recife','Porto Alegre','Manaus'];
 const goalOf=()=>GOAL*2**(S.fr||0);
 const ITEMS={
@@ -149,16 +152,16 @@ function newOffer(kind){
   let qty=Math.max(2,Math.round(rnd(5,11)*Math.sqrt(15/pr)*(1+S.day*.07)));
   let dl=Math.round(qty*3*RECIPES[item].t+rnd(14,24));
   let pay=qty*pr*(1.35+S.rep*.08)*(1+.12*S.up.mkt)*(hasEv('viral')?1.3:1);
-  const o={id:uid++,item,client:pick(CLIENTS),qty,dl,pay,exp:12,minQ:0};
+  const o={id:uid++,item,client:pick(CLIENTS),qty,dl,pay,exp:18,minQ:0};
   if(kind==='contra'){
     const top=bestProds().slice(0,2);o.item=item=pick(top);pr=ITEMS[item].price;
     o.qty=qty=Math.max(4,Math.round(rnd(9,16)*Math.sqrt(15/pr)*(1+S.day*.07)*1.6));
-    o.dl=Math.round(qty*3*RECIPES[item].t*1.2+rnd(24,36));o.pay=qty*pr*4.5;o.exp=6;o.contra=true;o.client='Cliente misterioso';
+    o.dl=Math.round(qty*3*RECIPES[item].t*1.2+rnd(24,36));o.pay=qty*pr*4.5;o.exp=10;o.contra=true;o.client='Cliente misterioso';
   }else if(kind==='streamer'){
     const top=bestProds()[0];o.item=item=top;pr=ITEMS[item].price;o.qty=qty=Math.max(2,Math.round(rnd(2,5)*Math.sqrt(15/pr)*2));
-    o.dl=Math.round(qty*3*RECIPES[item].t*.7+8);o.pay=qty*pr*3;o.exp=5;o.streamer=true;o.client=pick(STREAMERS);
+    o.dl=Math.round(qty*3*RECIPES[item].t*.7+8);o.pay=qty*pr*3;o.exp=9;o.streamer=true;o.client=pick(STREAMERS);
   }else if(S.rep>=3.5&&Math.random()<.2){o.vip=true;o.minQ=Math.random()<.6?1:2;o.pay*=o.minQ===1?1.8:3;o.qty=Math.max(2,Math.round(qty*.6));o.client+=' VIP'}
-  else if(kind!=='contra'&&kind!=='streamer'&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=8}
+  else if(kind!=='contra'&&kind!=='streamer'&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=20}
   o.pay*=1+.15*(S.fr||0);o.pay=Math.round(o.pay);S.offers.push(o);return o;
 }
 function accept(o){
@@ -432,10 +435,10 @@ function showAch(A){
 function step(dt){
   if(S.setup)return;
   S.workers.forEach(w=>stepWorker(w,dt));
-  S.hacc+=dt;while(S.hacc>=HOUR){S.hacc-=HOUR;hourTick()}
+  S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }
 function hourTick(){
-  if(S.offers.length<1||(S.hour%3===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
+  if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
   for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}

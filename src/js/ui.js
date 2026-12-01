@@ -71,7 +71,7 @@ function renderOrders(){
   const ctr=(S.contracts||[]).length?'<h4 class="ctrh">Contratos</h4>'+S.contracts.map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join(''):'';
   $('ordersBody').innerHTML=rival+(S.otab==='act'
     ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
-    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 3 horas.</p>'));
+    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>'));
 }
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){

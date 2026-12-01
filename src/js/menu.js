@@ -59,7 +59,7 @@ document.addEventListener('pointerdown',audioInit);document.addEventListener('ke
 
 /* ---------- saves e menu ---------- */
 const DIFFS=[{n:'Fácil',money:1000,bills:.7,d:'Mais dinheiro no começo e contas 30% menores.'},{n:'Normal',money:600,bills:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,d:'Pouco dinheiro e contas 30% maiores.'}];
-let CFG={auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
+let CFG={pace:0,auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('bytemade-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('bytemade-cfg',JSON.stringify(CFG))}catch(e){}};
 const Store={db:null,id:null,mode:'local'};
@@ -140,6 +140,7 @@ function renderSettings(){
   const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
   $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
     +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina.')
+    +`<div class="set"><span><b>Ritmo do relógio</b><small>${PACES[CFG.pace??0].d} no 1x. Pedidos, prazos e dias seguem o relógio.</small></span><span class="seg">${PACES.map((p,i)=>`<button class="${(CFG.pace??0)===i?'on':''}" data-cfgpace="${i}">${p.n}</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;
 }
@@ -172,6 +173,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='resumeBtn')resume();
   else if(b.id==='saveNow'){await save()}
   else if(b.id==='exitBtn')exitToMenu();
+  else if(d.cfgpace){CFG.pace=+d.cfgpace;saveCfg();renderSettings()}
   else if(d.cfgspeed){CFG.speed=+d.cfgspeed;saveCfg();renderSettings()}
   else if('tutreset' in d){CFG.tutDone=false;saveCfg();renderSettings()}
 });
