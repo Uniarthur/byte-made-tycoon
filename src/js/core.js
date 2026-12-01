@@ -48,10 +48,10 @@ const BELTS=[
   {n:'Industrial Max',c:'#f2a541',spd:11,pow:55,jam:.003,slots:3,cost:2500,req:'indus'}];
 const RAR=[{n:'Comum',c:'#8d96a8',p:.6},{n:'Raro',c:'#3d9bd1',p:.28},{n:'Épico',c:'#8d6cd9',p:.1},{n:'Lendário',c:'#f2a541',p:.02}];
 const ACC={
-  turbo:{n:'Motor turbo',fx:[.15,.3,.5,.8],d:v=>`+${Math.round(v*100)}% velocidade da esteira`},
-  eco:{n:'Motor eco',fx:[.2,.35,.5,.7],d:v=>`-${Math.round(v*100)}% na luz da esteira`},
-  rol:{n:'Rolamento blindado',fx:[.3,.5,.7,.9],d:v=>`-${Math.round(v*100)}% de travamentos`},
-  sensor:{n:'Sensor de carga',fx:[1,1,2,3],d:v=>`+${v} conjunto${v>1?'s':''} por entrega`}};
+  turbo:{n:'Motor turbo',sub:'Velocidade da esteira',lore:'Um motor mais forte: as peças chegam antes.',fmt:v=>`+${Math.round(v*100)}%`,fx:[.15,.3,.5,.8],d:v=>`+${Math.round(v*100)}% velocidade da esteira`},
+  eco:{n:'Motor eco',sub:'Conta de luz da esteira',lore:'Gasta menos energia fazendo o mesmo trabalho.',fmt:v=>`-${Math.round(v*100)}%`,fx:[.2,.35,.5,.7],d:v=>`-${Math.round(v*100)}% na luz da esteira`},
+  rol:{n:'Rolamento blindado',sub:'Chance de travar',lore:'Rolamentos selados que quase não emperram.',fmt:v=>`-${Math.round(v*100)}%`,fx:[.3,.5,.7,.9],d:v=>`-${Math.round(v*100)}% de travamentos`},
+  sensor:{n:'Sensor de carga',sub:'Conjuntos por viagem',lore:'Enche mais a esteira em cada viagem do estoque.',fmt:v=>`+${v}`,fx:[1,1,2,3],d:v=>`+${v} conjunto${v>1?'s':''} por entrega`}};
 const CRATE=250,SCRAP=[40,90,200,500];
 const GLOBAL={
   cafe:{n:'Máquina de café',d:'+10% montagem e descanso mais rápido, por nível',cost:[400,900,2000]},

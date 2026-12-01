@@ -73,6 +73,18 @@ function renderOrders(){
     ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
     :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>'));
 }
+const ACC_ICON={
+  turbo:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  eco:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>',
+  rol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/></svg>',
+  sensor:'<svg viewBox="0 0 24 24"><path d="M4 18a11 11 0 0 1 16 0"/><path d="M7 15a7 7 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/><path d="M12 4v4"/></svg>'};
+const accTip=a=>{const A=ACC[a.type];return`<span class="tip"><b>${A.n}</b><em style="color:${RAR[a.rar].c}">${RAR[a.rar].n}</em>${A.lore}<br><strong>${A.sub}: ${A.fmt(A.fx[a.rar])}</strong></span>`};
+/* ícone do acessório com moldura da raridade; dica ao passar o mouse */
+function accTile(a,attrs=''){if(!a)return`<button class="acct empty" ${attrs}><span>+</span><span class="tip">Encaixe vazio. Clique para escolher um acessório guardado.</span></button>`;
+  return`<button class="acct" style="--c:${RAR[a.rar].c}" ${attrs} aria-label="${ACC[a.type].n} ${RAR[a.rar].n}">${ACC_ICON[a.type]}<i>${'★'.repeat(a.rar+1)}</i>${accTip(a)}</button>`}
+/* cartão: ícone, nome, raridade e os valores de todas as raridades (o atual em destaque) */
+function accCard(a,btns=''){const A=ACC[a.type];
+  return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
   const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
@@ -105,12 +117,15 @@ function renderPane(){
       if(w.belt){
         const B=w.belt;
         h+=`<p class="m">Mesa de <b>${esc(w.name)}</b>: luz ${fmt(powerOf(w))}/dia${B.jam?' · <span class="late">travada</span>':''}</p>`;
-        h+=B.acc.map((a,i)=>`<label class="task">Acessório ${i+1}<select data-slot="${w.id}:${i}"><option value="">Vazio</option>${a?`<option value="${a.id}" selected>${RAR[a.rar].n} · ${ACC[a.type].n} (${ACC[a.type].d(ACC[a.type].fx[a.rar])})</option>`:''}${S.inv.map(x=>`<option value="${x.id}">${RAR[x.rar].n} · ${ACC[x.type].n} (${ACC[x.type].d(ACC[x.type].fx[x.rar])})</option>`).join('')}</select></label>`).join('');
+        const pk=S.pickSlot&&S.pickSlot.w===w.id?S.pickSlot.i:-1;
+        h+=`<div class="slots"><span>Encaixes</span>${B.acc.map((a,i)=>accTile(a,`data-aslot="${w.id}:${i}" class="${pk===i?'pick':''}"`)).join('')}<small>${B.acc.some(Boolean)?'Clique num acessório para tirar.':''}</small></div>`;
+        if(pk>=0)h+=`<div class="picker"><b>Escolha para o encaixe ${pk+1}</b>${S.inv.length?`<div class="grid">${S.inv.map(x=>accTile(x,`data-aput="${x.id}"`)).join('')}</div>`:'<p class="empty">Nenhum acessório guardado. Abra uma caixa abaixo.</p>'}<button class="btn sm" data-apick="0">Cancelar</button></div>`;
       }else h+=`<p class="m">${esc(w.name)} ainda anda até o estoque. Instale uma esteira na mesa.</p>`;
     }
     h+=`<h3 style="margin-top:16px">Caixa de acessórios</h3><div class="tk crate"><p class="m" style="margin-top:0">Um acessório aleatório para as esteiras. Chances: ${RAR.map(r=>`<span style="color:${r.c};font-weight:800">${r.n} ${Math.round(r.p*100)}%</span>`).join(' · ')}</p><button class="btn main" data-crate>${S.free?`Abrir grátis (${S.free})`:`Abrir caixa · ${fmt(CRATE)}`}</button>
-      ${S.drop&&S.inv.includes(S.drop)?`<div class="drop" style="--c:${RAR[S.drop.rar].c}">Você ganhou<br>${accLine(S.drop)}</div>`:''}</div>`;
-    h+=`<h3>Acessórios guardados (${S.inv.length})</h3>`+(S.inv.length?S.inv.map(a=>`<div class="rs"><div>${accLine(a)}</div><button class="btn sm" data-scrap="${a.id}">Desmontar · +${fmt(SCRAP[a.rar])}</button></div>`).join(''):'<p class="empty">Nenhum guardado. Os que estão nas esteiras não aparecem aqui.</p>');
+      ${S.drop&&S.inv.includes(S.drop)?`<div class="drop" style="--c:${RAR[S.drop.rar].c}"><small>Você ganhou</small>${accCard(S.drop)}</div>`:''}</div>`;
+    {const tw=selW(),canPut=tw&&tw.belt&&tw.belt.acc.some(x=>!x);
+    h+=`<h3>Acessórios guardados (${S.inv.length})</h3>`+(S.inv.length?S.inv.map(a=>accCard(a,`<button class="btn sm main" data-ainst="${a.id}" ${canPut?'':'disabled'} title="${canPut?`Instalar na esteira de ${esc(tw.name)}`:'Escolha acima alguém com esteira e encaixe livre'}">Instalar${canPut?` em ${esc(tw.name)}`:''}</button><button class="btn sm" data-scrap="${a.id}">Desmontar · +${fmt(SCRAP[a.rar])}</button>`)).join(''):'<p class="empty">Nenhum guardado. Os que estão nas esteiras não aparecem aqui.</p>')}
     h+='<h3 style="margin-top:16px">Oficina</h3>'+Object.entries(GLOBAL).map(([k,G])=>{const l=S.up[k],mx=l>=G.cost.length;return`<div class="rs"><div><b>${G.n}</b> <span class="pips">${G.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><br><small>${G.d}</small></div>${mx?'<span class="pr">Máximo</span>':`<button class="btn sm main" data-up="${k}">${fmt(G.cost[l])}</button>`}</div>`}).join('');
     h+=`<h3 style="margin-top:16px">Decoração <small class="mor">ânimo +${Math.round(morale()*100)}%</small></h3><p class="m">Equipe animada cansa menos.</p>`+Object.entries(DECOR).map(([k,D])=>`<div class="rs"><div><b>${D.n}</b> <small>+${Math.round(D.m*100)}% ânimo</small><br><small>${D.d}</small></div>${S.decor.has(k)?'<span class="pr">Na oficina</span>':`<button class="btn sm main" data-decor="${k}">${fmt(D.cost)}</button>`}</div>`).join('');
   }else{
@@ -175,6 +190,10 @@ document.addEventListener('click',e=>{
   else if(d.pickw){S.sel=+d.pickw;ui()}
   else if(d.fix)fix(W(d.fix));
   else if('crate' in d)openCrate();
+  else if(d.aslot){const[wid,i]=d.aslot.split(':').map(Number),w=W(wid);if(w&&w.belt){if(w.belt.acc[i]){equip(w,i,null);toast('Acessório guardado.')}else{S.pickSlot={w:wid,i};sfx('click');renderPane()}}}
+  else if(d.aput){const P=S.pickSlot;const w=P&&W(P.w);S.pickSlot=null;if(w)equip(w,P.i,+d.aput)}
+  else if(d.apick!==undefined){S.pickSlot=null;renderPane()}
+  else if(d.ainst){const w=selW();if(w&&w.belt){const i=w.belt.acc.findIndex(x=>!x);if(i>=0){equip(w,i,+d.ainst);toast(`Instalado na esteira de ${w.name}.`)}}}
   else if(d.scrap)scrap(+d.scrap);
   else if(d.up)upgrade(d.up);
   else if(d.decor)buyDecor(d.decor);
@@ -228,3 +247,11 @@ document.addEventListener('click',e=>{
   if('tutok' in b.dataset){const st=TUT[S.tut];if(st&&st.end){S.tut=-1;CFG.tutDone=true;saveCfg()}else S.tut++;tutTick()}
   if('tutskip' in b.dataset){S.tut=-1;CFG.tutDone=true;saveCfg();tutTick()}
 });
+
+/* dica flutuante dos acessórios (fora da gaveta, para não ser cortada) */
+{const tip=document.createElement('div');tip.id='acctip';document.body.appendChild(tip);
+  const show=el=>{const t=el.querySelector('.tip');if(!t){tip.style.display='none';return}tip.innerHTML=t.innerHTML;tip.style.display='block';const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+    let x=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2)),y=r.top-th-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'};
+  document.addEventListener('mouseover',e=>{const el=e.target.closest('.acct');if(el)show(el);else tip.style.display='none'});
+  document.addEventListener('focusin',e=>{const el=e.target.closest('.acct');if(el)show(el)});
+  document.addEventListener('click',()=>{tip.style.display='none'},true);}
