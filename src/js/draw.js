@@ -1,7 +1,9 @@
 
 /* ---------- desenho isométrico ---------- */
 let DPR=1;
-function size(){DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
+function size(){DPR=Math.min(2,devicePixelRatio||1);
+  {const W=fig.clientWidth,H=fig.clientHeight,k=W<=760?1:Math.max(.68,Math.min(.9,W/1700,H/880));document.documentElement.style.setProperty('--ui',k.toFixed(3))}
+  cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
 const ro=new ResizeObserver(size);ro.observe(fig);
 const WALL=2.4;
 let ROT=null;/* móvel girado sendo desenhado: {c:centro,r} */

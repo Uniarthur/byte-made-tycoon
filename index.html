@@ -385,6 +385,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .tk.setup{margin-bottom:12px;border-color:#f2622a}.tk.setup ul{list-style:none;margin:8px 0 0;padding:0;display:flex;gap:12px;flex-wrap:wrap;font-weight:700}.tk.setup li.ok{color:#1f8a70}
 .tk.setup>b,.tk.bpick>b{display:block}
 .seg button[data-cfgpace]{padding:0 10px;white-space:nowrap;font-size:13px}
+/* interface proporcional à tela: fica menor em telas baixas/estreitas */
+@media (min-width:761px){.hud,.toolbar,.drawer,.zoom,.achpop,.toasts{zoom:var(--ui,.9)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -1618,7 +1620,9 @@ function g3Cached(key,obj,x,y,hw,hh,rot){
 
 /* ---------- desenho isométrico ---------- */
 let DPR=1;
-function size(){DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
+function size(){DPR=Math.min(2,devicePixelRatio||1);
+  {const W=fig.clientWidth,H=fig.clientHeight,k=W<=760?1:Math.max(.68,Math.min(.9,W/1700,H/880));document.documentElement.style.setProperty('--ui',k.toFixed(3))}
+  cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
 const ro=new ResizeObserver(size);ro.observe(fig);
 const WALL=2.4;
 let ROT=null;/* móvel girado sendo desenhado: {c:centro,r} */
