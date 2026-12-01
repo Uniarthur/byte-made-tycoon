@@ -115,11 +115,12 @@ function demoState(){G3.actors.clear();
 }
 function showM(name){
   $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');
+  $('menu').classList.toggle('home',name==='main');/* tela inicial: oficina limpa ao fundo, sem os painéis do jogo */
   document.querySelectorAll('.mp').forEach(p=>p.hidden=p.id!=='m-'+name);
   if(name==='play')renderSlots();
   if(name==='settings')renderSettings();
   if(name==='ach')renderAch();
-  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true});
+  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true,focusVisible:false});/* foco pronto para o teclado, sem o contorno aparecer ao abrir */
 }
 function hideMenu(){$('menu').classList.remove('show')}
 async function renderSlots(){

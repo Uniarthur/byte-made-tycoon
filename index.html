@@ -455,6 +455,71 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .accc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e6dccb;flex-wrap:wrap}.accc .txt{flex:1;min-width:140px}.accc .rr{color:var(--c);font-weight:800;font-size:12px}
 .accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
 .drop .accc{border:0;padding:4px 0 0}
+/* ---------- tela inicial ----------
+   A oficina de demonstração aparece limpa ao fundo (sem os painéis do jogo) com a câmera passeando.
+   Computador: título e botões à esquerda sobre um degradê escuro; oficina à direita.
+   Celular: título em cima, oficina no meio, botões embaixo. */
+body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
+.menu.home{place-items:center start;padding:clamp(20px,5vw,88px);backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:radial-gradient(120% 90% at 0% 50%,#0b1022f5 0%,#0b1022e0 34%,#0b102270 58%,#0b102200 78%),linear-gradient(180deg,#0b102200 60%,#0b1022b0 100%)}
+.menu.home .mcard.bare{width:min(560px,100%)}
+#m-main{align-items:flex-start;justify-content:center;gap:clamp(26px,5vh,48px);min-height:0;padding:0}
+#m-main .mtop{align-items:flex-start;animation:none}
+#m-main .mlogo{flex-direction:column;align-items:flex-start;gap:clamp(12px,2vh,20px)}
+/* chip */
+.chip{width:clamp(78px,9vw,112px);height:auto;overflow:visible;stroke:none;filter:drop-shadow(0 14px 22px #0008);animation:chipfloat 5s ease-in-out infinite}
+.chip .pins rect{fill:#f2c14e}
+.chip .base{fill:#b8391c}
+.chip .top{fill:#ff6b4a}
+.chip .bevel{fill:none;stroke:#ffffff40;stroke-width:2.5}
+.chip .dot{fill:#ffd9cc}
+.chip text{font:700 60px Fredoka,sans-serif;fill:#fff}
+@keyframes chipfloat{50%{transform:translateY(-6px) rotate(-2deg)}}
+/* nome */
+.mname b{display:block;white-space:nowrap;font:700 clamp(54px,7.4vw,100px)/.88 Fredoka,sans-serif;color:#fff;letter-spacing:-.01em;
+  text-shadow:0 3px 0 #d8cfc1,0 6px 0 #a99f90,0 9px 0 #6f6658,0 22px 40px #000a}
+.mname span{display:block;margin-top:clamp(6px,1.2vh,12px);font:700 clamp(30px,4.2vw,56px)/1 Fredoka,sans-serif;color:var(--acc);letter-spacing:.14em;text-transform:uppercase;
+  text-shadow:0 4px 0 #9e2f16,0 14px 30px #0009}
+#m-main .tag{color:#e9ecf5;opacity:.88;font-size:clamp(16px,1.6vw,19px);line-height:1.45;margin:clamp(14px,2.4vh,22px) 0 0;max-width:30ch;text-align:left}
+/* botões */
+#m-main .mbtns{width:min(460px,100%);gap:12px}
+#m-main .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+#m-main .mbtn.big{position:relative;overflow:hidden;min-height:74px;font-size:32px;border-radius:20px;background:linear-gradient(180deg,#ff815f,#f4552f);
+  box-shadow:0 7px 0 #a8341a,0 20px 40px #ff6b4a55;transition:transform .08s,box-shadow .08s}
+#m-main .mbtn.big svg{width:26px;height:26px;fill:#fff;stroke:#fff;stroke-width:1.5}
+#m-main .mbtn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 45%,transparent 60%);transform:translateX(-120%);animation:shine 4.5s ease-in-out 1.2s infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+#m-main .mbtn.big:hover{transform:translateY(-2px);box-shadow:0 9px 0 #a8341a,0 24px 44px #ff6b4a66}
+#m-main .mbtn.big:active{transform:translateY(5px);box-shadow:0 2px 0 #a8341a,0 10px 24px #ff6b4a44}
+#m-main .mrow .mbtn{min-height:54px;font-size:15px;background:#121931c4;color:#eef0f5;border:1.5px solid #ffffff26;border-radius:16px;gap:8px;padding:6px 10px}
+#m-main .mrow .mbtn svg{width:18px;height:18px;stroke:#ffb59f}
+#m-main .mrow .mbtn:hover{background:#1b2444e0;border-color:#ff8466}
+#m-main :is(.mbtn):focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+#m-main .ver{display:flex;align-items:center;gap:8px;color:#c5cad8;opacity:.75;font-size:13px;margin:0}
+#m-main .ver i{width:8px;height:8px;border-radius:50%;background:#2fb67c;box-shadow:0 0 8px #2fb67c}
+/* entrada em sequência */
+.menu.home.show #m-main>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.menu.home.show #m-main>.mbtns{animation-delay:.12s}.menu.home.show #m-main>.ver{animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){.chip,#m-main .mbtn.big::after,.menu.home.show #m-main>*{animation:none}}
+/* celular / tablet em pé */
+@media(max-width:900px){
+  .menu.home{place-items:stretch center;padding:clamp(16px,4vh,32px) 18px;background:linear-gradient(180deg,#0b1022e6 0%,#0b102299 26%,#0b102200 44%,#0b102200 58%,#0b1022cc 74%,#0b1022f2 100%)}
+  .menu.home .mcard.bare{width:min(460px,100%);display:flex}
+  #m-main{flex:1;align-items:center;justify-content:flex-start;text-align:center}
+  #m-main .mbtns{margin-top:auto}
+  #m-main .mtop,#m-main .mlogo{align-items:center}
+  #m-main .mlogo{flex-direction:row;gap:14px}
+  .chip{width:clamp(60px,10vw,92px)}
+  .mname{text-align:left}
+  .mname b{font-size:clamp(40px,10.5vw,86px);text-shadow:0 2px 0 #d8cfc1,0 4px 0 #a99f90,0 6px 0 #6f6658,0 14px 30px #000a}
+  .mname span{font-size:clamp(22px,5.6vw,44px);letter-spacing:.12em;margin-top:4px}
+  #m-main .tag{text-align:center;max-width:28ch;font-size:clamp(15px,2.3vw,20px)}
+  #m-main .mbtns{width:100%}
+  #m-main .mbtn.big{min-height:64px;font-size:28px}
+  #m-main .ver{align-self:center}
+}
+@media(max-width:520px){#m-main .mrow{grid-template-columns:repeat(3,minmax(0,1fr))}#m-main .mrow .mbtn{flex-direction:column;gap:4px;font-size:13px;min-height:64px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -508,18 +573,32 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   <div class="mcard">
     <div class="mp" id="m-main">
       <div class="mtop">
-        <div class="mlogo"><i>B</i><div><b>Byte-Made</b><span>Tycoon</span></div></div>
+        <div class="mlogo">
+          <!-- logo: um chip de processador com o B no meio -->
+          <svg class="chip" viewBox="0 0 120 120" aria-hidden="true">
+            <g class="pins"><rect x="34" y="4" width="8" height="16" rx="3"/><rect x="56" y="4" width="8" height="16" rx="3"/><rect x="78" y="4" width="8" height="16" rx="3"/>
+              <rect x="34" y="100" width="8" height="16" rx="3"/><rect x="56" y="100" width="8" height="16" rx="3"/><rect x="78" y="100" width="8" height="16" rx="3"/>
+              <rect x="4" y="34" width="16" height="8" rx="3"/><rect x="4" y="56" width="16" height="8" rx="3"/><rect x="4" y="78" width="16" height="8" rx="3"/>
+              <rect x="100" y="34" width="16" height="8" rx="3"/><rect x="100" y="56" width="16" height="8" rx="3"/><rect x="100" y="78" width="16" height="8" rx="3"/></g>
+            <rect class="base" x="14" y="20" width="92" height="92" rx="22"/>
+            <rect class="top" x="14" y="14" width="92" height="92" rx="22"/>
+            <rect class="bevel" x="22" y="22" width="76" height="76" rx="15"/>
+            <circle class="dot" cx="33" cy="33" r="4"/>
+            <text x="61" y="81" text-anchor="middle">B</text>
+          </svg>
+          <div class="mname"><b>Byte-Made</b><span>Tycoon</span></div>
+        </div>
         <p class="tag">De uma garagem com um funcionário a um império de placas de vídeo.</p>
       </div>
       <div class="mbtns">
-        <button class="mbtn pri big" data-m="play">Jogar</button>
+        <button class="mbtn pri big" data-m="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Jogar</button>
         <div class="mrow">
-          <button class="mbtn" data-m="settings">Configurações</button>
-          <button class="mbtn" data-m="help">Como jogar</button>
-          <button class="mbtn" data-m="credits">Créditos</button>
+          <button class="mbtn" data-m="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Configurações</button>
+          <button class="mbtn" data-m="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Como jogar</button>
+          <button class="mbtn" data-m="credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Créditos</button>
         </div>
       </div>
-      <p class="ver">Versão 1.0</p>
+      <p class="ver"><i></i>Versão 1.0</p>
     </div>
     <div class="mp" id="m-play" hidden>
       <h3>Escolha um save</h3>
@@ -1904,13 +1983,23 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  if(isHome()){/* tela inicial: no computador a oficina fica à direita do título; no celular, entre o título e os botões */
+    const W=fig.clientWidth,H=fig.clientHeight;
+    return fitView(cw,ch,(wide?Math.min(640,W*.46):16)*DPR,24*DPR,(wide?40:H*.34)*DPR,(wide?40:H*.3)*DPR);
+  }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
+  return fitView(cw,ch,L,Rr,T,B);
+}
+/* encaixa a oficina na área livre (margens L, R, T, B em pixels do canvas) */
+function fitView(cw,ch,L,Rr,T,B){
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
   return{s,ox:L+aw/2-cx*s,oy:T+ah/2-cy*s};
 }
+/* tela inicial aberta sobre a oficina de demonstração */
+const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
 function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(8,CAM.y))}
@@ -2259,6 +2348,9 @@ function draw(t){
 let last=performance.now(),rt=0,FRAME_DT=.016;
 function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(isHome()){/* câmera passeando devagar pela oficina da tela inicial */
+    const m=isMob(),z=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t/1000;/* no celular, mais perto da garagem */
+    CAM.z=(m?1.55:1)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:0)+Math.sin(z/11)*.7;CAM.y=(m?-.9:0)+Math.cos(z/13)*.35-(z?0:.35)}
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
@@ -2627,11 +2719,12 @@ function demoState(){G3.actors.clear();
 }
 function showM(name){
   $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');
+  $('menu').classList.toggle('home',name==='main');/* tela inicial: oficina limpa ao fundo, sem os painéis do jogo */
   document.querySelectorAll('.mp').forEach(p=>p.hidden=p.id!=='m-'+name);
   if(name==='play')renderSlots();
   if(name==='settings')renderSettings();
   if(name==='ach')renderAch();
-  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true});
+  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true,focusVisible:false});/* foco pronto para o teclado, sem o contorno aparecer ao abrir */
 }
 function hideMenu(){$('menu').classList.remove('show')}
 async function renderSlots(){

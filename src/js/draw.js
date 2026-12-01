@@ -55,13 +55,23 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  if(isHome()){/* tela inicial: no computador a oficina fica à direita do título; no celular, entre o título e os botões */
+    const W=fig.clientWidth,H=fig.clientHeight;
+    return fitView(cw,ch,(wide?Math.min(640,W*.46):16)*DPR,24*DPR,(wide?40:H*.34)*DPR,(wide?40:H*.3)*DPR);
+  }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
+  return fitView(cw,ch,L,Rr,T,B);
+}
+/* encaixa a oficina na área livre (margens L, R, T, B em pixels do canvas) */
+function fitView(cw,ch,L,Rr,T,B){
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
   return{s,ox:L+aw/2-cx*s,oy:T+ah/2-cy*s};
 }
+/* tela inicial aberta sobre a oficina de demonstração */
+const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
 function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(8,CAM.y))}
@@ -410,6 +420,9 @@ function draw(t){
 let last=performance.now(),rt=0,FRAME_DT=.016;
 function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(isHome()){/* câmera passeando devagar pela oficina da tela inicial */
+    const m=isMob(),z=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t/1000;/* no celular, mais perto da garagem */
+    CAM.z=(m?1.55:1)+Math.sin(z/7)*.05;CAM.x=(m?-3.4:0)+Math.sin(z/11)*.7;CAM.y=(m?-.9:0)+Math.cos(z/13)*.35-(z?0:.35)}
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
