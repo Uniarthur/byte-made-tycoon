@@ -52,16 +52,17 @@ function stepTrucks(t){
     while(d>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,L=Math.hypot(dx,dy);
       if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*5)}
       if(L<=d){v.x=p.x;v.y=p.y;v.path.shift();d-=L}else{v.x+=dx/L*d;v.y+=dy/L*d;d=0}}
-    if(!v.path.length){if(v.ph==='in'&&v.dock&&Math.abs(v.x-(REAR_X+vLen(v)/2))<.05){v.ph='stop';v.wait=1.8+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
+    if(!v.path.length){if(v.ph==='in'&&v.dock&&Math.abs(v.x-(REAR_X+vLen(v)/2))<.05){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
-function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.6)*.8-k*.5))}
+function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
 const RAMP_R=roundPath(RAMP,.7);
 function drawRamp(v){
-  if(v.ct<=.3)return;
-  drawBeltBody(RAMP_R,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);
+  if(v.ct<=.2)return;
+  const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;
+  drawBeltBody(Rp,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);if(g<1){growTip(Rp,.25,.15,performance.now());return}
   const sup=v.kind==='supply',L=pathLen(RAMP_R);
   for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
 }

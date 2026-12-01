@@ -103,7 +103,7 @@ function beltPath(w){
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
   if(out.length<2)out.push({...out[0]});
-  B.route=roundPath(out,.5);B.lv=S.lv;B.z=S.zone;return out;
+  B.route=roundPath(out,.5);B.grow=0;B.lv=S.lv;B.z=S.zone;return out;
 }
 /* arredonda as quinas de um caminho reto: cada curva vira um arco (bezier quadrática) */
 function roundPath(P,r){

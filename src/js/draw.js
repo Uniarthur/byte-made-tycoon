@@ -325,13 +325,20 @@ function drawBeltBody(Pp,hw,h,side,top,rail,accent,phase,slat){
     const a=Pp[i-1],b=Pp[i],l=Math.hypot(b.x-a.x,b.y-a.y)||1,q={x:a.x+(b.x-a.x)*acc/l,y:a.y+(b.y-a.y)*acc/l},nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;
     const[x1,y1]=P(q.x+nx*hw*.85,q.y+ny*hw*.85,h+.005),[x2,y2]=P(q.x-nx*hw*.85,q.y-ny*hw*.85,h+.005);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 }
+/* pedaço inicial de um caminho, até o comprimento len */
+function slicePath(Pp,len){const out=[Pp[0]];for(let i=1;i<Pp.length;i++){const a=Pp[i-1],b=Pp[i],l=Math.hypot(b.x-a.x,b.y-a.y);if(len<=l){const k=l?len/l:0;out.push({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});return out}len-=l;out.push(b)}return out}
+/* ponta da esteira enquanto ela estica: rolo + faíscas */
+function growTip(Pp,hw,h,t){const e=Pp[Pp.length-1];box(e.x-hw*.7,e.y-hw*.7,0,hw*1.4,hw*1.4,h+.06,'#e8742c','#f2a541');for(let k=0;k<3;k++){const a=t/90+k*2.1,[x,y]=P(e.x+Math.cos(a)*.25,e.y+Math.sin(a)*.25,h+.1+((t/200+k)%1)*.25);C(x,y,.035,'#ffd23f')}}
 function drawBelts(t){
   const list=S.workers.filter(w=>w.belt).sort((a,b)=>a.belt.tier-b.belt.tier);
-  for(const w of list){const Pp=beltPath(w),B=w.belt,T=BELTS[B.tier];
+  for(const w of list){const Full=beltPath(w),B=w.belt,T=BELTS[B.tier];
+    if(B.grow==null)B.grow=1;const growing=B.grow<1;if(growing){B.grow=Math.min(1,B.grow+FRAME_DT/.75);if(B.grow>=1)sfx('click')}
+    const Pp=growing?slicePath(Full,pathLen(Full)*(1-Math.pow(1-B.grow,3))):Full;
     drawBeltBody(Pp,.26,.2,'#7a8088','#24272c','#9aa0a8',T.c,B.ph||0,.3);
+    if(growing){growTip(Pp,.26,.2,t);continue}
     if(B.tier===2&&!hasEv('apagao')){const L=pathLen(Pp);for(let d=0;d<L;d+=1.2){const q=ptAt(Pp,d);const[a,b]=P(q.x,q.y,.3);C(a,b,.04,`rgba(242,165,65,${.5+.4*Math.sin(t/200+d)})`)}}
   }
-  for(const w of list){const Pp=beltPath(w),B=w.belt,L=pathLen(Pp),e=Pp[Pp.length-1],T=BELTS[B.tier];
+  for(const w of list){const Pp=beltPath(w),B=w.belt,L=pathLen(Pp),e=Pp[Pp.length-1],T=BELTS[B.tier];if(B.grow<1)continue;
     for(const p of B.in){const q=ptAt(Pp,p.d);box(q.x-.17,q.y-.17,.21,.34,.34,.26,'#b89466','#c9a879');const[a,b]=P(q.x,q.y+.17,.34);icon(Object.keys(RECIPES[p.task].in)[0],a,b,.42)}
     for(const p of B.out){const q=ptAt(Pp,L-p.d);box(q.x-.17,q.y-.17,.21,.34,.34,.26,'#c9a879','#d8b98a');const[a,b]=P(q.x,q.y+.17,.34);icon(p.k,a,b,.48)}
     box(e.x-.25,e.y-.25,0,.5,.5,.55,'#3d434c','#4f5660');faceY(e.x-.25,e.y+.25,.38,.5,.08,T.c);
