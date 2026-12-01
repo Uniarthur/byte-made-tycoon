@@ -58,13 +58,12 @@ function stepTrucks(t){
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.6)*.8-k*.5))}
+const RAMP_R=roundPath(RAMP,.7);
 function drawRamp(v){
-  const on=v.ct>.3,hw=.24;if(!on)return;
-  for(let i=1;i<RAMP.length;i++){const a=RAMP[i-1],b=RAMP[i],x0=Math.min(a.x,b.x)-hw,y0=Math.min(a.y,b.y)-hw,w=Math.abs(b.x-a.x)+hw*2,d=Math.abs(b.y-a.y)+hw*2;
-    box(x0,y0,0,w,d,.14,'#5c6370','#7a828d');
-    if(w>d)for(let x=x0+.08;x<x0+w-.05;x+=.16)floorQ(x,y0+.04,.05,d-.08,'#a7aeb6',.145);else for(let y=y0+.08;y<y0+d-.05;y+=.16)floorQ(x0+.04,y,w-.08,.05,'#a7aeb6',.145)}
-  const sup=v.kind==='supply',L=pathLen(RAMP);
-  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
+  if(v.ct<=.3)return;
+  drawBeltBody(RAMP_R,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);
+  const sup=v.kind==='supply',L=pathLen(RAMP_R);
+  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
 }
 function drawVehicle(v,t){
   const sup=v.kind==='supply',big=v.liv.model==='delivery_van',along=Math.abs(Math.sin(v.rot))>.7,len=vLen(v),stop=v.ph==='stop';

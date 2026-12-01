@@ -1156,7 +1156,17 @@ function beltPath(w){
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
   if(out.length<2)out.push({...out[0]});
-  B.route=out;B.lv=S.lv;B.z=S.zone;return out;
+  B.route=roundPath(out,.5);B.lv=S.lv;B.z=S.zone;return out;
+}
+/* arredonda as quinas de um caminho reto: cada curva vira um arco (bezier quadrática) */
+function roundPath(P,r){
+  if(P.length<3)return P.map(p=>({x:p.x,y:p.y}));
+  const out=[{x:P[0].x,y:P[0].y}];
+  for(let i=1;i<P.length-1;i++){const a=P[i-1],c=P[i],b=P[i+1],l1=Math.hypot(c.x-a.x,c.y-a.y),l2=Math.hypot(b.x-c.x,b.y-c.y);
+    const rr=Math.min(r,l1*(i===1?.9:.5),l2*(i===P.length-2?.9:.5));if(rr<.05||!l1||!l2){out.push({x:c.x,y:c.y});continue}
+    const p1={x:c.x-(c.x-a.x)/l1*rr,y:c.y-(c.y-a.y)/l1*rr},p2={x:c.x+(b.x-c.x)/l2*rr,y:c.y+(b.y-c.y)/l2*rr};
+    for(let k=0;k<=8;k++){const t=k/8,u=1-t;out.push({x:u*u*p1.x+2*u*t*c.x+t*t*p2.x,y:u*u*p1.y+2*u*t*c.y+t*t*p2.y})}}
+  out.push({x:P[P.length-1].x,y:P[P.length-1].y});return out;
 }
 /* confere se um móvel cabe e se ninguém fica sem caminho */
 function canPlace(t,x,y,ignoreId,r=0){
@@ -1956,15 +1966,34 @@ function drawSeatAt(w,t,s){
 function drawWalker(w,t){if(G3.ok)return drawWalker3(w,t);
   const[a,b]=P(w.x,w.y,0);let dx=0,dy=1;if(w.path.length){dx=w.path[0].x-w.x;dy=w.path[0].y-w.y}else if(w.state==='shelf'){dx=0;dy=-1}else if(w.state==='break'){dx=0;dy=-1}
   const sx=dx-dy,sy=(dx+dy)/2;human(a,b,w,t,w.path.length?'walk':'stand',{front:sy>=0,sx:Math.sign(sx)});bars(w,a,b-1.85,t);if(S.sel===w.id)ring(w.x,w.y,'#ff6b4a')}
+/* corpo de esteira que acompanha um caminho com curvas: laterais, trilhos e ripas */
+function drawBeltBody(Pp,hw,h,side,top,rail,accent,phase,slat){
+  const n=Pp.length;if(n<2)return;
+  const nv=[];for(let i=0;i<n;i++){const a=Pp[Math.max(0,i-1)],b=Pp[Math.min(n-1,i+1)];let dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;nv.push({x:-dy/l,y:dx/l})}
+  const Lp=Pp.map((p,i)=>({x:p.x+nv[i].x*hw,y:p.y+nv[i].y*hw})),Rp=Pp.map((p,i)=>({x:p.x-nv[i].x*hw,y:p.y-nv[i].y*hw}));
+  // sombra
+  for(let i=1;i<n;i++)poly([P(Lp[i-1].x+.08,Lp[i-1].y+.1),P(Lp[i].x+.08,Lp[i].y+.1),P(Rp[i].x+.08,Rp[i].y+.1),P(Rp[i-1].x+.08,Rp[i-1].y+.1)],'rgba(40,25,10,.16)');
+  // laterais visíveis, de trás para frente
+  const faces=[];
+  for(let i=1;i<n;i++){const sx=(nv[i-1].x+nv[i].x)/2,sy=(nv[i-1].y+nv[i].y)/2;
+    if(sx+sy>.01)faces.push({k:Lp[i-1].x+Lp[i-1].y+Lp[i].x+Lp[i].y,e:[Lp[i-1],Lp[i]],c:shade(side,sx>sy?.7:.86)});
+    if(-sx-sy>.01)faces.push({k:Rp[i-1].x+Rp[i-1].y+Rp[i].x+Rp[i].y,e:[Rp[i-1],Rp[i]],c:shade(side,-sx>-sy?.7:.86)})}
+  faces.sort((a,b)=>a.k-b.k).forEach(f=>{const[a,b]=f.e;poly([P(a.x,a.y,0),P(b.x,b.y,0),P(b.x,b.y,h),P(a.x,a.y,h)],f.c);if(accent)poly([P(a.x,a.y,h-.12),P(b.x,b.y,h-.12),P(b.x,b.y,h-.07),P(a.x,a.y,h-.07)],accent)});
+  // tampo
+  for(let i=1;i<n;i++)poly([P(Lp[i-1].x,Lp[i-1].y,h),P(Lp[i].x,Lp[i].y,h),P(Rp[i].x,Rp[i].y,h),P(Rp[i-1].x,Rp[i-1].y,h)],top);
+  // trilhos laterais
+  if(rail){ctx.strokeStyle=rail;ctx.lineWidth=.045;ctx.lineJoin='round';for(const E2 of[Lp,Rp]){ctx.beginPath();E2.forEach((p,i)=>{const[a,b]=P(p.x,p.y,h+.01);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()}}
+  // ripas (andam junto com a esteira)
+  const L=pathLen(Pp),st=slat||.3;ctx.strokeStyle=shade(top,1.5);ctx.lineWidth=.035;
+  for(let d=(phase||0)%st;d<L;d+=st){let acc=d,i=1;for(;i<n;i++){const l=Math.hypot(Pp[i].x-Pp[i-1].x,Pp[i].y-Pp[i-1].y);if(acc<=l)break;acc-=l}if(i>=n)break;
+    const a=Pp[i-1],b=Pp[i],l=Math.hypot(b.x-a.x,b.y-a.y)||1,q={x:a.x+(b.x-a.x)*acc/l,y:a.y+(b.y-a.y)*acc/l},nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;
+    const[x1,y1]=P(q.x+nx*hw*.85,q.y+ny*hw*.85,h+.005),[x2,y2]=P(q.x-nx*hw*.85,q.y-ny*hw*.85,h+.005);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+}
 function drawBelts(t){
   const list=S.workers.filter(w=>w.belt).sort((a,b)=>a.belt.tier-b.belt.tier);
-  for(const w of list){const Pp=beltPath(w),B=w.belt,T=BELTS[B.tier],hw=.26;
-    for(let i=1;i<Pp.length;i++){const p=Pp[i-1],q=Pp[i],x0=Math.min(p.x,q.x)-hw,y0=Math.min(p.y,q.y)-hw,w2=Math.abs(q.x-p.x)+hw*2,d2=Math.abs(q.y-p.y)+hw*2;
-      shadowQ(x0,y0,w2,d2,.18);box(x0,y0,0,w2,d2,.2,'#7a8088','#24272c');
-      if(w2>d2){floorQ(x0,y0+.03,w2,.05,'#9aa0a8',.2);floorQ(x0,y0+d2-.08,w2,.05,'#9aa0a8',.2);faceY(x0,y0+d2,.08,w2,.05,T.c)}else{floorQ(x0+.03,y0,.05,d2,'#9aa0a8',.2);floorQ(x0+w2-.08,y0,.05,d2,'#9aa0a8',.2);faceX(x0+w2,y0,.08,d2,.05,T.c)}}
-    const L=pathLen(Pp),ph=(B.ph||0)%.3;
-    for(let d=ph;d<L;d+=.3){const q=ptAt(Pp,d);floorQ(q.x-.12,q.y-.12,.24,.24,'#30343a',.205);floorQ(q.x-.12,q.y-.02,.24,.04,'#40454d',.206)}
-    if(B.tier===2&&!hasEv('apagao')){for(let d=0;d<L;d+=1.2){const q=ptAt(Pp,d);const[a,b]=P(q.x,q.y,.3);C(a,b,.04,`rgba(242,165,65,${.5+.4*Math.sin(t/200+d)})`)}}
+  for(const w of list){const Pp=beltPath(w),B=w.belt,T=BELTS[B.tier];
+    drawBeltBody(Pp,.26,.2,'#7a8088','#24272c','#9aa0a8',T.c,B.ph||0,.3);
+    if(B.tier===2&&!hasEv('apagao')){const L=pathLen(Pp);for(let d=0;d<L;d+=1.2){const q=ptAt(Pp,d);const[a,b]=P(q.x,q.y,.3);C(a,b,.04,`rgba(242,165,65,${.5+.4*Math.sin(t/200+d)})`)}}
   }
   for(const w of list){const Pp=beltPath(w),B=w.belt,L=pathLen(Pp),e=Pp[Pp.length-1],T=BELTS[B.tier];
     for(const p of B.in){const q=ptAt(Pp,p.d);box(q.x-.17,q.y-.17,.21,.34,.34,.26,'#b89466','#c9a879');const[a,b]=P(q.x,q.y+.17,.34);icon(Object.keys(RECIPES[p.task].in)[0],a,b,.42)}
@@ -2152,13 +2181,12 @@ function stepTrucks(t){
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.6)*.8-k*.5))}
+const RAMP_R=roundPath(RAMP,.7);
 function drawRamp(v){
-  const on=v.ct>.3,hw=.24;if(!on)return;
-  for(let i=1;i<RAMP.length;i++){const a=RAMP[i-1],b=RAMP[i],x0=Math.min(a.x,b.x)-hw,y0=Math.min(a.y,b.y)-hw,w=Math.abs(b.x-a.x)+hw*2,d=Math.abs(b.y-a.y)+hw*2;
-    box(x0,y0,0,w,d,.14,'#5c6370','#7a828d');
-    if(w>d)for(let x=x0+.08;x<x0+w-.05;x+=.16)floorQ(x,y0+.04,.05,d-.08,'#a7aeb6',.145);else for(let y=y0+.08;y<y0+d-.05;y+=.16)floorQ(x0+.04,y,w-.08,.05,'#a7aeb6',.145)}
-  const sup=v.kind==='supply',L=pathLen(RAMP);
-  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
+  if(v.ct<=.3)return;
+  drawBeltBody(RAMP_R,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);
+  const sup=v.kind==='supply',L=pathLen(RAMP_R);
+  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
 }
 function drawVehicle(v,t){
   const sup=v.kind==='supply',big=v.liv.model==='delivery_van',along=Math.abs(Math.sin(v.rot))>.7,len=vLen(v),stop=v.ph==='stop';
@@ -2380,7 +2408,7 @@ function deserialize(j){
   const fixPkg=p=>{if(p&&!p.qs)p.qs=Array(p.made||0).fill(0);return p};
   for(const w of o.workers){w.energy=w.energy??100;if(w.fem==null)w.fem=FEM_NAMES.has(w.name);if(typeof w.hs!=='string')w.hs=pick(w.fem?HAIR_F:HAIR_M);if(w.vest==null)w.vest=false;if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
-    if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
+    if(w.belt){w.belt.route=null;w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
   if(!o.supply){o.supply=[];o.min={sil:10,cobre:10,plast:10,alu:10};if(Object.values(o.auto||{}).some(Boolean))o.tech.add('repo')}
   o.supply.forEach(s=>{if(s.sent){s.sent=false;s.eta=1}});o.min=o.min||{sil:10,cobre:10,plast:10,alu:10};

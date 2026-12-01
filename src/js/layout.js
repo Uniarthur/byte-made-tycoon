@@ -103,7 +103,17 @@ function beltPath(w){
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
   if(out.length<2)out.push({...out[0]});
-  B.route=out;B.lv=S.lv;B.z=S.zone;return out;
+  B.route=roundPath(out,.5);B.lv=S.lv;B.z=S.zone;return out;
+}
+/* arredonda as quinas de um caminho reto: cada curva vira um arco (bezier quadrática) */
+function roundPath(P,r){
+  if(P.length<3)return P.map(p=>({x:p.x,y:p.y}));
+  const out=[{x:P[0].x,y:P[0].y}];
+  for(let i=1;i<P.length-1;i++){const a=P[i-1],c=P[i],b=P[i+1],l1=Math.hypot(c.x-a.x,c.y-a.y),l2=Math.hypot(b.x-c.x,b.y-c.y);
+    const rr=Math.min(r,l1*(i===1?.9:.5),l2*(i===P.length-2?.9:.5));if(rr<.05||!l1||!l2){out.push({x:c.x,y:c.y});continue}
+    const p1={x:c.x-(c.x-a.x)/l1*rr,y:c.y-(c.y-a.y)/l1*rr},p2={x:c.x+(b.x-c.x)/l2*rr,y:c.y+(b.y-c.y)/l2*rr};
+    for(let k=0;k<=8;k++){const t=k/8,u=1-t;out.push({x:u*u*p1.x+2*u*t*c.x+t*t*p2.x,y:u*u*p1.y+2*u*t*c.y+t*t*p2.y})}}
+  out.push({x:P[P.length-1].x,y:P[P.length-1].y});return out;
 }
 /* confere se um móvel cabe e se ninguém fica sem caminho */
 function canPlace(t,x,y,ignoreId,r=0){

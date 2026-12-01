@@ -302,15 +302,34 @@ function drawSeatAt(w,t,s){
 function drawWalker(w,t){if(G3.ok)return drawWalker3(w,t);
   const[a,b]=P(w.x,w.y,0);let dx=0,dy=1;if(w.path.length){dx=w.path[0].x-w.x;dy=w.path[0].y-w.y}else if(w.state==='shelf'){dx=0;dy=-1}else if(w.state==='break'){dx=0;dy=-1}
   const sx=dx-dy,sy=(dx+dy)/2;human(a,b,w,t,w.path.length?'walk':'stand',{front:sy>=0,sx:Math.sign(sx)});bars(w,a,b-1.85,t);if(S.sel===w.id)ring(w.x,w.y,'#ff6b4a')}
+/* corpo de esteira que acompanha um caminho com curvas: laterais, trilhos e ripas */
+function drawBeltBody(Pp,hw,h,side,top,rail,accent,phase,slat){
+  const n=Pp.length;if(n<2)return;
+  const nv=[];for(let i=0;i<n;i++){const a=Pp[Math.max(0,i-1)],b=Pp[Math.min(n-1,i+1)];let dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;nv.push({x:-dy/l,y:dx/l})}
+  const Lp=Pp.map((p,i)=>({x:p.x+nv[i].x*hw,y:p.y+nv[i].y*hw})),Rp=Pp.map((p,i)=>({x:p.x-nv[i].x*hw,y:p.y-nv[i].y*hw}));
+  // sombra
+  for(let i=1;i<n;i++)poly([P(Lp[i-1].x+.08,Lp[i-1].y+.1),P(Lp[i].x+.08,Lp[i].y+.1),P(Rp[i].x+.08,Rp[i].y+.1),P(Rp[i-1].x+.08,Rp[i-1].y+.1)],'rgba(40,25,10,.16)');
+  // laterais visíveis, de trás para frente
+  const faces=[];
+  for(let i=1;i<n;i++){const sx=(nv[i-1].x+nv[i].x)/2,sy=(nv[i-1].y+nv[i].y)/2;
+    if(sx+sy>.01)faces.push({k:Lp[i-1].x+Lp[i-1].y+Lp[i].x+Lp[i].y,e:[Lp[i-1],Lp[i]],c:shade(side,sx>sy?.7:.86)});
+    if(-sx-sy>.01)faces.push({k:Rp[i-1].x+Rp[i-1].y+Rp[i].x+Rp[i].y,e:[Rp[i-1],Rp[i]],c:shade(side,-sx>-sy?.7:.86)})}
+  faces.sort((a,b)=>a.k-b.k).forEach(f=>{const[a,b]=f.e;poly([P(a.x,a.y,0),P(b.x,b.y,0),P(b.x,b.y,h),P(a.x,a.y,h)],f.c);if(accent)poly([P(a.x,a.y,h-.12),P(b.x,b.y,h-.12),P(b.x,b.y,h-.07),P(a.x,a.y,h-.07)],accent)});
+  // tampo
+  for(let i=1;i<n;i++)poly([P(Lp[i-1].x,Lp[i-1].y,h),P(Lp[i].x,Lp[i].y,h),P(Rp[i].x,Rp[i].y,h),P(Rp[i-1].x,Rp[i-1].y,h)],top);
+  // trilhos laterais
+  if(rail){ctx.strokeStyle=rail;ctx.lineWidth=.045;ctx.lineJoin='round';for(const E2 of[Lp,Rp]){ctx.beginPath();E2.forEach((p,i)=>{const[a,b]=P(p.x,p.y,h+.01);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()}}
+  // ripas (andam junto com a esteira)
+  const L=pathLen(Pp),st=slat||.3;ctx.strokeStyle=shade(top,1.5);ctx.lineWidth=.035;
+  for(let d=(phase||0)%st;d<L;d+=st){let acc=d,i=1;for(;i<n;i++){const l=Math.hypot(Pp[i].x-Pp[i-1].x,Pp[i].y-Pp[i-1].y);if(acc<=l)break;acc-=l}if(i>=n)break;
+    const a=Pp[i-1],b=Pp[i],l=Math.hypot(b.x-a.x,b.y-a.y)||1,q={x:a.x+(b.x-a.x)*acc/l,y:a.y+(b.y-a.y)*acc/l},nx=-(b.y-a.y)/l,ny=(b.x-a.x)/l;
+    const[x1,y1]=P(q.x+nx*hw*.85,q.y+ny*hw*.85,h+.005),[x2,y2]=P(q.x-nx*hw*.85,q.y-ny*hw*.85,h+.005);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+}
 function drawBelts(t){
   const list=S.workers.filter(w=>w.belt).sort((a,b)=>a.belt.tier-b.belt.tier);
-  for(const w of list){const Pp=beltPath(w),B=w.belt,T=BELTS[B.tier],hw=.26;
-    for(let i=1;i<Pp.length;i++){const p=Pp[i-1],q=Pp[i],x0=Math.min(p.x,q.x)-hw,y0=Math.min(p.y,q.y)-hw,w2=Math.abs(q.x-p.x)+hw*2,d2=Math.abs(q.y-p.y)+hw*2;
-      shadowQ(x0,y0,w2,d2,.18);box(x0,y0,0,w2,d2,.2,'#7a8088','#24272c');
-      if(w2>d2){floorQ(x0,y0+.03,w2,.05,'#9aa0a8',.2);floorQ(x0,y0+d2-.08,w2,.05,'#9aa0a8',.2);faceY(x0,y0+d2,.08,w2,.05,T.c)}else{floorQ(x0+.03,y0,.05,d2,'#9aa0a8',.2);floorQ(x0+w2-.08,y0,.05,d2,'#9aa0a8',.2);faceX(x0+w2,y0,.08,d2,.05,T.c)}}
-    const L=pathLen(Pp),ph=(B.ph||0)%.3;
-    for(let d=ph;d<L;d+=.3){const q=ptAt(Pp,d);floorQ(q.x-.12,q.y-.12,.24,.24,'#30343a',.205);floorQ(q.x-.12,q.y-.02,.24,.04,'#40454d',.206)}
-    if(B.tier===2&&!hasEv('apagao')){for(let d=0;d<L;d+=1.2){const q=ptAt(Pp,d);const[a,b]=P(q.x,q.y,.3);C(a,b,.04,`rgba(242,165,65,${.5+.4*Math.sin(t/200+d)})`)}}
+  for(const w of list){const Pp=beltPath(w),B=w.belt,T=BELTS[B.tier];
+    drawBeltBody(Pp,.26,.2,'#7a8088','#24272c','#9aa0a8',T.c,B.ph||0,.3);
+    if(B.tier===2&&!hasEv('apagao')){const L=pathLen(Pp);for(let d=0;d<L;d+=1.2){const q=ptAt(Pp,d);const[a,b]=P(q.x,q.y,.3);C(a,b,.04,`rgba(242,165,65,${.5+.4*Math.sin(t/200+d)})`)}}
   }
   for(const w of list){const Pp=beltPath(w),B=w.belt,L=pathLen(Pp),e=Pp[Pp.length-1],T=BELTS[B.tier];
     for(const p of B.in){const q=ptAt(Pp,p.d);box(q.x-.17,q.y-.17,.21,.34,.34,.26,'#b89466','#c9a879');const[a,b]=P(q.x,q.y+.17,.34);icon(Object.keys(RECIPES[p.task].in)[0],a,b,.42)}
