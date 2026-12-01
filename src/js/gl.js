@@ -44,6 +44,50 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
         else if(mn>185&&mx-mn<25){const k=mx/255;d[i]=255*k;d[i+1]=110*k;d[i+2]=60*k}}
       c2.putImageData(im,0,0);const tx=new THREE.CanvasTexture(cv2);tx.flipY=m.material.map.flipY;tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;tx.offset.copy(m.material.map.offset);tx.repeat.copy(m.material.map.repeat);tx.matrix.copy(m.material.map.matrix);tx.matrixAutoUpdate=m.material.map.matrixAutoUpdate;tx.channel=m.material.map.channel;
       m.material=m.material.clone();m.material.map=tx;m.material._rec=1}})}catch(e){console.warn(e)}G3.car=[G3.prop('sedan',1.9,'len'),G3.prop('suv',2.0,'len'),G3.prop('taxi',1.9,'len'),G3.prop('van',2.1,'len')].filter(Boolean);
+    /* pinturas: troca a cor principal do modelo e cola o adesivo da empresa nas laterais */
+    const hex=c=>{const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]};
+    const texOf=(map,cv2)=>{const tx=new THREE.CanvasTexture(cv2);tx.flipY=map.flipY;tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;tx.offset.copy(map.offset);tx.repeat.copy(map.repeat);tx.matrix.copy(map.matrix);tx.matrixAutoUpdate=map.matrixAutoUpdate;tx.channel=map.channel;return tx};
+    function repaint(wrap,body,accent){
+      const meshes=[];wrap.traverse(m=>{if(m.isMesh&&m.material&&m.material.map)meshes.push(m)});if(!meshes.length)return;
+      const src=meshes[0].material.map.image,W=src.width,H=src.height,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);const im=c2.getImageData(0,0,W,H),d=im.data;
+      // cor mais usada pela superfície do modelo = lataria
+      const use=new Map();const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3();
+      for(const m of meshes){const g=m.geometry,pos=g.attributes.position,uv=g.attributes.uv,idx=g.index;if(!uv)continue;const n=idx?idx.count:pos.count;
+        for(let i=0;i<n;i+=3){const ia=idx?idx.getX(i):i,ib=idx?idx.getX(i+1):i+1,ic=idx?idx.getX(i+2):i+2;va.fromBufferAttribute(pos,ia);vb.fromBufferAttribute(pos,ib);vc.fromBufferAttribute(pos,ic);
+          const area=vb.clone().sub(va).cross(vc.clone().sub(va)).length();let u=(uv.getX(ia)+uv.getX(ib)+uv.getX(ic))/3,v=(uv.getY(ia)+uv.getY(ib)+uv.getY(ic))/3;u=u-Math.floor(u);v=v-Math.floor(v);
+          const px=Math.min(W-1,Math.floor(u*W)),py=Math.min(H-1,Math.floor((m.material.map.flipY?1-v:v)*H)),o=(py*W+px)*4,key=(d[o]>>3)<<10|(d[o+1]>>3)<<5|(d[o+2]>>3);use.set(key,(use.get(key)||0)+area)}}
+      const ranked=[...use.entries()].sort((a,b)=>b[1]-a[1]).map(([k])=>[(k>>10&31)*8+4,(k>>5&31)*8+4,(k&31)*8+4]);
+      const lum=c=>.3*c[0]+.59*c[1]+.11*c[2],sat=c=>Math.max(...c)-Math.min(...c);
+      const hue=c=>{const[r,g,b]=c,mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;if(!dd)return 0;let h=mx===r?(g-b)/dd:mx===g?2+(b-r)/dd:4+(r-g)/dd;return(h*60+360)%360};
+      const dom=ranked.find(c=>sat(c)>40)||ranked[0],dh=hue(dom),dl=lum(dom);
+      const B=hex(body),A=accent&&hex(accent);
+      for(let i=0;i<d.length;i+=4){const c=[d[i],d[i+1],d[i+2]],sc=sat(c);let to=null,k=1;
+        if(sc>30){let df=Math.abs(hue(c)-dh);df=Math.min(df,360-df);if(df<22){to=B;k=(lum(c)+10)/(dl+10)}}
+        else if(A&&Math.min(...c)>185){to=A;k=lum(c)/235}
+        if(to){k=Math.min(1.3,k);d[i]=Math.min(255,to[0]*k);d[i+1]=Math.min(255,to[1]*k);d[i+2]=Math.min(255,to[2]*k)}}
+      c2.putImageData(im,0,0);const tx=texOf(meshes[0].material.map,cv2);
+      for(const m of meshes){m.material=m.material.clone();m.material.map=tx}
+    }
+    function decal(wrap,L){
+      const box=new THREE.Box3().setFromObject(wrap),sz=new THREE.Vector3();box.getSize(sz);
+      const cv3=document.createElement('canvas');cv3.width=512;cv3.height=200;const c=cv3.getContext('2d');
+      c.fillStyle=L.panel||'#ffffff';c.beginPath();c.roundRect(6,6,500,188,34);c.fill();
+      c.fillStyle=L.ink;c.beginPath();c.arc(96,100,66,0,7);c.fill();
+      c.fillStyle=L.panel||'#fff';c.font='900 76px Fredoka,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(L.mark||L.name[0],96,106);
+      c.fillStyle=L.ink;c.textAlign='left';const words=L.name.split(' ');const lines=words.length>1&&L.name.length>10?[words.slice(0,Math.ceil(words.length/2)).join(' '),words.slice(Math.ceil(words.length/2)).join(' ')]:[L.name];
+      let fs=lines.length>1?58:72;c.font=`900 ${fs}px Fredoka,Arial,sans-serif`;while(Math.max(...lines.map(l=>c.measureText(l).width))>330&&fs>30){fs-=4;c.font=`900 ${fs}px Fredoka,Arial,sans-serif`}
+      lines.forEach((l,i)=>c.fillText(l,178,100+(i-(lines.length-1)/2)*fs*1.05));
+      if(L.sub){c.font='700 26px Fredoka,Arial,sans-serif';c.globalAlpha=.75;c.fillText(L.sub,180,172);c.globalAlpha=1}
+      const tx=new THREE.CanvasTexture(cv3);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;
+      const len=Math.max(sz.x,sz.z),pl=len*(L.big?.5:.58),ph=pl*200/512,mat=new THREE.MeshBasicMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-2});
+      const zc=box.min.z+len*(L.big?.32:.36),yc=box.min.y+sz.y*(L.big?.55:.6);
+      for(const sd of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(pl,ph),mat);m.position.set(sd*(sz.x/2+.012)+(box.min.x+box.max.x)/2,yc,zc);m.rotation.y=sd*Math.PI/2;wrap.add(m)}
+    }
+    G3.liveries=new Map();
+    G3.livery=L=>{let o=G3.liveries.get(L.key);if(o)return o;
+      o=G3.prop(L.model,L.model==='delivery_van'?3.2:2.3,'len');if(!o)return G3.truck;
+      try{repaint(o,L.body,L.accent);if(L.name)decal(o,L)}catch(e){console.warn(e)}
+      G3.liveries.set(L.key,o);return o};
     G3.trees=[G3.prop('tree_pine',2.6),G3.prop('tree_oak',2.3),G3.prop('tree_pine_tall',3.2)].filter(Boolean);
     G3.THREE=THREE;G3.ok=true;
   }catch(e){console.warn('3D indisponível',e)}

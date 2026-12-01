@@ -173,7 +173,7 @@ function deliver(id){
   const o=S.active.find(o=>o.id===id);if(!o||!takeIt(o.item,o.qty,o.minQ||0))return;
   S.money+=o.pay;S.active=S.active.filter(x=>x!==o);
   {const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak++;c.fails=0}}
-  S.workers.forEach(w=>{if(!w.machine&&Math.random()<.35)say(w,pick(['Entregue!','Mais um cliente feliz','Bora!','Foi!']))});S.stats.del++;S.cheer=2.5;spawnTruck('deliv',o.contra?'Carga discreta':o.client);
+  S.workers.forEach(w=>{if(!w.machine&&Math.random()<.35)say(w,pick(['Entregue!','Mais um cliente feliz','Bora!','Foi!']))});S.stats.del++;S.cheer=2.5;spawnTruck('deliv',o.client);
   if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.vip||o.streamer?.35:.2));
   if((o.vip||o.contra||o.streamer)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
   floaters.push({x:1.3,y:7.9,txt:'+'+fmt(o.pay),col:'#2fb67c',life:1.4});sfx('coin');

@@ -40,7 +40,7 @@ python3 build.py --check
 | `src/js/people.js` | Funcionários 3D low poly: corpo, uniforme ByteMade, cabelos e as poses animadas (andar, correr, sentar, digitar, bater palmas, carregar caixa). |
 | `src/js/gl.js` | Motor 3D (three.js) e modelos de caminhão, carros e árvores. |
 | `src/js/draw.js` | Desenho da oficina em perspectiva: piso, paredes, mesas, estante, esteiras, câmera e zoom. |
-| `src/js/trucks.js` | Caminhão de entrega e van do fornecedor que passam na rua. |
+| `src/js/trucks.js` | Veículos que encostam na doca: a van do fornecedor e o carro de cada loja que vem buscar o pedido. As pinturas ficam em `LIVERY`. |
 | `src/js/build.js` | Modo Construir: catálogo, fantasma verde/vermelho, mover e vender móveis. |
 | `src/js/menu.js` | Som e música, saves, tela inicial, configurações e a linha que inicia o jogo. |
 | `models/` | Modelos 3D originais (`.glb`) e a licença deles. |
@@ -56,6 +56,7 @@ Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de
 - **Novo corte de cabelo:** adicione o nome em `HAIR_M` ou `HAIR_F` e monte os blocos dele na função `hair()` (`people.js`).
 - **Mudar o uniforme:** cores `UNI`, `UNI_D` e `NAVY` no começo de `buildPeople()` (`people.js`).
 - **Novo móvel:** adicione em `FURN` (`layout.js`), em `FURN_ORDER` (`build.js`) e crie a função de desenho dele em `draw.js` (veja `drawSofa`).
+- **Pintura de uma loja nova:** adicione o nome em `CLIENTS` (`core.js`) e a pintura em `LIVERY` (`trucks.js`): modelo, cor da lataria, cor da cabine e o adesivo.
 - **Contratos, rival e filiais:** final de `core.js` (`midnightExtras`, `rivalHour`, `openFranchise`, `CITIES`).
 - **Textos da interface:** a maioria está em `ui.js` e `template.html`.
 
