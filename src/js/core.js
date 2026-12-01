@@ -111,9 +111,7 @@ function fresh(o={}){
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
      contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
-  S.st.sil=6;
-  const d0=defaultLayout();
-  const w=addWorker(d0.id);w.task='wafer';w.trait='rapido';w.state='go';w.path=pathTo(w);S.sel=w.id;
+  S.st.sil=6;S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
   newOffer();newOffer();
 }
 function addWorker(slot,machine){
@@ -432,6 +430,7 @@ function showAch(A){
 
 /* ---------- tempo ---------- */
 function step(dt){
+  if(S.setup)return;
   S.workers.forEach(w=>stepWorker(w,dt));
   S.hacc+=dt;while(S.hacc>=HOUR){S.hacc-=HOUR;hourTick()}
 }
@@ -496,4 +495,13 @@ function openFranchise(){
   Object.assign(S,keep);S.rival={rep:Math.min(4.6,2.6+.3*fr),steal:0};S.fr=fr;S.city=fr;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
   TRUCKS=[];G3.actors.clear();
   toast(`Bem-vindo à filial de ${city}! Nova meta: ${fmt(goalOf())}.`);sfx('ach');
+}
+
+/* começo do jogo: o jogador monta a oficina antes do primeiro funcionário chegar */
+const KIT_NEED=['shelf','copa','desk'];
+function setupCheck(){
+  if(!S.setup||!KIT_NEED.every(t=>hasFurn(t)))return;
+  S.setup=false;const d=furnOf('desk')[0];const w=addWorker(d.id);
+  w.task='wafer';w.trait='rapido';w.x=1.3;w.y=8.5;w.state='go';w.path=pathTo(w);S.sel=w.id;
+  toast(`Oficina montada! ${w.name} chegou para trabalhar.`);sfx('ach');
 }

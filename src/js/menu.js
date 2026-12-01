@@ -94,7 +94,7 @@ function deserialize(j){
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
-  o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
+  o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }
 let saveChain=Promise.resolve();
@@ -107,7 +107,7 @@ function save(){
 }
 let inGame=false,prevSpeed=1;
 function demoState(){G3.actors.clear();
-  fresh({demo:true});S.money=99999;S.decor=new Set(['rgb']);
+  fresh({demo:true});S.setup=false;S.kit={};defaultLayout();{const a0=addWorker(furnOf('desk')[0].id);a0.task='wafer';a0.state='go';a0.path=pathTo(a0)}S.money=99999;S.decor=new Set(['rgb']);
   newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
   const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
 }
@@ -150,8 +150,7 @@ function renderAch(){
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
 function enterGame(){G3.actors.clear();camDefault();if(fig.clientWidth<=760)$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
-function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
-  if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
+function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();openDrawer('build')}
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;
   try{S=deserialize(d.json)}catch(e){console.error(e);$('saveMode').textContent='Esse save está corrompido.';return}

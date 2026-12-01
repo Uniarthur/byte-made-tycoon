@@ -16,11 +16,20 @@ const SHELF_CAP=40,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
 const furnOf=t=>S.furn.filter(f=>f.t===t);
 const furnById=id=>S.furn.find(f=>f.id===id);
 const hasFurn=t=>S.furn.some(f=>f.t===t);
-const deskSeat=f=>({x:f.x+1,y:f.y+1.4});
-const deskCenter=f=>({x:f.x+1,y:f.y+.45});
-const shelfAccess=f=>({x:f.x+1.25,y:f.y+1.25});
-const shelfPort=f=>({x:f.x+.25,y:f.y+1.25});
-const copaAccess=f=>({x:f.x+.5,y:f.y+1.25});
+/* rotação: r=0..3 (90° cada). Os desenhos e pontos são feitos na posição "deitada" (r=0)
+   e depois girados em volta do centro do móvel. */
+const fRot=f=>f.r||0;
+function fSize(t,r){const F=FURN[t];return r&1?{w:F.h*CELL,h:F.w*CELL}:{w:F.w*CELL,h:F.h*CELL}}
+function fCenter(f){const s=fSize(f.t,fRot(f));return{x:f.x+s.w/2,y:f.y+s.h/2}}
+function fVirt(f){const F=FURN[f.t],c=fCenter(f);return{...f,x:c.x-F.w*CELL/2,y:c.y-F.h*CELL/2}}
+function rotAbout(c,r,p){const dx=p.x-c.x,dy=p.y-c.y;return r===1?{x:c.x-dy,y:c.y+dx}:r===2?{x:c.x-dx,y:c.y-dy}:r===3?{x:c.x+dy,y:c.y-dx}:{x:p.x,y:p.y}}
+const fPt=(f,fn)=>{const r=fRot(f);return r?rotAbout(fCenter(f),r,fn(fVirt(f))):fn(f)};
+const deskSeat0=f=>({x:f.x+1,y:f.y+1.4}),deskCenter0=f=>({x:f.x+1,y:f.y+.45});
+const deskSeat=f=>fPt(f,deskSeat0);
+const deskCenter=f=>fPt(f,deskCenter0);
+const shelfAccess=f=>fPt(f,v=>({x:v.x+1.25,y:v.y+1.25}));
+const shelfPort=f=>fPt(f,v=>({x:v.x+.25,y:v.y+1.25}));
+const copaAccess=f=>fPt(f,v=>({x:v.x+.5,y:v.y+1.25}));
 const deskOf=w=>{const f=furnById(w.slot);return f?deskCenter(f):{x:4,y:3}};
 function seat(w){const f=furnById(w.slot);return f?deskSeat(f):{x:w.x,y:w.y}}
 const near=(list,acc,p)=>list.reduce((b,f)=>{const a=acc(f),d=Math.hypot(a.x-p.x,a.y-p.y);return!b||d<b.d?{f,d}:b},null)?.f;
@@ -29,7 +38,7 @@ const shelfPt=w=>{const f=shelfFor(w);return f?shelfAccess(f):{x:1.75,y:1.25}};
 const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP;
 const stockTotal=()=>Object.values(S.st).reduce((a,b)=>a+b,0);
 const stockRoom=()=>capacity()-stockTotal();
-function newFurn(t,x,y){const f={id:uid++,t,x,y};S.furn.push(f);S.lv=(S.lv||0)+1;return f}
+function newFurn(t,x,y,r=0){const f={id:uid++,t,x,y,r};S.furn.push(f);S.lv=(S.lv||0)+1;return f}
 function defaultLayout(){S.furn=[];S.lv=1;newFurn('shelf',.5,0);newFurn('copa',.5,5);const d=newFurn('desk',3,2.5);newFurn('desk',5.5,2.5);return d}
 
 /* grade de bloqueios (1 = parede, móvel ou área ainda bloqueada) */
@@ -38,7 +47,7 @@ function gridOf(ignoreId,extra){
   if(ignoreId==null&&!extra&&GC.lv===S.lv&&GC.z===S.zone)return GC.g;
   const g=new Uint8Array(GW*GH),open=ZONES[S.zone].x1;
   for(let cy=0;cy<GH;cy++)for(let cx=0;cx<GW;cx++)if((cx+.5)*CELL>open)g[cy*GW+cx]=1;
-  const mark=f=>{const F=FURN[f.t],x0=Math.round(f.x/CELL),y0=Math.round(f.y/CELL);for(let j=0;j<F.h;j++)for(let i=0;i<F.w;i++){const cx=x0+i,cy=y0+j;if(cx>=0&&cy>=0&&cx<GW&&cy<GH)g[cy*GW+cx]=1}};
+  const mark=f=>{const Z=fSize(f.t,fRot(f)),x0=Math.round(f.x/CELL),y0=Math.round(f.y/CELL),fw=Math.round(Z.w/CELL),fh=Math.round(Z.h/CELL);for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const cx=x0+i,cy=y0+j;if(cx>=0&&cy>=0&&cx<GW&&cy<GH)g[cy*GW+cx]=1}};
   for(const f of S.furn)if(f.id!==ignoreId)mark(f);
   if(extra)mark(extra);
   if(ignoreId==null&&!extra)GC={lv:S.lv,z:S.zone,g};
@@ -89,7 +98,7 @@ function beltPath(w){
   const B=w.belt;if(B.route&&B.lv===S.lv&&B.z===S.zone)return B.route;
   const d=furnById(w.slot);if(!d)return B.route||[{x:0,y:0},{x:0,y:0}];
   const sh=shelfFor(deskSeat(d))||{x:.5,y:0};const a=shelfPort(sh);
-  const g=gridOf();let e={x:d.x-.25,y:d.y+.75};{const c=cellOf(e);if(d.x<.5||g[c.cy*GW+c.cx])e={x:d.x+2.25,y:d.y+.75}}
+  const g=gridOf();const out0=p=>p.x<0||p.y<0||p.x>UW||p.y>UH||g[cellOf(p).cy*GW+cellOf(p).cx];let e=fPt(d,v=>({x:v.x-.25,y:v.y+.75}));if(out0(e))e=fPt(d,v=>({x:v.x+2.25,y:v.y+.75}));
   const cells=astar(g,cellOf(a),nearestFree(g,cellOf(e).cx,cellOf(e).cy),true);
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
@@ -97,18 +106,18 @@ function beltPath(w){
   B.route=out;B.lv=S.lv;B.z=S.zone;return out;
 }
 /* confere se um móvel cabe e se ninguém fica sem caminho */
-function canPlace(t,x,y,ignoreId){
-  const F=FURN[t],w=F.w*CELL,h=F.h*CELL,open=ZONES[S.zone].x1;
+function canPlace(t,x,y,ignoreId,r=0){
+  const Z=fSize(t,r),w=Z.w,h=Z.h,open=ZONES[S.zone].x1;
   if(x<0||y<0||x+w>open+1e-6||y+h>UH+1e-6)return{ok:false,why:x+w>open?'Essa área ainda está bloqueada.':'Fora da oficina.'};
   if(x<DOOR.x1&&x+w>DOOR.x0&&y+h>DOOR.y0)return{ok:false,why:'Deixe a porta da expedição livre.'};
-  for(const f of S.furn){if(f.id===ignoreId)continue;const G=FURN[f.t];if(x<f.x+G.w*CELL-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h*CELL-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
-  const g=gridOf(ignoreId,{t,x,y,id:-1});
+  for(const f of S.furn){if(f.id===ignoreId)continue;const G=fSize(f.t,fRot(f));if(x<f.x+G.w-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
+  const g=gridOf(ignoreId,{t,x,y,r,id:-1});
   const seen=new Uint8Array(GW*GH),st=cellOf({x:1.3,y:8.6}),q=[st.cy*GW+st.cx];seen[q[0]]=1;
   while(q.length){const c=q.pop(),cx=c%GW,cy=c/GW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(!seen[n]&&!g[n]){seen[n]=1;q.push(n)}}}
   const reach=p=>{const c=cellOf(p);for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=c.cx+dx,ny=c.cy+dy;if(nx>=0&&ny>=0&&nx<GW&&ny<GH&&seen[ny*GW+nx])return true}return false};
-  const all=[...S.furn.filter(f=>f.id!==ignoreId),{t,x,y}];
-  for(const f of all){const p=f.t==='desk'?{x:f.x+1,y:f.y+2.25}:f.t==='shelf'?shelfAccess(f):f.t==='copa'?copaAccess(f):null;
-    if(!p)continue;if(f.t==='desk'){const sides=[{x:f.x+1,y:f.y+2.25},{x:f.x-.25,y:f.y+1.75},{x:f.x+2.25,y:f.y+1.75}];if(!sides.some(reach))return{ok:false,why:'Isso deixaria uma bancada sem acesso.'}}
+  const all=[...S.furn.filter(f=>f.id!==ignoreId),{t,x,y,r}];
+  for(const f of all){const p=f.t==='desk'?1:f.t==='shelf'?shelfAccess(f):f.t==='copa'?copaAccess(f):null;
+    if(!p)continue;if(f.t==='desk'){const sides=[[1,2.25],[-.25,1.75],[2.25,1.75]].map(([a,b])=>fPt(f,v=>({x:v.x+a,y:v.y+b})));if(!sides.some(reach))return{ok:false,why:'Isso deixaria uma bancada sem acesso.'}}
     else if(!reach(p))return{ok:false,why:'Isso bloquearia o caminho até '+(f.t==='shelf'?'uma estante':'a copa')+'.'}}
   return{ok:true};
 }

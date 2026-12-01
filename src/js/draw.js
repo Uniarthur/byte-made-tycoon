@@ -4,14 +4,18 @@ let DPR=1;
 function size(){DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
 const ro=new ResizeObserver(size);ro.observe(fig);
 const WALL=2.4;
-const P=(x,y,z=0)=>[x-y,(x+y)/2-z];
+let ROT=null;/* móvel girado sendo desenhado: {c:centro,r} */
+const P=(x,y,z=0)=>{if(ROT){const q=rotAbout(ROT.c,ROT.r,{x,y});x=q.x;y=q.y}return[x-y,(x+y)/2-z]};
+const rotN=(nx,ny)=>{const q=rotAbout({x:0,y:0},ROT.r,{x:nx,y:ny});return q};
+function withRot(f,fn){const r=fRot(f);if(!r)return fn(f);const v=fVirt(f);ROT={c:fCenter(f),r};try{fn(v)}finally{ROT=null}}
 const SH=new Map();
 function shade(c,f){const k=c+f;if(SH.has(k))return SH.get(k);const n=parseInt(c.slice(1,7),16);const r=Math.min(255,Math.round((n>>16)*f)),g=Math.min(255,Math.round((n>>8&255)*f)),b=Math.min(255,Math.round((n&255)*f));const v=`rgb(${r},${g},${b})`;SH.set(k,v);return v}
 function poly(pts,c){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
 function floorQ(x,y,w,d,c,z=0){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],c)}
-function faceY(x,y,z,w,h,c){poly([P(x,y,z),P(x+w,y,z),P(x+w,y,z+h),P(x,y,z+h)],c)}
-function faceX(x,y,z,d,h,c){poly([P(x,y,z),P(x,y+d,z),P(x,y+d,z+h),P(x,y,z+h)],c)}
+function faceY(x,y,z,w,h,c){if(ROT){const n=rotN(0,1);if(n.x<-.5||n.y<-.5)return}poly([P(x,y,z),P(x+w,y,z),P(x+w,y,z+h),P(x,y,z+h)],c)}
+function faceX(x,y,z,d,h,c){if(ROT){const n=rotN(1,0);if(n.x<-.5||n.y<-.5)return}poly([P(x,y,z),P(x,y+d,z),P(x,y+d,z+h),P(x,y,z+h)],c)}
 function box(x,y,z,w,d,h,c,top){
+  if(ROT){const a=rotAbout(ROT.c,ROT.r,{x,y}),b=rotAbout(ROT.c,ROT.r,{x:x+w,y:y+d}),R0=ROT;ROT=null;box(Math.min(a.x,b.x),Math.min(a.y,b.y),z,Math.abs(b.x-a.x),Math.abs(b.y-a.y),h,c,top);ROT=R0;return}
   faceX(x+w,y,z,d,h,shade(c,.7));faceY(x,y+d,z,w,h,shade(c,.86));floorQ(x,y,w,d,top||c,z+h);
 }
 function shadowQ(x,y,w,d,a=.18){floorQ(x+.1,y+.12,w,d,`rgba(40,25,10,${a})`)}
@@ -78,6 +82,7 @@ function clickIso(X,Y){
 const TREES=[[-3,1.5,1.1],[-3.4,5,1.3],[-2.8,8.4,1],[-5.5,3,1],[-5.2,7,1.1],[UW+2.6,1.5,1.2],[UW+3.2,5,1],[UW+2.5,8.2,1.3],[UW+5,3,1],[3,-3,1.1],[7.5,-3.4,1.3],[12,-3,1],[16,-3.3,1.2],[-1.5,-3,1],[UW+1.5,-3,1.1],[5,-5.5,1],[13.5,-5.6,1],[-4,-4,1.2]];
 /* ---------- oficina ---------- */
 function faceText(str,x,y,z,sz,color,plane,weight=800){
+  if(ROT&&plane!=='F'){const n=plane==='Y'?rotN(0,1):rotN(1,0);if(n.x<-.5||n.y<-.5)return;plane=n.y>.5?'Y':'X'}
   const[X0,Y0]=P(x,y,z);const k=plane==='Y'?[1,.5,0,1]:plane==='X'?[1,-.5,0,1]:[1,.5,-1,.5];
   ctx.save();ctx.translate(X0,Y0);ctx.transform(k[0],k[1],k[2],k[3],0,0);ctx.scale(1/U,1/U);
   ctx.font=`${weight} ${sz*U}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,0,0);ctx.restore();
@@ -131,15 +136,15 @@ function drawFloor(t){
   for(let i=0;i<60;i++){const x=hsh(i,1)*open,y=hsh(i,2)*UH;floorQ(x,y,.4+hsh(i,4)*.5,.12,'rgba(80,75,65,.08)')}
   // faixas de segurança
   const Y='#e2b93b';
-  furnOf('shelf').forEach(f=>{for(let x=f.x+.05;x<f.x+1.9;x+=.28)floorQ(x,f.y+1.02,.14,.2,x*10%5<2.5?'#2b2b2b':Y)});
-  if(S.decor.has('tapete')){furnOf('desk').map(deskCenter).forEach(s=>{floorQ(s.x-.5,s.y+.62,1,.75,'#2f3136');for(let i=0;i<5;i++)for(let j=0;j<4;j++)floorQ(s.x-.42+i*.2,s.y+.7+j*.17,.06,.06,'#3e4147')})}
+  furnOf('shelf').forEach(F0=>withRot(F0,f=>{for(let x=f.x+.05;x<f.x+1.9;x+=.28)floorQ(x,f.y+1.02,.14,.2,x*10%5<2.5?'#2b2b2b':Y)}));
+  if(S.decor.has('tapete')){furnOf('desk').forEach(f=>withRot(f,v=>{const s=deskCenter0(v);floorQ(s.x-.5,s.y+.62,1,.75,'#2f3136');for(let i=0;i<5;i++)for(let j=0;j<4;j++)floorQ(s.x-.42+i*.2,s.y+.7+j*.17,.06,.06,'#3e4147')}))}
   for(let z=S.zone+1;z<ZONES.length;z++){const Z=ZONES[z];floorQ(Z.x0,0,Z.x1-Z.x0,UH,'#8f8b82');
     for(let x=Z.x0;x<Z.x1;x+=1.5)for(let y=0;y<UH;y+=1.5)if(hsh(x,y)<.4)floorQ(x+.2,y+.3,.9,.6,'#878379');
     for(let y=0;y<UH;y+=.5)floorQ(Z.x0-.05,y,.1,.5,Math.floor(y*2)%2?'#e2b93b':'#2b2b2b')}
   if(S.hour>=7&&S.hour<18)[3.5,6,8.9,11.4,14.2,16.7].forEach(x=>{if(x<open)poly([P(x-.8,.05),P(x+.8,.05),P(x+1.3,2.4),P(x-.3,2.4)],hasEv('calor')?'rgba(255,170,90,.16)':'rgba(255,246,210,.13)')});
   floorQ(.4,UH-.75,1.85,.65,'#3d4148');for(let x=.45;x<2.2;x+=.3)floorQ(x,UH-.72,.15,.08,Y);
   faceText('EXPEDIÇÃO',1.32,UH-.38,0,.2,'#e2b93b','F',900);
-  furnOf('copa').forEach(f=>faceText('PAUSA',f.x+.5,f.y+1.35,0,.13,'#5a564e','F',900));
+  furnOf('copa').forEach(F0=>withRot(F0,f=>faceText('PAUSA',f.x+.5,f.y+1.35,0,.13,'#5a564e','F',900)));
 }
 function wallPanels(plane,len,from=0){
   for(let u=from;u<len;u+=.22){const c=Math.floor(u/.22)%2?'#c4c9ce':'#ced3d7';if(plane==='Y')faceY(u,0,.42,.22,WALL-.6,c);else faceX(0,u,.42,.22,WALL-.6,c)}
@@ -261,7 +266,11 @@ function humanSit(a,b,w,t){
   torso(a,sho,hip,w,false);head(a,hy,w,false,0);
 }
 function drawSeat(w,t){
-  const s=deskOf(w),x=s.x,y=s.y+.95;
+  const d=furnById(w.slot);if(d&&fRot(d)){withRot(d,v=>drawSeatAt(w,t,deskCenter0(v)));return}
+  drawSeatAt(w,t,deskOf(w));
+}
+function drawSeatAt(w,t,s){
+  const x=s.x,y=s.y+.95;
   if(w.machine){
     const busy=w.state==='work'&&!w.broken&&beltOK(w);shadowQ(x-.45,y-.3,.9,.7,.25);box(x-.42,y-.3,0,.84,.6,.35,'#3d434c','#4f5660');box(x-.25,y-.15,.35,.5,.3,.12,'#e8742c');
     const[a,b]=P(x,y,.47),an=busy?Math.sin(t/120)*.35:0;ctx.save();ctx.translate(a,b);ctx.rotate(an*.4);
@@ -324,17 +333,13 @@ function draw(t){
   // objetos internos ordenados por profundidade
   const L=[];const occ=new Map(S.workers.map(w=>[w.slot,w]));
   const bx=shelfBoxes();
-  S.furn.forEach(f=>{if(BUILD.on&&BUILD.move===f.id)return;const F=FURN[f.t],k=f.x+f.y+(F.w+F.h)*CELL*.5;
-    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:f.x+f.y+.9,f:()=>drawShelf(f,bx.slice(i*15,i*15+15))})}
-    else if(f.t==='copa')L.push({k,f:()=>drawCopa(f,t)});
-    else if(f.t==='vending')L.push({k,f:()=>drawVending(f)});
-    else if(f.t==='sofa')L.push({k,f:()=>drawSofa(f)});
-    else if(f.t==='aquario')L.push({k:f.x+f.y+1.2,f:()=>drawAquarium(f,t)});
-    else if(f.t==='planta')L.push({k,f:()=>plantAt(f.x+.5,f.y+.55,.9)});
-    else if(f.t==='desk'){const s=deskCenter(f),w=occ.get(f.id);
-      L.push({k:s.x+s.y,f:()=>drawDeskAt(s,w,t)});
-      if(w)L.push({k:s.x+s.y+.95,f:()=>drawSeat(w,t)});
-      else if(!BUILD.on)L.push({k:s.x+s.y+1,f:()=>{const[a,b]=P(s.x,s.y+.9,1.25);R(a-.8,b-.24,1.6,.4,.14,'#ffffffe6');txt('+ Contratar',a,b+.06,.26,'#c85d1e','center',800)}});}
+  S.furn.forEach(f=>{if(BUILD.on&&BUILD.move===f.id)return;const c=fCenter(f),k=c.x+c.y;
+    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:k+.4,f:()=>withRot(f,v=>drawShelf(v,bx.slice(i*15,i*15+15)))})}
+    else if(f.t==='desk'){const s=deskCenter(f),st=deskSeat(f),w=occ.get(f.id);
+      L.push({k:s.x+s.y,f:()=>withRot(f,v=>drawDeskAt(deskCenter0(v),w,t))});
+      if(w)L.push({k:st.x+st.y,f:()=>drawSeat(w,t)});
+      else if(!BUILD.on)L.push({k:Math.max(k,st.x+st.y)+.1,f:()=>{const[a,b]=P(c.x,c.y,1.25);R(a-.8,b-.24,1.6,.4,.14,'#ffffffe6');txt('+ Contratar',a,b+.06,.26,'#c85d1e','center',800)}})}
+    else L.push({k:f.t==='aquario'?k+.3:k,f:()=>withRot(f,v=>drawFurnAt(v,t,true))});
   });
   L.push({k:2.15+8.2,f:()=>plantAt(2.15,8.2,1)});
   if(S.active.some(o=>o.contra))L.push({k:9.3+.5,f:()=>{box(1.85,7.6,0,.5,.45,.42,'#3a2f28');txtW('?',2.1,8.05,.5,.3,'#ffd23f')}});
@@ -394,8 +399,10 @@ function drawWalker3(w,t){
 function drawSeat3(w,t,x,y,seated){
   const[ca,cb]=P(x,y+.05,.05);ctx.strokeStyle='#1b1e23';ctx.lineWidth=.04;for(let k=0;k<5;k++){const an=k*1.257;ctx.beginPath();ctx.moveTo(ca,cb);ctx.lineTo(ca+Math.cos(an)*.28,cb+Math.sin(an)*.14);ctx.stroke()}
   box(x-.03,y-.03,.05,.06,.06,.32,'#3a3f47');box(x-.26,y-.22,.37,.52,.46,.08,'#22262d','#2f343c');
-  if(seated){const A=g3Actor(w);A.carry=false;turnTo(A,Math.PI);G3.play(A,w.state==='work'?'Type':'Sit',1);g3Draw(A.o,x,y+.08,0,1.0,1.2,A.rot)}
-  box(x-.24,y+.2,.45,.48,.08,.3,'#22262d','#2f343c');
+  const back=()=>box(x-.24,y+.2,.45,.48,.08,.3,'#22262d','#2f343c');
+  const bn=ROT?rotN(0,1):{x:0,y:1},backFirst=bn.x+bn.y<0;if(backFirst)back();
+  if(seated){const A=g3Actor(w);A.carry=false;const R0=ROT,p=R0?rotAbout(R0.c,R0.r,{x,y:y+.08}):{x,y:y+.08};turnTo(A,Math.PI-(R0?R0.r:0)*Math.PI/2);G3.play(A,w.state==='work'?'Type':'Sit',1);ROT=null;g3Draw(A.o,p.x,p.y,0,1.0,1.2,A.rot);ROT=R0}
+  if(!backFirst)back();
   if(seated){const[a,b]=P(x,y,.45);if(w.state==='idle'&&!w.task)txt('z',a+.3,b-1.2-((t/900)%1)*.3,.26,'#ffffffcc');bars(w,a,b-1.3,t)}
   if(S.sel===w.id&&seated)ring(x,y+.1,'#ff6b4a');
 }

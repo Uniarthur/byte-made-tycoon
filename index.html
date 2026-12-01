@@ -382,6 +382,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .ctr{color:#1f2433;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fffaf0;border:1px solid #e6dccb;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:13px}.ctr small{display:block;color:#6b6358;margin-top:3px}
 .raise{background:#fff4d6;border:1px solid #f2c94c;border-radius:10px;padding:8px;margin:6px 0;font-size:13px}.raise .row{display:flex;gap:6px;margin-top:6px}
 @media (max-width:760px){.drawer.mini{top:auto;height:210px}}
+.tk.setup{margin-bottom:12px;border-color:#f2622a}.tk.setup ul{list-style:none;margin:8px 0 0;padding:0;display:flex;gap:12px;flex-wrap:wrap;font-weight:700}.tk.setup li.ok{color:#1f8a70}
+.tk.setup>b,.tk.bpick>b{display:block}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -619,9 +621,7 @@ function fresh(o={}){
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
      contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
-  S.st.sil=6;
-  const d0=defaultLayout();
-  const w=addWorker(d0.id);w.task='wafer';w.trait='rapido';w.state='go';w.path=pathTo(w);S.sel=w.id;
+  S.st.sil=6;S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
   newOffer();newOffer();
 }
 function addWorker(slot,machine){
@@ -940,6 +940,7 @@ function showAch(A){
 
 /* ---------- tempo ---------- */
 function step(dt){
+  if(S.setup)return;
   S.workers.forEach(w=>stepWorker(w,dt));
   S.hacc+=dt;while(S.hacc>=HOUR){S.hacc-=HOUR;hourTick()}
 }
@@ -1006,6 +1007,15 @@ function openFranchise(){
   toast(`Bem-vindo à filial de ${city}! Nova meta: ${fmt(goalOf())}.`);sfx('ach');
 }
 
+/* começo do jogo: o jogador monta a oficina antes do primeiro funcionário chegar */
+const KIT_NEED=['shelf','copa','desk'];
+function setupCheck(){
+  if(!S.setup||!KIT_NEED.every(t=>hasFurn(t)))return;
+  S.setup=false;const d=furnOf('desk')[0];const w=addWorker(d.id);
+  w.task='wafer';w.trait='rapido';w.x=1.3;w.y=8.5;w.state='go';w.path=pathTo(w);S.sel=w.id;
+  toast(`Oficina montada! ${w.name} chegou para trabalhar.`);sfx('ach');
+}
+
 /* ---------- layout da oficina: móveis, grade e caminhos ----------
    O piso é uma grade de células de 0,5 x 0,5. Cada móvel ocupa um retângulo de células.
    Pessoas andam em 8 direções (A* + atalho em linha reta); esteiras andam só em linhas retas. */
@@ -1023,11 +1033,20 @@ const SHELF_CAP=40,DOOR={x0:0,x1:2.5,y0:8,y1:UH};
 const furnOf=t=>S.furn.filter(f=>f.t===t);
 const furnById=id=>S.furn.find(f=>f.id===id);
 const hasFurn=t=>S.furn.some(f=>f.t===t);
-const deskSeat=f=>({x:f.x+1,y:f.y+1.4});
-const deskCenter=f=>({x:f.x+1,y:f.y+.45});
-const shelfAccess=f=>({x:f.x+1.25,y:f.y+1.25});
-const shelfPort=f=>({x:f.x+.25,y:f.y+1.25});
-const copaAccess=f=>({x:f.x+.5,y:f.y+1.25});
+/* rotação: r=0..3 (90° cada). Os desenhos e pontos são feitos na posição "deitada" (r=0)
+   e depois girados em volta do centro do móvel. */
+const fRot=f=>f.r||0;
+function fSize(t,r){const F=FURN[t];return r&1?{w:F.h*CELL,h:F.w*CELL}:{w:F.w*CELL,h:F.h*CELL}}
+function fCenter(f){const s=fSize(f.t,fRot(f));return{x:f.x+s.w/2,y:f.y+s.h/2}}
+function fVirt(f){const F=FURN[f.t],c=fCenter(f);return{...f,x:c.x-F.w*CELL/2,y:c.y-F.h*CELL/2}}
+function rotAbout(c,r,p){const dx=p.x-c.x,dy=p.y-c.y;return r===1?{x:c.x-dy,y:c.y+dx}:r===2?{x:c.x-dx,y:c.y-dy}:r===3?{x:c.x+dy,y:c.y-dx}:{x:p.x,y:p.y}}
+const fPt=(f,fn)=>{const r=fRot(f);return r?rotAbout(fCenter(f),r,fn(fVirt(f))):fn(f)};
+const deskSeat0=f=>({x:f.x+1,y:f.y+1.4}),deskCenter0=f=>({x:f.x+1,y:f.y+.45});
+const deskSeat=f=>fPt(f,deskSeat0);
+const deskCenter=f=>fPt(f,deskCenter0);
+const shelfAccess=f=>fPt(f,v=>({x:v.x+1.25,y:v.y+1.25}));
+const shelfPort=f=>fPt(f,v=>({x:v.x+.25,y:v.y+1.25}));
+const copaAccess=f=>fPt(f,v=>({x:v.x+.5,y:v.y+1.25}));
 const deskOf=w=>{const f=furnById(w.slot);return f?deskCenter(f):{x:4,y:3}};
 function seat(w){const f=furnById(w.slot);return f?deskSeat(f):{x:w.x,y:w.y}}
 const near=(list,acc,p)=>list.reduce((b,f)=>{const a=acc(f),d=Math.hypot(a.x-p.x,a.y-p.y);return!b||d<b.d?{f,d}:b},null)?.f;
@@ -1036,7 +1055,7 @@ const shelfPt=w=>{const f=shelfFor(w);return f?shelfAccess(f):{x:1.75,y:1.25}};
 const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP;
 const stockTotal=()=>Object.values(S.st).reduce((a,b)=>a+b,0);
 const stockRoom=()=>capacity()-stockTotal();
-function newFurn(t,x,y){const f={id:uid++,t,x,y};S.furn.push(f);S.lv=(S.lv||0)+1;return f}
+function newFurn(t,x,y,r=0){const f={id:uid++,t,x,y,r};S.furn.push(f);S.lv=(S.lv||0)+1;return f}
 function defaultLayout(){S.furn=[];S.lv=1;newFurn('shelf',.5,0);newFurn('copa',.5,5);const d=newFurn('desk',3,2.5);newFurn('desk',5.5,2.5);return d}
 
 /* grade de bloqueios (1 = parede, móvel ou área ainda bloqueada) */
@@ -1045,7 +1064,7 @@ function gridOf(ignoreId,extra){
   if(ignoreId==null&&!extra&&GC.lv===S.lv&&GC.z===S.zone)return GC.g;
   const g=new Uint8Array(GW*GH),open=ZONES[S.zone].x1;
   for(let cy=0;cy<GH;cy++)for(let cx=0;cx<GW;cx++)if((cx+.5)*CELL>open)g[cy*GW+cx]=1;
-  const mark=f=>{const F=FURN[f.t],x0=Math.round(f.x/CELL),y0=Math.round(f.y/CELL);for(let j=0;j<F.h;j++)for(let i=0;i<F.w;i++){const cx=x0+i,cy=y0+j;if(cx>=0&&cy>=0&&cx<GW&&cy<GH)g[cy*GW+cx]=1}};
+  const mark=f=>{const Z=fSize(f.t,fRot(f)),x0=Math.round(f.x/CELL),y0=Math.round(f.y/CELL),fw=Math.round(Z.w/CELL),fh=Math.round(Z.h/CELL);for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const cx=x0+i,cy=y0+j;if(cx>=0&&cy>=0&&cx<GW&&cy<GH)g[cy*GW+cx]=1}};
   for(const f of S.furn)if(f.id!==ignoreId)mark(f);
   if(extra)mark(extra);
   if(ignoreId==null&&!extra)GC={lv:S.lv,z:S.zone,g};
@@ -1096,7 +1115,7 @@ function beltPath(w){
   const B=w.belt;if(B.route&&B.lv===S.lv&&B.z===S.zone)return B.route;
   const d=furnById(w.slot);if(!d)return B.route||[{x:0,y:0},{x:0,y:0}];
   const sh=shelfFor(deskSeat(d))||{x:.5,y:0};const a=shelfPort(sh);
-  const g=gridOf();let e={x:d.x-.25,y:d.y+.75};{const c=cellOf(e);if(d.x<.5||g[c.cy*GW+c.cx])e={x:d.x+2.25,y:d.y+.75}}
+  const g=gridOf();const out0=p=>p.x<0||p.y<0||p.x>UW||p.y>UH||g[cellOf(p).cy*GW+cellOf(p).cx];let e=fPt(d,v=>({x:v.x-.25,y:v.y+.75}));if(out0(e))e=fPt(d,v=>({x:v.x+2.25,y:v.y+.75}));
   const cells=astar(g,cellOf(a),nearestFree(g,cellOf(e).cx,cellOf(e).cy),true);
   let pts=cells?cells.map(c=>cellPt(c%GW,c/GW|0)):[a,e];
   const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p.x===q.x&&q.x===r.x)||(p.y===q.y&&q.y===r.y)))out.push(q)}out.push(pts[pts.length-1]);
@@ -1104,18 +1123,18 @@ function beltPath(w){
   B.route=out;B.lv=S.lv;B.z=S.zone;return out;
 }
 /* confere se um móvel cabe e se ninguém fica sem caminho */
-function canPlace(t,x,y,ignoreId){
-  const F=FURN[t],w=F.w*CELL,h=F.h*CELL,open=ZONES[S.zone].x1;
+function canPlace(t,x,y,ignoreId,r=0){
+  const Z=fSize(t,r),w=Z.w,h=Z.h,open=ZONES[S.zone].x1;
   if(x<0||y<0||x+w>open+1e-6||y+h>UH+1e-6)return{ok:false,why:x+w>open?'Essa área ainda está bloqueada.':'Fora da oficina.'};
   if(x<DOOR.x1&&x+w>DOOR.x0&&y+h>DOOR.y0)return{ok:false,why:'Deixe a porta da expedição livre.'};
-  for(const f of S.furn){if(f.id===ignoreId)continue;const G=FURN[f.t];if(x<f.x+G.w*CELL-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h*CELL-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
-  const g=gridOf(ignoreId,{t,x,y,id:-1});
+  for(const f of S.furn){if(f.id===ignoreId)continue;const G=fSize(f.t,fRot(f));if(x<f.x+G.w-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
+  const g=gridOf(ignoreId,{t,x,y,r,id:-1});
   const seen=new Uint8Array(GW*GH),st=cellOf({x:1.3,y:8.6}),q=[st.cy*GW+st.cx];seen[q[0]]=1;
   while(q.length){const c=q.pop(),cx=c%GW,cy=c/GW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(!seen[n]&&!g[n]){seen[n]=1;q.push(n)}}}
   const reach=p=>{const c=cellOf(p);for(const[dx,dy]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=c.cx+dx,ny=c.cy+dy;if(nx>=0&&ny>=0&&nx<GW&&ny<GH&&seen[ny*GW+nx])return true}return false};
-  const all=[...S.furn.filter(f=>f.id!==ignoreId),{t,x,y}];
-  for(const f of all){const p=f.t==='desk'?{x:f.x+1,y:f.y+2.25}:f.t==='shelf'?shelfAccess(f):f.t==='copa'?copaAccess(f):null;
-    if(!p)continue;if(f.t==='desk'){const sides=[{x:f.x+1,y:f.y+2.25},{x:f.x-.25,y:f.y+1.75},{x:f.x+2.25,y:f.y+1.75}];if(!sides.some(reach))return{ok:false,why:'Isso deixaria uma bancada sem acesso.'}}
+  const all=[...S.furn.filter(f=>f.id!==ignoreId),{t,x,y,r}];
+  for(const f of all){const p=f.t==='desk'?1:f.t==='shelf'?shelfAccess(f):f.t==='copa'?copaAccess(f):null;
+    if(!p)continue;if(f.t==='desk'){const sides=[[1,2.25],[-.25,1.75],[2.25,1.75]].map(([a,b])=>fPt(f,v=>({x:v.x+a,y:v.y+b})));if(!sides.some(reach))return{ok:false,why:'Isso deixaria uma bancada sem acesso.'}}
     else if(!reach(p))return{ok:false,why:'Isso bloquearia o caminho até '+(f.t==='shelf'?'uma estante':'a copa')+'.'}}
   return{ok:true};
 }
@@ -1292,6 +1311,7 @@ function refresh(){
   checkAch();tutTick();
 }
 function hire(slot){
+  if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.');openDrawer('build');return}
   if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.');return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
@@ -1323,7 +1343,7 @@ document.addEventListener('click',e=>{
   else if(d.decor)buyDecor(d.decor);
   else if(d.train){const w=W(d.train),nx=w&&LV[w.lvl+1];if(nx&&S.money>=nx.cost){S.money-=nx.cost;w.lvl++;toast(`${w.name} agora é ${LVN[w.lvl]}: mais rápido e leva mais peças por vez!`);sfx('pop');ui()}}
   else if(d.fire){const w=W(d.fire);if(w){if(w.machine)S.money+=MACH.cost/2;quitWorker(w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
-  else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;closeDrawer();ui();save()}
+  else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;ui();openDrawer('build');save()}
   else if(d.cancel){const c=S.contracts.find(c=>c.id===+d.cancel);if(c){S.contracts=S.contracts.filter(x=>x!==c);toast(`Contrato com ${c.client} cancelado. Os pedidos já aceitos continuam.`);renderOrders()}}
   else if(d.raise){const[id,y]=d.raise.split(':');answerRaise(W(id),y==='1');ui()}
   else if(b.id==='ovB'){$('ov').classList.remove('show');if(S.over){newSlot=S.slot||1;newDiff=S.diff??1;startGame()}else{S.speed=1;ui()}}
@@ -1335,7 +1355,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked}
 });
 document.addEventListener('keydown',e=>{if($('menu').classList.contains('show'))return;if(e.key===' '&&!['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();if(!S.over){S.speed=S.speed?0:1;header()}}});
-function deskAt(x,y){return furnOf('desk').find(f=>x>f.x-.1&&x<f.x+2.1&&y>f.y-.3&&y<f.y+2.1)}
+function deskAt(x,y){return furnOf('desk').find(f=>{const Z=fSize('desk',fRot(f));return x>f.x-.1&&x<f.x+Z.w+.1&&y>f.y-.3&&y<f.y+Z.h+.1})}
 function clickWorld(x,y){
   if(BUILD.on){buildClick(x,y);return}
   const d=deskAt(x,y);
@@ -1350,13 +1370,13 @@ const TUT=[
   {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
   {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
   {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
-  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra da direita.',sel:'#hire',c:()=>S.workers.length>=2},
+  {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',sel:'#hire',c:()=>S.workers.length>=2},
   {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',sel:'.card:last-of-type select',c:()=>S.workers.slice(1).some(w=>w.task)},
   {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1},
   {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',ok:1,end:1}];
 function tutTick(){
   const box=$('coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
-  if(!S||S.demo||S.tut<0||!inGame){box.hidden=true;return}
+  if(!S||S.demo||S.tut<0||!inGame||S.setup){box.hidden=true;return}
   const st=TUT[S.tut];if(!st){S.tut=-1;box.hidden=true;return}
   if(st.c&&st.c()){S.tut++;sfx('pop');return tutTick()}
   box.hidden=false;
@@ -1597,14 +1617,18 @@ let DPR=1;
 function size(){DPR=Math.min(2,devicePixelRatio||1);cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
 const ro=new ResizeObserver(size);ro.observe(fig);
 const WALL=2.4;
-const P=(x,y,z=0)=>[x-y,(x+y)/2-z];
+let ROT=null;/* móvel girado sendo desenhado: {c:centro,r} */
+const P=(x,y,z=0)=>{if(ROT){const q=rotAbout(ROT.c,ROT.r,{x,y});x=q.x;y=q.y}return[x-y,(x+y)/2-z]};
+const rotN=(nx,ny)=>{const q=rotAbout({x:0,y:0},ROT.r,{x:nx,y:ny});return q};
+function withRot(f,fn){const r=fRot(f);if(!r)return fn(f);const v=fVirt(f);ROT={c:fCenter(f),r};try{fn(v)}finally{ROT=null}}
 const SH=new Map();
 function shade(c,f){const k=c+f;if(SH.has(k))return SH.get(k);const n=parseInt(c.slice(1,7),16);const r=Math.min(255,Math.round((n>>16)*f)),g=Math.min(255,Math.round((n>>8&255)*f)),b=Math.min(255,Math.round((n&255)*f));const v=`rgb(${r},${g},${b})`;SH.set(k,v);return v}
 function poly(pts,c){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=c;ctx.fill()}
 function floorQ(x,y,w,d,c,z=0){poly([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)],c)}
-function faceY(x,y,z,w,h,c){poly([P(x,y,z),P(x+w,y,z),P(x+w,y,z+h),P(x,y,z+h)],c)}
-function faceX(x,y,z,d,h,c){poly([P(x,y,z),P(x,y+d,z),P(x,y+d,z+h),P(x,y,z+h)],c)}
+function faceY(x,y,z,w,h,c){if(ROT){const n=rotN(0,1);if(n.x<-.5||n.y<-.5)return}poly([P(x,y,z),P(x+w,y,z),P(x+w,y,z+h),P(x,y,z+h)],c)}
+function faceX(x,y,z,d,h,c){if(ROT){const n=rotN(1,0);if(n.x<-.5||n.y<-.5)return}poly([P(x,y,z),P(x,y+d,z),P(x,y+d,z+h),P(x,y,z+h)],c)}
 function box(x,y,z,w,d,h,c,top){
+  if(ROT){const a=rotAbout(ROT.c,ROT.r,{x,y}),b=rotAbout(ROT.c,ROT.r,{x:x+w,y:y+d}),R0=ROT;ROT=null;box(Math.min(a.x,b.x),Math.min(a.y,b.y),z,Math.abs(b.x-a.x),Math.abs(b.y-a.y),h,c,top);ROT=R0;return}
   faceX(x+w,y,z,d,h,shade(c,.7));faceY(x,y+d,z,w,h,shade(c,.86));floorQ(x,y,w,d,top||c,z+h);
 }
 function shadowQ(x,y,w,d,a=.18){floorQ(x+.1,y+.12,w,d,`rgba(40,25,10,${a})`)}
@@ -1671,6 +1695,7 @@ function clickIso(X,Y){
 const TREES=[[-3,1.5,1.1],[-3.4,5,1.3],[-2.8,8.4,1],[-5.5,3,1],[-5.2,7,1.1],[UW+2.6,1.5,1.2],[UW+3.2,5,1],[UW+2.5,8.2,1.3],[UW+5,3,1],[3,-3,1.1],[7.5,-3.4,1.3],[12,-3,1],[16,-3.3,1.2],[-1.5,-3,1],[UW+1.5,-3,1.1],[5,-5.5,1],[13.5,-5.6,1],[-4,-4,1.2]];
 /* ---------- oficina ---------- */
 function faceText(str,x,y,z,sz,color,plane,weight=800){
+  if(ROT&&plane!=='F'){const n=plane==='Y'?rotN(0,1):rotN(1,0);if(n.x<-.5||n.y<-.5)return;plane=n.y>.5?'Y':'X'}
   const[X0,Y0]=P(x,y,z);const k=plane==='Y'?[1,.5,0,1]:plane==='X'?[1,-.5,0,1]:[1,.5,-1,.5];
   ctx.save();ctx.translate(X0,Y0);ctx.transform(k[0],k[1],k[2],k[3],0,0);ctx.scale(1/U,1/U);
   ctx.font=`${weight} ${sz*U}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(str,0,0);ctx.restore();
@@ -1724,15 +1749,15 @@ function drawFloor(t){
   for(let i=0;i<60;i++){const x=hsh(i,1)*open,y=hsh(i,2)*UH;floorQ(x,y,.4+hsh(i,4)*.5,.12,'rgba(80,75,65,.08)')}
   // faixas de segurança
   const Y='#e2b93b';
-  furnOf('shelf').forEach(f=>{for(let x=f.x+.05;x<f.x+1.9;x+=.28)floorQ(x,f.y+1.02,.14,.2,x*10%5<2.5?'#2b2b2b':Y)});
-  if(S.decor.has('tapete')){furnOf('desk').map(deskCenter).forEach(s=>{floorQ(s.x-.5,s.y+.62,1,.75,'#2f3136');for(let i=0;i<5;i++)for(let j=0;j<4;j++)floorQ(s.x-.42+i*.2,s.y+.7+j*.17,.06,.06,'#3e4147')})}
+  furnOf('shelf').forEach(F0=>withRot(F0,f=>{for(let x=f.x+.05;x<f.x+1.9;x+=.28)floorQ(x,f.y+1.02,.14,.2,x*10%5<2.5?'#2b2b2b':Y)}));
+  if(S.decor.has('tapete')){furnOf('desk').forEach(f=>withRot(f,v=>{const s=deskCenter0(v);floorQ(s.x-.5,s.y+.62,1,.75,'#2f3136');for(let i=0;i<5;i++)for(let j=0;j<4;j++)floorQ(s.x-.42+i*.2,s.y+.7+j*.17,.06,.06,'#3e4147')}))}
   for(let z=S.zone+1;z<ZONES.length;z++){const Z=ZONES[z];floorQ(Z.x0,0,Z.x1-Z.x0,UH,'#8f8b82');
     for(let x=Z.x0;x<Z.x1;x+=1.5)for(let y=0;y<UH;y+=1.5)if(hsh(x,y)<.4)floorQ(x+.2,y+.3,.9,.6,'#878379');
     for(let y=0;y<UH;y+=.5)floorQ(Z.x0-.05,y,.1,.5,Math.floor(y*2)%2?'#e2b93b':'#2b2b2b')}
   if(S.hour>=7&&S.hour<18)[3.5,6,8.9,11.4,14.2,16.7].forEach(x=>{if(x<open)poly([P(x-.8,.05),P(x+.8,.05),P(x+1.3,2.4),P(x-.3,2.4)],hasEv('calor')?'rgba(255,170,90,.16)':'rgba(255,246,210,.13)')});
   floorQ(.4,UH-.75,1.85,.65,'#3d4148');for(let x=.45;x<2.2;x+=.3)floorQ(x,UH-.72,.15,.08,Y);
   faceText('EXPEDIÇÃO',1.32,UH-.38,0,.2,'#e2b93b','F',900);
-  furnOf('copa').forEach(f=>faceText('PAUSA',f.x+.5,f.y+1.35,0,.13,'#5a564e','F',900));
+  furnOf('copa').forEach(F0=>withRot(F0,f=>faceText('PAUSA',f.x+.5,f.y+1.35,0,.13,'#5a564e','F',900)));
 }
 function wallPanels(plane,len,from=0){
   for(let u=from;u<len;u+=.22){const c=Math.floor(u/.22)%2?'#c4c9ce':'#ced3d7';if(plane==='Y')faceY(u,0,.42,.22,WALL-.6,c);else faceX(0,u,.42,.22,WALL-.6,c)}
@@ -1854,7 +1879,11 @@ function humanSit(a,b,w,t){
   torso(a,sho,hip,w,false);head(a,hy,w,false,0);
 }
 function drawSeat(w,t){
-  const s=deskOf(w),x=s.x,y=s.y+.95;
+  const d=furnById(w.slot);if(d&&fRot(d)){withRot(d,v=>drawSeatAt(w,t,deskCenter0(v)));return}
+  drawSeatAt(w,t,deskOf(w));
+}
+function drawSeatAt(w,t,s){
+  const x=s.x,y=s.y+.95;
   if(w.machine){
     const busy=w.state==='work'&&!w.broken&&beltOK(w);shadowQ(x-.45,y-.3,.9,.7,.25);box(x-.42,y-.3,0,.84,.6,.35,'#3d434c','#4f5660');box(x-.25,y-.15,.35,.5,.3,.12,'#e8742c');
     const[a,b]=P(x,y,.47),an=busy?Math.sin(t/120)*.35:0;ctx.save();ctx.translate(a,b);ctx.rotate(an*.4);
@@ -1917,17 +1946,13 @@ function draw(t){
   // objetos internos ordenados por profundidade
   const L=[];const occ=new Map(S.workers.map(w=>[w.slot,w]));
   const bx=shelfBoxes();
-  S.furn.forEach(f=>{if(BUILD.on&&BUILD.move===f.id)return;const F=FURN[f.t],k=f.x+f.y+(F.w+F.h)*CELL*.5;
-    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:f.x+f.y+.9,f:()=>drawShelf(f,bx.slice(i*15,i*15+15))})}
-    else if(f.t==='copa')L.push({k,f:()=>drawCopa(f,t)});
-    else if(f.t==='vending')L.push({k,f:()=>drawVending(f)});
-    else if(f.t==='sofa')L.push({k,f:()=>drawSofa(f)});
-    else if(f.t==='aquario')L.push({k:f.x+f.y+1.2,f:()=>drawAquarium(f,t)});
-    else if(f.t==='planta')L.push({k,f:()=>plantAt(f.x+.5,f.y+.55,.9)});
-    else if(f.t==='desk'){const s=deskCenter(f),w=occ.get(f.id);
-      L.push({k:s.x+s.y,f:()=>drawDeskAt(s,w,t)});
-      if(w)L.push({k:s.x+s.y+.95,f:()=>drawSeat(w,t)});
-      else if(!BUILD.on)L.push({k:s.x+s.y+1,f:()=>{const[a,b]=P(s.x,s.y+.9,1.25);R(a-.8,b-.24,1.6,.4,.14,'#ffffffe6');txt('+ Contratar',a,b+.06,.26,'#c85d1e','center',800)}});}
+  S.furn.forEach(f=>{if(BUILD.on&&BUILD.move===f.id)return;const c=fCenter(f),k=c.x+c.y;
+    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:k+.4,f:()=>withRot(f,v=>drawShelf(v,bx.slice(i*15,i*15+15)))})}
+    else if(f.t==='desk'){const s=deskCenter(f),st=deskSeat(f),w=occ.get(f.id);
+      L.push({k:s.x+s.y,f:()=>withRot(f,v=>drawDeskAt(deskCenter0(v),w,t))});
+      if(w)L.push({k:st.x+st.y,f:()=>drawSeat(w,t)});
+      else if(!BUILD.on)L.push({k:Math.max(k,st.x+st.y)+.1,f:()=>{const[a,b]=P(c.x,c.y,1.25);R(a-.8,b-.24,1.6,.4,.14,'#ffffffe6');txt('+ Contratar',a,b+.06,.26,'#c85d1e','center',800)}})}
+    else L.push({k:f.t==='aquario'?k+.3:k,f:()=>withRot(f,v=>drawFurnAt(v,t,true))});
   });
   L.push({k:2.15+8.2,f:()=>plantAt(2.15,8.2,1)});
   if(S.active.some(o=>o.contra))L.push({k:9.3+.5,f:()=>{box(1.85,7.6,0,.5,.45,.42,'#3a2f28');txtW('?',2.1,8.05,.5,.3,'#ffd23f')}});
@@ -1987,8 +2012,10 @@ function drawWalker3(w,t){
 function drawSeat3(w,t,x,y,seated){
   const[ca,cb]=P(x,y+.05,.05);ctx.strokeStyle='#1b1e23';ctx.lineWidth=.04;for(let k=0;k<5;k++){const an=k*1.257;ctx.beginPath();ctx.moveTo(ca,cb);ctx.lineTo(ca+Math.cos(an)*.28,cb+Math.sin(an)*.14);ctx.stroke()}
   box(x-.03,y-.03,.05,.06,.06,.32,'#3a3f47');box(x-.26,y-.22,.37,.52,.46,.08,'#22262d','#2f343c');
-  if(seated){const A=g3Actor(w);A.carry=false;turnTo(A,Math.PI);G3.play(A,w.state==='work'?'Type':'Sit',1);g3Draw(A.o,x,y+.08,0,1.0,1.2,A.rot)}
-  box(x-.24,y+.2,.45,.48,.08,.3,'#22262d','#2f343c');
+  const back=()=>box(x-.24,y+.2,.45,.48,.08,.3,'#22262d','#2f343c');
+  const bn=ROT?rotN(0,1):{x:0,y:1},backFirst=bn.x+bn.y<0;if(backFirst)back();
+  if(seated){const A=g3Actor(w);A.carry=false;const R0=ROT,p=R0?rotAbout(R0.c,R0.r,{x,y:y+.08}):{x,y:y+.08};turnTo(A,Math.PI-(R0?R0.r:0)*Math.PI/2);G3.play(A,w.state==='work'?'Type':'Sit',1);ROT=null;g3Draw(A.o,p.x,p.y,0,1.0,1.2,A.rot);ROT=R0}
+  if(!backFirst)back();
   if(seated){const[a,b]=P(x,y,.45);if(w.state==='idle'&&!w.task)txt('z',a+.3,b-1.2-((t/900)%1)*.3,.26,'#ffffffcc');bars(w,a,b-1.3,t)}
   if(S.sel===w.id&&seated)ring(x,y+.1,'#ff6b4a');
 }
@@ -2078,12 +2105,12 @@ function drawVehicle(v,t){
   }
 }
 /* ---------- modo Construir: comprar, mover e vender móveis ---------- */
-const BUILD={on:false,sel:null,move:null,pick:null,hx:null,hy:null};
+const BUILD={on:false,sel:null,move:null,pick:null,hx:null,hy:null,rot:0};
 const FURN_ORDER=['desk','shelf','copa','planta','vending','sofa','aquario'];
-function snapFoot(t,p){const F=FURN[t];return{x:Math.round((p.x-F.w*CELL/2)/CELL)*CELL,y:Math.round((p.y-F.h*CELL/2)/CELL)*CELL}}
-function furnAt(x,y){for(let i=S.furn.length-1;i>=0;i--){const f=S.furn[i],F=FURN[f.t];if(x>=f.x&&x<=f.x+F.w*CELL&&y>=f.y&&y<=f.y+F.h*CELL)return f}return null}
+function snapFoot(t,p,r=BUILD.rot){const Z=fSize(t,r);return{x:Math.round((p.x-Z.w/2)/CELL)*CELL,y:Math.round((p.y-Z.h/2)/CELL)*CELL}}
+function furnAt(x,y){for(let i=S.furn.length-1;i>=0;i--){const f=S.furn[i],Z=fSize(f.t,fRot(f));if(x>=f.x&&x<=f.x+Z.w&&y>=f.y&&y<=f.y+Z.h)return f}return null}
 function ghostType(){return BUILD.sel||(BUILD.move!=null?furnById(BUILD.move)?.t:null)}
-function buildReset(){BUILD.sel=null;BUILD.move=null;BUILD.hx=null;BUILD.hy=null}
+function buildReset(){BUILD.sel=null;BUILD.move=null;BUILD.hx=null;BUILD.hy=null;BUILD.rot=0}
 function exitBuild(){BUILD.on=false;buildReset();BUILD.pick=null}
 
 function sellBlock(f){
@@ -2104,46 +2131,51 @@ function buildClick(x,y){
   if(!t){const f=furnAt(x,y);BUILD.pick=f?f.id:null;renderPane();return}
   const g=snapFoot(t,{x,y});BUILD.hx=x;BUILD.hy=y;
   if(BUILD.sel){
-    const F=FURN[t];if(S.money<F.cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(F.cost)}.`);return}
-    const r=canPlace(t,g.x,g.y);if(!r.ok){toast(r.why);sfx('bad');return}
-    S.money-=F.cost;const f=newFurn(t,g.x,g.y);relayout();
-    floaters.push({x:g.x+F.w*CELL/2,y:g.y+F.h*CELL/2,txt:'-'+fmt(F.cost),col:'#e5484d',life:1,small:1});
+    const F=FURN[t],cost=priceOf(t);if(S.money<cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(cost)}.`);return}
+    const r=canPlace(t,g.x,g.y,undefined,BUILD.rot);if(!r.ok){toast(r.why);sfx('bad');return}
+    S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();
+    {const c=fCenter(f);floaters.push({x:c.x,y:c.y,txt:cost?'-'+fmt(cost):'Grátis',col:cost?'#e5484d':'#2fb67c',life:1,small:1})}
+    if(S.setup){setupCheck();if(!S.setup){BUILD.sel=null;ui();closeDrawer();return}if(!(S.kit[t]>0))BUILD.sel=nextKit()}
     sfx('pop');S.stats.built=(S.stats.built||0)+1;
-    if(S.money<F.cost)BUILD.sel=null;
+    if(BUILD.sel&&S.money<priceOf(BUILD.sel))BUILD.sel=null;
     BUILD.pick=f.id;header();renderPane();refresh();
   }else{
     const f=furnById(BUILD.move);if(!f){buildReset();return}
-    const r=canPlace(f.t,g.x,g.y,f.id);if(!r.ok){toast(r.why);sfx('bad');return}
-    f.x=g.x;f.y=g.y;relayout();BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
+    const r=canPlace(f.t,g.x,g.y,f.id,BUILD.rot);if(!r.ok){toast(r.why);sfx('bad');return}
+    f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
   }
 }
 function sellFurn(id){
   const f=furnById(id);if(!f)return;const why=sellBlock(f);if(why){toast(why);sfx('bad');return}
-  const back=Math.floor(FURN[f.t].cost/2);S.money+=back;S.furn=S.furn.filter(x=>x!==f);relayout();
+  const back=f.free?0:Math.floor(FURN[f.t].cost/2);S.money+=back;S.furn=S.furn.filter(x=>x!==f);relayout();
   floaters.push({x:f.x+1,y:f.y+.5,txt:'+'+fmt(back),col:'#2fb67c',life:1,small:1});
   BUILD.pick=null;sfx('coin');ui();
 }
 function buildHTML(){
-  const g=ghostType();if(g)return`<div class="tk bpick"><b>${BUILD.sel?'Colocando':'Movendo'}: ${FURN[g].n}</b><small class="m" style="color:inherit">Toque ou clique no chão. Verde = cabe.</small><div class="row"><button class="btn sm" data-bcancel>Cancelar</button></div></div>`;
-  let h='<p class="m">Escolha um móvel e clique no chão para colocar. Clique num móvel já colocado para mover ou vender (devolve 50%). <b>Esc</b> ou botão direito cancela.</p>';
+  const g=ghostType();const setup=S.setup?`<div class="tk setup"><b>Monte sua oficina</b><small class="m" style="color:inherit">Coloque onde quiser: o primeiro de cada é grátis. Quando estiver tudo no lugar, o primeiro funcionário chega.</small><ul>${KIT_NEED.map(t=>`<li class="${hasFurn(t)?'ok':''}">${hasFurn(t)?'✓':'○'} ${FURN[t].n}</li>`).join('')}</ul></div>`:'';
+  if(g)return setup+`<div class="tk bpick"><b>${BUILD.sel?'Colocando':'Movendo'}: ${FURN[g].n}</b><small class="m" style="color:inherit">Toque ou clique no chão. Verde = cabe.</small><div class="row"><button class="btn sm main" data-brot>Girar (R)</button><button class="btn sm" data-bcancel>Cancelar</button></div></div>`;
+  let h=setup+'<p class="m">Escolha um móvel e clique no chão para colocar. Clique num móvel já colocado para mover ou vender (devolve 50%). <b>Esc</b> ou botão direito cancela.</p>';
   const f=BUILD.pick!=null&&furnById(BUILD.pick);
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
-    h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
+    h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3>`;
-  h+=FURN_ORDER.map(k=>{const F=FURN[k];return`<div class="rs bcat${BUILD.sel===k?' on':''}"><div><b>${F.n}</b> <small class="cnt">×${cnt(k)}</small><br><small>${F.d}</small></div><button class="btn sm${BUILD.sel===k?' main':''}" data-place="${k}" ${S.money<F.cost?'disabled':''}>${BUILD.sel===k?'Colocando…':fmt(F.cost)}</button></div>`}).join('');
+  h+=FURN_ORDER.map(k=>{const F=FURN[k];return`<div class="rs bcat${BUILD.sel===k?' on':''}"><div><b>${F.n}</b> <small class="cnt">×${cnt(k)}</small><br><small>${F.d}</small></div><button class="btn sm${BUILD.sel===k||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${BUILD.sel===k?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('');
   return h;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;
-  if(d.place){BUILD.move=null;BUILD.sel=BUILD.sel===d.place?null:d.place;sfx('click');renderPane()}
-  else if(d.fmove){BUILD.sel=null;BUILD.move=BUILD.move===+d.fmove?null:+d.fmove;sfx('click');renderPane()}
+  if(d.place){BUILD.move=null;BUILD.rot=0;BUILD.sel=BUILD.sel===d.place?null:d.place;sfx('click');renderPane()}
+  else if('brot' in d){rotateGhost()}
+  else if(d.frot){rotateFurn(+d.frot)}
+  else if(d.fmove){BUILD.sel=null;BUILD.move=BUILD.move===+d.fmove?null:+d.fmove;BUILD.rot=BUILD.move!=null?fRot(furnById(BUILD.move)):0;sfx('click');renderPane()}
   else if(d.fsell)sellFurn(+d.fsell);
   else if('bcancel' in d){buildReset();renderPane()}
 });
 cv.addEventListener('pointermove',e=>{if(!BUILD.on||!S)return;const r=cv.getBoundingClientRect(),q=toIso(e.clientX-r.left,e.clientY-r.top),p=isoToWorld(q.X,q.Y,0);BUILD.hx=p.x;BUILD.hy=p.y});
 cv.addEventListener('contextmenu',e=>{if(!BUILD.on)return;e.preventDefault();if(ghostType()){buildReset();renderPane()}else{closeDrawer()}});
 window.addEventListener('keydown',e=>{
+  if((e.key==='r'||e.key==='R')&&BUILD.on&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){if(ghostType())rotateGhost();else if(BUILD.pick!=null)rotateFurn(BUILD.pick);return}
   if(e.key!=='Escape'||!BUILD.on||$('menu').classList.contains('show'))return;
   e.stopImmediatePropagation();e.preventDefault();
   if(ghostType()||BUILD.pick!=null){buildReset();BUILD.pick=null;renderPane()}else closeDrawer();
@@ -2158,19 +2190,30 @@ function drawBuildGrid(){
   floorQ(DOOR.x0,DOOR.y0,DOOR.x1-DOOR.x0,DOOR.y1-DOOR.y0,'rgba(229,72,77,.12)');
 }
 function footQ(x,y,w,h,fill,stroke){const pts=[P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h)];ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.05;ctx.stroke()}}
-function drawFurnAt(f,t){
-  if(f.t==='desk')drawDeskAt(deskCenter(f),null,t);else if(f.t==='shelf')drawShelf(f,[]);else if(f.t==='copa')drawCopa(f,t);
+function drawFurnAt(f,t,virt){
+  if(!virt&&fRot(f))return withRot(f,v=>drawFurnAt(v,t,true));
+  if(f.t==='desk')drawDeskAt(deskCenter0(f),null,t);else if(f.t==='shelf')drawShelf(f,[]);else if(f.t==='copa')drawCopa(f,t);
   else if(f.t==='vending')drawVending(f);else if(f.t==='sofa')drawSofa(f);else if(f.t==='aquario')drawAquarium(f,t);else if(f.t==='planta')plantAt(f.x+.5,f.y+.55,.9);
 }
 function drawBuild(t){
   const pk=BUILD.pick!=null&&BUILD.move!==BUILD.pick&&furnById(BUILD.pick);
-  if(pk){const F=FURN[pk.t];ctx.setLineDash([.15,.1]);footQ(pk.x,pk.y,F.w*CELL,F.h*CELL,'rgba(242,98,42,.12)','#f2622a');ctx.setLineDash([])}
+  if(pk){const Z=fSize(pk.t,fRot(pk));ctx.setLineDash([.15,.1]);footQ(pk.x,pk.y,Z.w,Z.h,'rgba(242,98,42,.12)','#f2622a');ctx.setLineDash([])}
   const ty=ghostType();if(!ty||BUILD.hx==null)return;
-  const F=FURN[ty],g=snapFoot(ty,{x:BUILD.hx,y:BUILD.hy});
-  const r=canPlace(ty,g.x,g.y,BUILD.move??undefined),ok=r.ok&&(BUILD.move!=null||S.money>=F.cost);
-  footQ(g.x,g.y,F.w*CELL,F.h*CELL,ok?'rgba(47,182,124,.3)':'rgba(229,72,77,.3)',ok?'#2fb67c':'#e5484d');
-  ctx.globalAlpha=.6;drawFurnAt({t:ty,x:g.x,y:g.y,id:-1},t);ctx.globalAlpha=1;
-  if(!ok){const[a,b]=P(g.x+F.w*CELL/2,g.y+F.h*CELL/2,2.2),m=r.ok?'Falta dinheiro':r.why;const tw=m.length*.105;R(a-tw/2-.12,b-.2,tw+.24,.32,.1,'#1f2433e6');txt(m,a,b+.04,.2,'#fff','center',700)}
+  const Z=fSize(ty,BUILD.rot),g=snapFoot(ty,{x:BUILD.hx,y:BUILD.hy});
+  const r=canPlace(ty,g.x,g.y,BUILD.move??undefined,BUILD.rot),ok=r.ok&&(BUILD.move!=null||S.money>=priceOf(ty));
+  footQ(g.x,g.y,Z.w,Z.h,ok?'rgba(47,182,124,.3)':'rgba(229,72,77,.3)',ok?'#2fb67c':'#e5484d');
+  ctx.globalAlpha=.6;drawFurnAt({t:ty,x:g.x,y:g.y,r:BUILD.rot,id:-1},t);ctx.globalAlpha=1;
+  if(!ok){const[a,b]=P(g.x+Z.w/2,g.y+Z.h/2,2.2),m=r.ok?'Falta dinheiro':r.why;const tw=m.length*.105;R(a-tw/2-.12,b-.2,tw+.24,.32,.1,'#1f2433e6');txt(m,a,b+.04,.2,'#fff','center',700)}
+}
+
+function priceOf(t){return S.kit&&S.kit[t]>0?0:FURN[t].cost}
+function nextKit(){return KIT_NEED.find(t=>!hasFurn(t))||null}
+function rotateGhost(){BUILD.rot=(BUILD.rot+1)%4;sfx('click')}
+function rotateFurn(id){
+  const f=furnById(id);if(!f)return;const c=fCenter(f),r=(fRot(f)+1)%4,Z=fSize(f.t,r);
+  const x=Math.round((c.x-Z.w/2)/CELL)*CELL,y=Math.round((c.y-Z.h/2)/CELL)*CELL,ok=canPlace(f.t,x,y,f.id,r);
+  if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase());sfx('bad');return}
+  f.x=x;f.y=y;f.r=r;relayout();sfx('pop');renderPane();
 }
 
 /* ---------- som e música ---------- */
@@ -2268,7 +2311,7 @@ function deserialize(j){
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
-  o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
+  o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }
 let saveChain=Promise.resolve();
@@ -2281,7 +2324,7 @@ function save(){
 }
 let inGame=false,prevSpeed=1;
 function demoState(){G3.actors.clear();
-  fresh({demo:true});S.money=99999;S.decor=new Set(['rgb']);
+  fresh({demo:true});S.setup=false;S.kit={};defaultLayout();{const a0=addWorker(furnOf('desk')[0].id);a0.task='wafer';a0.state='go';a0.path=pathTo(a0)}S.money=99999;S.decor=new Set(['rgb']);
   newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
   const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
 }
@@ -2324,8 +2367,7 @@ function renderAch(){
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
 function enterGame(){G3.actors.clear();camDefault();if(fig.clientWidth<=760)$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
-function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
-  if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
+function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();openDrawer('build')}
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;
   try{S=deserialize(d.json)}catch(e){console.error(e);$('saveMode').textContent='Esse save está corrompido.';return}
