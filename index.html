@@ -554,6 +554,29 @@ body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach
   #m-main .mbtn.big{min-height:58px;font-size:26px}#m-main .mrow .mbtn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.menu.home.show .mcard.bare,.menu.home.show #m-main>*{animation:none}}
+/* celular: enquanto coloca/move um móvel, o painel vira uma tira compacta (sem cabeçalho) para a oficina aparecer */
+@media(max-width:900px){
+  .drawer.mini{top:auto;height:auto;max-height:46%;bottom:100px}
+  .drawer.mini>header{display:none}
+  .drawer.mini .drbody{padding:8px;border-radius:inherit}
+  .drawer.mini .bpick{margin:0;padding:10px 12px}
+  .drawer.mini .bpick>b{font-size:16px}
+  .drawer.mini .bpick small.m{font-size:13px;margin-top:2px}
+  .drawer.mini .bpick .row{margin-top:8px}
+  .drawer.mini .bpick .row .btn{min-height:44px;font-size:15px;padding:6px 10px}
+  /* montagem inicial: só a lista do que falta, numa linha */
+  .drawer.mini .setup{margin:0 0 8px;padding:8px 10px}
+  .drawer.mini .setup>b,.drawer.mini .setup>small{display:none}
+  .drawer.mini .setup ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;font-size:13px}
+}
+/* celular: o Construir ocupa só a parte de baixo, para a oficina aparecer em cima */
+@media(max-width:900px){
+  .drawer[data-tab="build"]:not(.mini){top:auto;height:min(54%,440px)}
+  .drawer[data-tab="build"] .setup small{font-size:13px}
+  .drawer[data-tab="build"] .drbody>p.m{font-size:13px}
+}
+/* dica de teclado só onde há teclado e mouse */
+@media(hover:none){.kb{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -1545,6 +1568,7 @@ function renderPane(){
   }
   $('pane').innerHTML=h;
   $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
+  $('drawer').dataset.tab=S.tab||'';/* o CSS usa para deixar o Construir mais baixo no celular */
 }
 function refresh(){
   $('sMoney').textContent=fmt(S.money);$('sMoney').style.color=S.money<100?'#ff7b6e':'';
@@ -2576,7 +2600,7 @@ function sellFurn(id){
 function buildHTML(){
   const g=ghostType();const setup=S.setup?`<div class="tk setup"><b>Monte sua oficina</b><small class="m" style="color:inherit">Coloque onde quiser: o primeiro de cada é grátis. Quando estiver tudo no lugar, o primeiro funcionário chega.</small><ul>${KIT_NEED.map(t=>`<li class="${hasFurn(t)?'ok':''}">${hasFurn(t)?'✓':'○'} ${FURN[t].n}</li>`).join('')}</ul></div>`:'';
   if(g)return setup+`<div class="tk bpick"><b>${BUILD.sel?'Colocando':'Movendo'}: ${FURN[g].n}</b><small class="m" style="color:inherit">Toque ou clique no chão. Verde = cabe.</small><div class="row"><button class="btn sm main" data-brot>Girar (R)</button><button class="btn sm" data-bcancel>Cancelar</button></div></div>`;
-  let h=setup+'<p class="m">Escolha um móvel e clique no chão para colocar. Clique num móvel já colocado para mover ou vender (devolve 50%). <b>Esc</b> ou botão direito cancela.</p>';
+  let h=setup+'<p class="m">Escolha um móvel e toque no chão para colocar. Toque num móvel já colocado para mover ou vender (devolve 50%).<span class="kb"> <b>Esc</b> ou botão direito cancela.</span></p>';
   const f=BUILD.pick!=null&&furnById(BUILD.pick);
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}

@@ -144,6 +144,7 @@ function renderPane(){
   }
   $('pane').innerHTML=h;
   $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
+  $('drawer').dataset.tab=S.tab||'';/* o CSS usa para deixar o Construir mais baixo no celular */
 }
 function refresh(){
   $('sMoney').textContent=fmt(S.money);$('sMoney').style.color=S.money<100?'#ff7b6e':'';

@@ -545,3 +545,26 @@ body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach
   #m-main .mbtn.big{min-height:58px;font-size:26px}#m-main .mrow .mbtn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.menu.home.show .mcard.bare,.menu.home.show #m-main>*{animation:none}}
+/* celular: enquanto coloca/move um móvel, o painel vira uma tira compacta (sem cabeçalho) para a oficina aparecer */
+@media(max-width:900px){
+  .drawer.mini{top:auto;height:auto;max-height:46%;bottom:100px}
+  .drawer.mini>header{display:none}
+  .drawer.mini .drbody{padding:8px;border-radius:inherit}
+  .drawer.mini .bpick{margin:0;padding:10px 12px}
+  .drawer.mini .bpick>b{font-size:16px}
+  .drawer.mini .bpick small.m{font-size:13px;margin-top:2px}
+  .drawer.mini .bpick .row{margin-top:8px}
+  .drawer.mini .bpick .row .btn{min-height:44px;font-size:15px;padding:6px 10px}
+  /* montagem inicial: só a lista do que falta, numa linha */
+  .drawer.mini .setup{margin:0 0 8px;padding:8px 10px}
+  .drawer.mini .setup>b,.drawer.mini .setup>small{display:none}
+  .drawer.mini .setup ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;font-size:13px}
+}
+/* celular: o Construir ocupa só a parte de baixo, para a oficina aparecer em cima */
+@media(max-width:900px){
+  .drawer[data-tab="build"]:not(.mini){top:auto;height:min(54%,440px)}
+  .drawer[data-tab="build"] .setup small{font-size:13px}
+  .drawer[data-tab="build"] .drbody>p.m{font-size:13px}
+}
+/* dica de teclado só onde há teclado e mouse */
+@media(hover:none){.kb{display:none}}
