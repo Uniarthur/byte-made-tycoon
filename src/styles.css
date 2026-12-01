@@ -431,3 +431,18 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 /* avisos de erro (sempre aparecem) e botão armado para confirmar */
 .toast.err{border-color:#e5484d;box-shadow:0 4px 0 #5a1d20}
 .btn.danger{background:#e5484d;color:#fff;border-color:#b8343a}
+/* acessórios: ícone com moldura da raridade e dica */
+.acct{position:relative;width:48px;height:48px;flex:0 0 48px;border-radius:12px;border:2px solid var(--c,#c9bfae);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 30%,#fff),color-mix(in srgb,var(--c) 12%,#f6f1e7));display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.acct svg{width:26px;height:26px;fill:none;stroke:color-mix(in srgb,var(--c) 75%,#1f2433);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acct>i{position:absolute;bottom:1px;left:0;right:0;font-style:normal;font-size:8px;line-height:1;color:var(--c);text-shadow:0 0 2px #fff}
+.acct.empty{border-style:dashed;background:#f6f1e7;color:#a89f8c;font:800 22px Fredoka,sans-serif;box-shadow:none}
+.acct.pick{outline:3px solid #f2622a;outline-offset:2px}
+.acct:hover{transform:translateY(-2px)}
+.acct .tip{display:none}
+#acctip{position:fixed;z-index:60;width:210px;display:none;background:#1f2433;color:#eef0f5;border-radius:10px;padding:8px 10px;font:600 12px/1.35 Nunito,sans-serif;text-align:left;box-shadow:0 8px 20px #0006;pointer-events:none}
+#acctip b{display:block;font-size:13px}#acctip em{display:block;font-style:normal;font-weight:800;margin-bottom:3px}#acctip strong{color:#ffd23f}
+.slots{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.slots>span{font-weight:800;font-size:13px;margin-right:2px}.slots small{flex-basis:100%;color:#8a8072;font-size:11.5px}
+.picker{background:#fffaf0;border:1px solid #e6dccb;border-radius:12px;padding:10px;margin-bottom:10px}.picker .grid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.accc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e6dccb;flex-wrap:wrap}.accc .txt{flex:1;min-width:140px}.accc .rr{color:var(--c);font-weight:800;font-size:12px}
+.accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
+.drop .accc{border:0;padding:4px 0 0}
