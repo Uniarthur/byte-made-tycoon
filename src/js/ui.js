@@ -25,7 +25,7 @@ function header(){
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
-  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b> ${EVENTS[e.type].d} · ${e.left}h</span>`).join('');
+  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b><span class="evd"> ${EVENTS[e.type].d}</span> · ${e.left}h</span>`).join('');
   $('heat').innerHTML=S.heat>.01?`<div class="heat"><span>Suspeita da polícia</span><div class="hbar"><i style="width:${Math.round(S.heat*100)}%"></i></div><small>${S.heat>.25?'Alta: uma fiscalização agora daria multa pesada.':'Baixa, por enquanto.'}</small></div>`:'';
   renderToolbar();
 }
@@ -40,7 +40,7 @@ function renderToolbar(){
     +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
 }
 let drawerOpen=false;
-function openDrawer(tab){S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
+function openDrawer(tab){if(isMob())$('hudL').classList.add('min');S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
 function closeDrawer(){drawerOpen=false;exitBuild();$('drawer').classList.remove('mini');$('drawer').classList.remove('open');renderToolbar()}
 function ui(){header();renderOrders();if(drawerOpen)renderPane();refresh()}
 function hourly(){header();renderOrders();if(drawerOpen&&S.tab==='est')renderPane();refresh()}
@@ -157,7 +157,7 @@ document.addEventListener('click',e=>{
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
   else if(d.otab){S.otab=d.otab;renderOrders();refresh()}
-  else if(b.id==='ordToggle'){$('hudL').classList.toggle('min')}
+  else if(b.id==='ordToggle'){$('hudL').classList.toggle('min');if(isMob()&&drawerOpen&&!$('hudL').classList.contains('min'))closeDrawer()}
   else if(d.acc){const o=S.offers.find(o=>o.id===+d.acc);if(o)accept(o)}
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
   else if(d.dlv)deliver(+d.dlv);
@@ -198,24 +198,83 @@ function clickWorld(x,y){
 }
 
 /* ---------- tutorial ---------- */
+/* cada passo aponta para onde clicar:
+   to = seletores em ordem de preferência (usa o primeiro que estiver visível na tela)
+   at = um ponto da oficina (no desenho), quando o alvo não é um botão */
 const TUT=[
-  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
-  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
-  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
-  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra da direita.',sel:'#hire',c:()=>S.workers.length>=2},
-  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',sel:'.card:last-of-type select',c:()=>S.workers.slice(1).some(w=>w.task)},
-  {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1},
-  {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',ok:1,end:1}];
+  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
+    at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
+  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',to:['[data-acc]','[data-otab="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
+  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',to:['[data-dlv]','[data-otab="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
+  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra de ferramentas.',to:['#hire'],c:()=>S.workers.length>=2},
+  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
+  {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1,
+    at:()=>{const f=furnOf('copa')[0];return f?worldBox(f.x+.5,f.y+.5,.5,1.9,1.9):null}},
+  {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',to:['[data-tool="pes"]'],ok:1,end:1}];
+
+/* ---------- foco do tutorial: escurece a tela e aponta o alvo com uma seta ---------- */
+function worldBox(x,y,z,w,h){
+  const v=view(),[a,b]=P(x,y,z),c=cv.getBoundingClientRect(),s=v.s/DPR,cx=c.left+(a*v.s+v.ox)/DPR,cy=c.top+(b*v.s+v.oy)/DPR;
+  return{left:cx-w*s/2,top:cy-h*s/2,width:w*s,height:h*s};
+}
+function onScreen(e){
+  if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();
+  if(r.width<2||r.height<2||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return null;return r;
+}
+const TS={step:-1,scroll:false,pulsed:null};
+function tutTarget(st){
+  if(st.at){const r=st.at();return r?{r}:null}
+  for(const sel of st.to||[])for(const e of document.querySelectorAll(sel)){const r=onScreen(e);if(r)return{e,r}}
+  return null;
+}
+function tutSpot(){
+  const dim=$('tutDim'),arr=$('tutArrow'),st=S&&TUT[S.tut];
+  const off=!st||S.demo||S.tut<0||!inGame||$('coach').hidden||$('menu').classList.contains('show')||$('ov').classList.contains('show');
+  if(off){dim.classList.remove('on');arr.classList.remove('on');if(TS.pulsed){TS.pulsed.classList.remove('pulse');TS.pulsed=null}TS.step=-1;return}
+  if(TS.step!==S.tut){TS.step=S.tut;TS.scroll=true;
+    // no celular a gaveta e os pedidos cobrem a oficina: recolhe os dois quando o alvo é algo desenhado nela
+    if(st.at&&isMob()){if(drawerOpen)closeDrawer();$('hudL').classList.add('min')}}
+  let tg=tutTarget(st);
+  // botão fora da tela na barra rolável de baixo (celular): rola a barra até ele
+  if(!tg){const tb=$('toolbar');for(const sel of st.to||[]){const e=tb.querySelector(sel);if(e){tb.scrollLeft+=e.getBoundingClientRect().left-tb.getBoundingClientRect().left-tb.clientWidth/2+e.offsetWidth/2;tg=tutTarget(st);break}}}
+  if(tg&&tg.e&&TS.scroll){TS.scroll=false;tg.e.scrollIntoView({block:'nearest',inline:'nearest'});tg={e:tg.e,r:tg.e.getBoundingClientRect()}}
+  // balão: no computador fica logo abaixo do relógio; no celular vai para o lado oposto ao alvo
+  const co=$('coach').style;
+  if(isMob()){const low=tg&&tg.r.top+tg.r.height/2>innerHeight/2;co.top=low?'70px':'auto';co.bottom=low?'auto':'178px'}
+  else{co.top=Math.round(document.querySelector('.hud.tc').getBoundingClientRect().bottom+8)+'px';co.bottom='auto'}
+  // se o balão ficou em cima do alvo, troca de lado (vai para baixo, ou para cima no celular)
+  const hit=(a,b,p=0)=>a.left-p<b.right&&a.right+p>b.left&&a.top-p<b.bottom&&a.bottom+p>b.top;
+  const tR=tg&&{left:tg.r.left,top:tg.r.top,right:tg.r.left+tg.r.width,bottom:tg.r.top+tg.r.height};
+  if(tR&&hit($('coach').getBoundingClientRect(),tR,16)){
+    if(isMob()&&co.bottom!=='auto'){co.top='70px';co.bottom='auto'}
+    else{co.top='auto';co.bottom=(isMob()?178:isShort()?100:24)+'px'}}
+  const pe=tg&&tg.e||null;if(TS.pulsed!==pe){if(TS.pulsed)TS.pulsed.classList.remove('pulse');if(pe)pe.classList.add('pulse');TS.pulsed=pe}
+  const hole=(r,p,rad)=>{const x=Math.max(-p,r.left-p),y=Math.max(-p,r.top-p);return`<rect x="${x}" y="${y}" width="${Math.min(innerWidth+p,r.right+p)-x}" height="${Math.min(innerHeight+p,r.bottom+p)-y}" rx="${rad}" fill="#000"/>`};
+  const R=tg&&{left:tg.r.left,top:tg.r.top,right:tg.r.left+tg.r.width,bottom:tg.r.top+tg.r.height};
+  $('tutHoles').innerHTML=hole($('coach').getBoundingClientRect(),6,18)+(R?hole(R,8,14):'');
+  const ring=$('tutRing');
+  if(R){ring.setAttribute('x',R.left-8);ring.setAttribute('y',R.top-8);ring.setAttribute('width',R.right-R.left+16);ring.setAttribute('height',R.bottom-R.top+16);ring.style.display=''}else ring.style.display='none';
+  dim.classList.add('on');
+  if(!R){arr.classList.remove('on');return}
+  // a seta fica do lado com mais espaço e aponta para o alvo
+  const W=innerWidth,H=innerHeight,cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2,g=40;
+  // escolhe o lado com mais espaço que não caia em cima do balão do tutorial
+  const cr=$('coach').getBoundingClientRect();
+  const opts=[['l',R.left,R.left-g,cy,0],['r',W-R.right,R.right+g,cy,180],['t',R.top,cx,R.top-g,90],['b',H-R.bottom,cx,R.bottom+g,-90]]
+    .map(o=>{o[2]=Math.max(28,Math.min(W-28,o[2]));o[3]=Math.max(28,Math.min(H-28,o[3]));return o}).sort((a,b)=>b[1]-a[1]);
+  const free=o=>!hit({left:o[2]-28,right:o[2]+28,top:o[3]-28,bottom:o[3]+28},cr,4);
+  const[,,ax,ay,rot]=opts.find(free)||opts[0];
+  arr.style.transform=`translate(${ax-28}px,${ay-28}px) rotate(${rot}deg)`;arr.classList.add('on');
+}
 function tutTick(){
-  const box=$('coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+  const box=$('coach');
   if(!S||S.demo||S.tut<0||!inGame){box.hidden=true;return}
   const st=TUT[S.tut];if(!st){S.tut=-1;box.hidden=true;return}
   if(st.c&&st.c()){S.tut++;sfx('pop');return tutTick()}
   box.hidden=false;
   if(box.dataset.step!==String(S.tut)){box.dataset.step=S.tut;
     box.innerHTML=`<small>Tutorial · ${S.tut+1} de ${TUT.length}</small><p>${esc(st.t(S.workers[0]?S.workers[0].name:'seu funcionário'))}</p><div class="row">${st.ok?`<button class="btn sm main" data-tutok>${st.end?'Começar a jogar':'Entendi'}</button>`:''}${st.skip?'<button class="btn sm" data-tutok>Pular passo</button>':''}<button class="btn sm ghost" data-tutskip>Pular tutorial</button></div>`}
-  if(st.sel)document.querySelectorAll(st.sel).forEach((e,i)=>{if(i===0)e.classList.add('pulse')});
-  if(st.sel&&st.sel.includes('acc')&&$('hudL').classList.contains('min'))$('hudL').classList.remove('min');
+  if(st.orders&&$('hudL').classList.contains('min'))$('hudL').classList.remove('min');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!S)return;

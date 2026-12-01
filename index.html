@@ -297,7 +297,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 /* telas médias */
 @media(max-width:1100px){.hud.tc{max-width:calc(100% - 420px)}.hud.tl{width:300px}}
 /* celular */
-@media(max-width:760px){
+@media(max-width:900px){
   .hud.tl{width:auto;right:112px;top:8px;left:8px;max-height:calc(100% - 200px)}
   .rep small{display:none}
   .cash{padding:8px 10px}.cash b{font-size:22px}
@@ -368,7 +368,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .coach{background:#fffaf0;color:#1f2433;box-shadow:0 5px 0 #b63d24,0 14px 30px #0006}
 .toast{background:#1d2131;border:2px solid #2e344a;box-shadow:0 4px 0 #10121a}
 .ev{box-shadow:0 3px 0 #10121a}
-@media(max-width:760px){.cash b{font-size:28px}.cash span{font-size:15px}.cash small{display:none}.hud.tc{top:84px}.toasts .toast:nth-child(n+3){display:none}.toast{font-size:13px;padding:6px 10px}.when small{white-space:nowrap;font-size:13px}.when b{font-size:26px}.speed button{min-width:36px;min-height:34px}.clock{gap:6px}}
+@media(max-width:900px){.cash b{font-size:28px}.cash span{font-size:15px}.cash small{display:none}.hud.tc{top:84px}.toasts .toast:nth-child(n+3){display:none}.toast{font-size:13px;padding:6px 10px}.when small{white-space:nowrap;font-size:13px}.when b{font-size:26px}.speed button{min-width:36px;min-height:34px}.clock{gap:6px}}
 .hud.tl{max-height:calc(100% - 150px)}.toasts .toast:nth-child(n+3){display:none}
 /* estoque e construir */
 .cap{background:#fffaf0;border:1px solid #e6dccb;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px}
@@ -381,7 +381,58 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .ctrh{margin:14px 2px 6px;font-size:13px;color:#c9bfd6}
 .ctr{color:#1f2433;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fffaf0;border:1px solid #e6dccb;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:13px}.ctr small{display:block;color:#6b6358;margin-top:3px}
 .raise{background:#fff4d6;border:1px solid #f2c94c;border-radius:10px;padding:8px;margin:6px 0;font-size:13px}.raise .row{display:flex;gap:6px;margin-top:6px}
-@media (max-width:760px){.drawer.mini{top:auto;height:210px}}
+@media (max-width:900px){.drawer.mini{top:auto;height:210px}}
+/* tutorial: balão solto (acima dos painéis), tela escurecida com foco no alvo e seta */
+#coach{position:absolute;z-index:7;left:50%;top:96px;transform:translateX(-50%);width:min(420px,calc(100% - 440px))}
+@media(max-width:900px){#coach{left:8px;right:8px;width:auto;transform:none}}
+.tutdim{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;stroke:none;opacity:0;transition:opacity .35s}
+.tutdim.on{opacity:1}
+#tutRing{filter:drop-shadow(0 0 8px #ff6b4acc)}
+.tutarrow{position:absolute;left:0;top:0;z-index:13;width:56px;height:56px;pointer-events:none;display:none}
+.tutarrow.on{display:block}
+.tutarrow svg{width:56px;height:56px;fill:#ffcf5a;stroke:#1f2433;stroke-width:1.6;filter:drop-shadow(0 3px 0 #0007);animation:nudge .8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-10px)}}
+@media(prefers-reduced-motion:reduce){.tutarrow svg{animation:none}.tutdim{transition:none}}
+/* ---------- layout responsivo ----------
+   computador (mais de 900px): caixa e pedidos à esquerda, relógio no meio, menu à direita,
+     ferramentas descendo logo abaixo do menu; se a tela for baixa, os botões encolhem,
+     e com até 640px de altura a barra vai para baixo, no centro.
+   celular/tablet em pé (até 900px): caixa em cima, relógio e ferramentas embaixo, painéis viram folhas. */
+@media(min-width:901px){
+  .toolbar{top:100px;transform:none;max-height:calc(100% - 180px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .toolbar::-webkit-scrollbar{display:none}
+  .drawer{top:100px}
+  #app:has(.drawer.open) .zoom{display:none}
+}
+@media(min-width:901px) and (max-width:1100px){
+  .hud.tr .pill{display:none}
+  .hud.tc{left:324px;right:150px;transform:none;width:auto;max-width:none}
+}
+@media(min-width:901px) and (max-height:760px){
+  .toolbar{gap:6px;padding:6px 6px 9px}
+  .tool{min-height:48px;width:58px;font-size:10px;gap:1px}.tool svg{width:18px;height:18px}.tool small{font-size:9px}
+}
+@media(min-width:901px) and (max-height:640px){
+  .toolbar{top:auto;bottom:12px;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-height:none;max-width:calc(100% - 330px);overflow-x:auto;overflow-y:hidden}
+  .tool{flex:none}
+  .tsep{width:1px;height:auto;margin:4px 2px}
+  .drawer{right:12px;bottom:96px}
+  .hud.tl{max-height:calc(100% - 110px)}
+  .toasts{bottom:96px}
+}
+@media(max-width:900px){
+  .hud.tr .rep,.saveinfo{display:none}
+  .hud.tl{right:68px;max-height:calc(100% - 190px)}
+  .hud.tc{top:auto;bottom:104px;z-index:5}
+  #app:has(.drawer.open) .hud.tc{display:none}
+  .drawer{top:88px;bottom:100px}
+  #app:has(#evbar:not(:empty)) .drawer{top:124px}
+  .toasts{bottom:178px}
+  .ev .evd{display:none}
+}
+/* eventos ficam dentro do painel da esquerda, logo abaixo do caixa (aparecem mesmo com os pedidos recolhidos) */
+.hud.tl .evbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:0;padding:0 12px 10px}
+.hud.tl .evbar:empty{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -394,6 +445,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
       <div class="lcd"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
       <button class="iconbtn" id="ordToggle" aria-label="Mostrar ou esconder pedidos"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
+    <div class="evbar" id="evbar"></div>
     <div class="heatwrap" id="heat"></div>
     <div class="orders" id="orders">
       <div class="seg2" id="otabs"></div>
@@ -406,8 +458,6 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
       <div class="when"><small id="sDay">Dia 1</small><b id="sTime">08:00</b></div>
       <div class="speed" id="speed"><button data-sp="0" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-sp="1" class="on">1x</button><button data-sp="2">2x</button><button data-sp="4">4x</button></div>
     </div>
-    <div class="evbar" id="evbar"></div>
-    <div class="coach" id="coach" hidden></div>
   </section>
 
   <section class="hud tr">
@@ -427,6 +477,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   <div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-zoom="0" aria-label="Centralizar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div class="achpop" id="achpop"></div>
   <div class="toasts" id="toasts"></div>
+  <div class="coach" id="coach" hidden></div>
+  <svg class="tutdim" id="tutDim" aria-hidden="true"><defs><mask id="tutMask"><rect width="100%" height="100%" fill="#fff"/><g id="tutHoles"></g></mask></defs><rect width="100%" height="100%" fill="rgba(8,10,22,.62)" mask="url(#tutMask)"/><rect id="tutRing" rx="16" fill="none" stroke="#ff8466" stroke-width="3"/></svg>
+  <div class="tutarrow" id="tutArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9h11V3.5l9 8.5-9 8.5V15H2z"/></svg></div>
   <div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><div class="ovbtns"><button class="btn" id="ovB">Recomeçar</button><button class="btn main" id="ovB2" hidden></button></div></div></div>
 </div>
 <div class="menu" id="menu" role="dialog" aria-label="Menu do jogo">
@@ -603,6 +656,9 @@ const CLIENTS=['Loja Vitrine','PixelHouse','Lan House Turbo','Startup Nuvem','Ga
 const STREAMERS=['GaméoTV','Lu Plays','Kaká Speedrun','NerdoMax','Bia Clutch'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('app');
+/* tamanhos de tela (iguais aos @media do styles.css):
+   celular/tablet em pé = até 900px de largura; tela baixa = computador com até 640px de altura (barra vai para baixo) */
+const isMob=()=>fig.clientWidth<=900,isShort=()=>!isMob()&&fig.clientHeight<=640;
 let S,U=50,uid=1,floaters=[];
 const fmt=n=>'$'+Math.round(n).toLocaleString('pt-BR');
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1173,7 +1229,7 @@ function header(){
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
-  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b> ${EVENTS[e.type].d} · ${e.left}h</span>`).join('');
+  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b><span class="evd"> ${EVENTS[e.type].d}</span> · ${e.left}h</span>`).join('');
   $('heat').innerHTML=S.heat>.01?`<div class="heat"><span>Suspeita da polícia</span><div class="hbar"><i style="width:${Math.round(S.heat*100)}%"></i></div><small>${S.heat>.25?'Alta: uma fiscalização agora daria multa pesada.':'Baixa, por enquanto.'}</small></div>`:'';
   renderToolbar();
 }
@@ -1188,7 +1244,7 @@ function renderToolbar(){
     +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
 }
 let drawerOpen=false;
-function openDrawer(tab){S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
+function openDrawer(tab){if(isMob())$('hudL').classList.add('min');S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
 function closeDrawer(){drawerOpen=false;exitBuild();$('drawer').classList.remove('mini');$('drawer').classList.remove('open');renderToolbar()}
 function ui(){header();renderOrders();if(drawerOpen)renderPane();refresh()}
 function hourly(){header();renderOrders();if(drawerOpen&&S.tab==='est')renderPane();refresh()}
@@ -1305,7 +1361,7 @@ document.addEventListener('click',e=>{
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
   else if(d.otab){S.otab=d.otab;renderOrders();refresh()}
-  else if(b.id==='ordToggle'){$('hudL').classList.toggle('min')}
+  else if(b.id==='ordToggle'){$('hudL').classList.toggle('min');if(isMob()&&drawerOpen&&!$('hudL').classList.contains('min'))closeDrawer()}
   else if(d.acc){const o=S.offers.find(o=>o.id===+d.acc);if(o)accept(o)}
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
   else if(d.dlv)deliver(+d.dlv);
@@ -1346,24 +1402,83 @@ function clickWorld(x,y){
 }
 
 /* ---------- tutorial ---------- */
+/* cada passo aponta para onde clicar:
+   to = seletores em ordem de preferência (usa o primeiro que estiver visível na tela)
+   at = um ponto da oficina (no desenho), quando o alvo não é um botão */
 const TUT=[
-  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
-  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
-  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
-  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra da direita.',sel:'#hire',c:()=>S.workers.length>=2},
-  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',sel:'.card:last-of-type select',c:()=>S.workers.slice(1).some(w=>w.task)},
-  {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1},
-  {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',ok:1,end:1}];
+  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
+    at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
+  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',to:['[data-acc]','[data-otab="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
+  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',to:['[data-dlv]','[data-otab="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
+  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra de ferramentas.',to:['#hire'],c:()=>S.workers.length>=2},
+  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
+  {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1,
+    at:()=>{const f=furnOf('copa')[0];return f?worldBox(f.x+.5,f.y+.5,.5,1.9,1.9):null}},
+  {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',to:['[data-tool="pes"]'],ok:1,end:1}];
+
+/* ---------- foco do tutorial: escurece a tela e aponta o alvo com uma seta ---------- */
+function worldBox(x,y,z,w,h){
+  const v=view(),[a,b]=P(x,y,z),c=cv.getBoundingClientRect(),s=v.s/DPR,cx=c.left+(a*v.s+v.ox)/DPR,cy=c.top+(b*v.s+v.oy)/DPR;
+  return{left:cx-w*s/2,top:cy-h*s/2,width:w*s,height:h*s};
+}
+function onScreen(e){
+  if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();
+  if(r.width<2||r.height<2||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return null;return r;
+}
+const TS={step:-1,scroll:false,pulsed:null};
+function tutTarget(st){
+  if(st.at){const r=st.at();return r?{r}:null}
+  for(const sel of st.to||[])for(const e of document.querySelectorAll(sel)){const r=onScreen(e);if(r)return{e,r}}
+  return null;
+}
+function tutSpot(){
+  const dim=$('tutDim'),arr=$('tutArrow'),st=S&&TUT[S.tut];
+  const off=!st||S.demo||S.tut<0||!inGame||$('coach').hidden||$('menu').classList.contains('show')||$('ov').classList.contains('show');
+  if(off){dim.classList.remove('on');arr.classList.remove('on');if(TS.pulsed){TS.pulsed.classList.remove('pulse');TS.pulsed=null}TS.step=-1;return}
+  if(TS.step!==S.tut){TS.step=S.tut;TS.scroll=true;
+    // no celular a gaveta e os pedidos cobrem a oficina: recolhe os dois quando o alvo é algo desenhado nela
+    if(st.at&&isMob()){if(drawerOpen)closeDrawer();$('hudL').classList.add('min')}}
+  let tg=tutTarget(st);
+  // botão fora da tela na barra rolável de baixo (celular): rola a barra até ele
+  if(!tg){const tb=$('toolbar');for(const sel of st.to||[]){const e=tb.querySelector(sel);if(e){tb.scrollLeft+=e.getBoundingClientRect().left-tb.getBoundingClientRect().left-tb.clientWidth/2+e.offsetWidth/2;tg=tutTarget(st);break}}}
+  if(tg&&tg.e&&TS.scroll){TS.scroll=false;tg.e.scrollIntoView({block:'nearest',inline:'nearest'});tg={e:tg.e,r:tg.e.getBoundingClientRect()}}
+  // balão: no computador fica logo abaixo do relógio; no celular vai para o lado oposto ao alvo
+  const co=$('coach').style;
+  if(isMob()){const low=tg&&tg.r.top+tg.r.height/2>innerHeight/2;co.top=low?'70px':'auto';co.bottom=low?'auto':'178px'}
+  else{co.top=Math.round(document.querySelector('.hud.tc').getBoundingClientRect().bottom+8)+'px';co.bottom='auto'}
+  // se o balão ficou em cima do alvo, troca de lado (vai para baixo, ou para cima no celular)
+  const hit=(a,b,p=0)=>a.left-p<b.right&&a.right+p>b.left&&a.top-p<b.bottom&&a.bottom+p>b.top;
+  const tR=tg&&{left:tg.r.left,top:tg.r.top,right:tg.r.left+tg.r.width,bottom:tg.r.top+tg.r.height};
+  if(tR&&hit($('coach').getBoundingClientRect(),tR,16)){
+    if(isMob()&&co.bottom!=='auto'){co.top='70px';co.bottom='auto'}
+    else{co.top='auto';co.bottom=(isMob()?178:isShort()?100:24)+'px'}}
+  const pe=tg&&tg.e||null;if(TS.pulsed!==pe){if(TS.pulsed)TS.pulsed.classList.remove('pulse');if(pe)pe.classList.add('pulse');TS.pulsed=pe}
+  const hole=(r,p,rad)=>{const x=Math.max(-p,r.left-p),y=Math.max(-p,r.top-p);return`<rect x="${x}" y="${y}" width="${Math.min(innerWidth+p,r.right+p)-x}" height="${Math.min(innerHeight+p,r.bottom+p)-y}" rx="${rad}" fill="#000"/>`};
+  const R=tg&&{left:tg.r.left,top:tg.r.top,right:tg.r.left+tg.r.width,bottom:tg.r.top+tg.r.height};
+  $('tutHoles').innerHTML=hole($('coach').getBoundingClientRect(),6,18)+(R?hole(R,8,14):'');
+  const ring=$('tutRing');
+  if(R){ring.setAttribute('x',R.left-8);ring.setAttribute('y',R.top-8);ring.setAttribute('width',R.right-R.left+16);ring.setAttribute('height',R.bottom-R.top+16);ring.style.display=''}else ring.style.display='none';
+  dim.classList.add('on');
+  if(!R){arr.classList.remove('on');return}
+  // a seta fica do lado com mais espaço e aponta para o alvo
+  const W=innerWidth,H=innerHeight,cx=(R.left+R.right)/2,cy=(R.top+R.bottom)/2,g=40;
+  // escolhe o lado com mais espaço que não caia em cima do balão do tutorial
+  const cr=$('coach').getBoundingClientRect();
+  const opts=[['l',R.left,R.left-g,cy,0],['r',W-R.right,R.right+g,cy,180],['t',R.top,cx,R.top-g,90],['b',H-R.bottom,cx,R.bottom+g,-90]]
+    .map(o=>{o[2]=Math.max(28,Math.min(W-28,o[2]));o[3]=Math.max(28,Math.min(H-28,o[3]));return o}).sort((a,b)=>b[1]-a[1]);
+  const free=o=>!hit({left:o[2]-28,right:o[2]+28,top:o[3]-28,bottom:o[3]+28},cr,4);
+  const[,,ax,ay,rot]=opts.find(free)||opts[0];
+  arr.style.transform=`translate(${ax-28}px,${ay-28}px) rotate(${rot}deg)`;arr.classList.add('on');
+}
 function tutTick(){
-  const box=$('coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+  const box=$('coach');
   if(!S||S.demo||S.tut<0||!inGame){box.hidden=true;return}
   const st=TUT[S.tut];if(!st){S.tut=-1;box.hidden=true;return}
   if(st.c&&st.c()){S.tut++;sfx('pop');return tutTick()}
   box.hidden=false;
   if(box.dataset.step!==String(S.tut)){box.dataset.step=S.tut;
     box.innerHTML=`<small>Tutorial · ${S.tut+1} de ${TUT.length}</small><p>${esc(st.t(S.workers[0]?S.workers[0].name:'seu funcionário'))}</p><div class="row">${st.ok?`<button class="btn sm main" data-tutok>${st.end?'Começar a jogar':'Entendi'}</button>`:''}${st.skip?'<button class="btn sm" data-tutok>Pular passo</button>':''}<button class="btn sm ghost" data-tutskip>Pular tutorial</button></div>`}
-  if(st.sel)document.querySelectorAll(st.sel).forEach((e,i)=>{if(i===0)e.classList.add('pulse')});
-  if(st.sel&&st.sel.includes('acc')&&$('hudL').classList.contains('min'))$('hudL').classList.remove('min');
+  if(st.orders&&$('hudL').classList.contains('min'))$('hudL').classList.remove('min');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!S)return;
@@ -1620,10 +1735,11 @@ function sky(){const h=S.hour+S.hacc/HOUR;if(h>=7&&h<17)return['#8fd3ff','#c9ecf
 
 /* ---------- câmera ---------- */
 const CAM={z:1,x:0,y:0};
-function camDefault(){const n=fig.clientWidth<=760;CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
+function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
-  const cw=cv.width,ch=cv.height,wide=fig.clientWidth>760;
-  const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*DPR,Rr=(wide?96:0)*DPR,T=(wide?84:64)*DPR,B=(wide?16:150)*DPR;
+  // área livre da oficina = tela menos os painéis de cada lado
+  const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*DPR,Rr=(wide&&!short?96:0)*DPR,T=(wide?84:86)*DPR,B=(wide?(short?96:16):180)*DPR;
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
@@ -1947,6 +2063,7 @@ function loop(t){
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
   draw(t);rt+=dt;if(rt>.2){rt=0;refresh()}
+  tutSpot();
   requestAnimationFrame(loop);
 }
 
@@ -2305,7 +2422,7 @@ function renderAch(){
 }
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
-function enterGame(){G3.actors.clear();camDefault();if(fig.clientWidth<=760)$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
+function enterGame(){G3.actors.clear();camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
 function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
   if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
 function continueGame(n){

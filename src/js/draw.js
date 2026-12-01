@@ -45,10 +45,11 @@ function sky(){const h=S.hour+S.hacc/HOUR;if(h>=7&&h<17)return['#8fd3ff','#c9ecf
 
 /* ---------- câmera ---------- */
 const CAM={z:1,x:0,y:0};
-function camDefault(){const n=fig.clientWidth<=760;CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
+function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
-  const cw=cv.width,ch=cv.height,wide=fig.clientWidth>760;
-  const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*DPR,Rr=(wide?96:0)*DPR,T=(wide?84:64)*DPR,B=(wide?16:150)*DPR;
+  // área livre da oficina = tela menos os painéis de cada lado
+  const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*DPR,Rr=(wide&&!short?96:0)*DPR,T=(wide?84:86)*DPR,B=(wide?(short?96:16):180)*DPR;
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
@@ -372,6 +373,7 @@ function loop(t){
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
   draw(t);rt+=dt;if(rt>.2){rt=0;refresh()}
+  tutSpot();
   requestAnimationFrame(loop);
 }
 

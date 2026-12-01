@@ -95,6 +95,9 @@ const CLIENTS=['Loja Vitrine','PixelHouse','Lan House Turbo','Startup Nuvem','Ga
 const STREAMERS=['GaméoTV','Lu Plays','Kaká Speedrun','NerdoMax','Bia Clutch'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('app');
+/* tamanhos de tela (iguais aos @media do styles.css):
+   celular/tablet em pé = até 900px de largura; tela baixa = computador com até 640px de altura (barra vai para baixo) */
+const isMob=()=>fig.clientWidth<=900,isShort=()=>!isMob()&&fig.clientHeight<=640;
 let S,U=50,uid=1,floaters=[];
 const fmt=n=>'$'+Math.round(n).toLocaleString('pt-BR');
 const rnd=(a,b)=>a+Math.random()*(b-a);

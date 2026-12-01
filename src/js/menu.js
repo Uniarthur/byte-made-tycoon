@@ -149,7 +149,7 @@ function renderAch(){
 }
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
-function enterGame(){G3.actors.clear();camDefault();if(fig.clientWidth<=760)$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
+function enterGame(){G3.actors.clear();camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
 function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
   if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
 function continueGame(n){
