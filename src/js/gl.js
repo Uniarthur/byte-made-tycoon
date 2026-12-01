@@ -18,9 +18,27 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     if(!window.BM_MODELS)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='models.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
     const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
     const load=n=>new Promise((res,rej)=>{const s=window.BM_MODELS&&window.BM_MODELS[n];if(!s)return rej(n);loader.parse(b64(s),'',res,rej)});
+    // texturas: o .glb vem sem imagem (o artifact bloqueia blob:); a gente decodifica o PNG na mão
+    async function decodePNG(b64v){
+      const u=new Uint8Array(b64(b64v)),dv=new DataView(u.buffer);let p=8,w=0,h=0,ct=6;const idat=[];
+      while(p<u.length){const len=dv.getUint32(p),type=String.fromCharCode(...u.subarray(p+4,p+8));if(type==='IHDR'){w=dv.getUint32(p+8);h=dv.getUint32(p+12);ct=u[p+17]}else if(type==='IDAT')idat.push(u.subarray(p+8,p+8+len));else if(type==='IEND')break;p+=12+len}
+      const raw=new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+      const bpp=ct===6?4:3,stride=w*bpp,out=new Uint8Array(w*h*4),cur=new Uint8Array(stride),prev=new Uint8Array(stride);
+      for(let y=0;y<h;y++){const f=raw[y*(stride+1)],row=raw.subarray(y*(stride+1)+1,(y+1)*(stride+1));
+        for(let i=0;i<stride;i++){const a=i>=bpp?cur[i-bpp]:0,b=prev[i],c=i>=bpp?prev[i-bpp]:0;let v=row[i];
+          if(f===1)v+=a;else if(f===2)v+=b;else if(f===3)v+=(a+b)>>1;else if(f===4){const pp=a+b-c,pa=Math.abs(pp-a),pb=Math.abs(pp-b),pc=Math.abs(pp-c);v+=pa<=pb&&pa<=pc?a:pb<=pc?b:c}
+          cur[i]=v&255}
+        for(let x=0;x<w;x++){out[(y*w+x)*4]=cur[x*bpp];out[(y*w+x)*4+1]=cur[x*bpp+1];out[(y*w+x)*4+2]=cur[x*bpp+2];out[(y*w+x)*4+3]=bpp===4?cur[x*bpp+3]:255}
+        prev.set(cur)}
+      const t=new THREE.DataTexture(out,w,h,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.flipY=false;t.needsUpdate=true;return t;
+    }
+    const TEX={};for(const[k,v]of Object.entries(window.BM_TEX||{})){try{TEX[k]=await decodePNG(v)}catch(e){console.warn('textura',k,e)}}
     const names=['delivery_van','truck','sedan','suv','taxi','van','tree_pine','tree_oak','tree_pine_tall'];
     const got=await Promise.all(names.map(n=>load(n).catch(()=>null)));
     names.forEach((n,i)=>{if(got[i])G3.models[n]=got[i]});
+    Object.values(G3.models).forEach(g=>g.scene.traverse(m=>{if(m.isMesh&&m.material){const k=m.material.userData&&m.material.userData.bmTex;if(k&&TEX[k]){m.material.map=TEX[k];m.material.needsUpdate=true}}}));
+    // canvas com os pixels de uma textura (imagem comum ou DataTexture)
+    const texCanvas=map=>{const im=map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');if(im.data)x.putImageData(new ImageData(new Uint8ClampedArray(im.data),im.width,im.height),0,0);else x.drawImage(im,0,0);return c};
     const fit=(obj,target,axis='y')=>{const b=new THREE.Box3().setFromObject(obj),sz=new THREE.Vector3();b.getSize(sz);const k=target/(axis==='len'?Math.max(sz.x,sz.z):sz.y);obj.scale.multiplyScalar(k);const b2=new THREE.Box3().setFromObject(obj);obj.position.y-=b2.min.y;const c=new THREE.Vector3();b2.getCenter(c);return{k,c}};
     // projeção isométrica do jogo: X=x-y, Y=(x+y)/2-z  (three: x->X3, y->Z3, z->Y3)
     const P=new THREE.Matrix4();
@@ -38,7 +56,7 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     G3.play=(a,name,ts=1)=>setMode(a,name,ts);
     G3.prop=(name,target,axis)=>{const g=G3.models[name];if(!g)return null;const o=g.scene.clone(true);o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const wrap=new THREE.Group();wrap.userData.k=name;wrap.add(o);fit(o,target,axis);return wrap};
     G3.truck=G3.prop('delivery_van',3.2,'len')||G3.prop('truck',3.1,'len');
-    try{G3.truck.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material._rec){const src=m.material.map.image,cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);const im=c2.getImageData(0,0,cv2.width,cv2.height),d=im.data;
+    try{G3.truck.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material._rec){const cv2=texCanvas(m.material.map),c2=cv2.getContext('2d');const im=c2.getImageData(0,0,cv2.width,cv2.height),d=im.data;
       for(let i=0;i<d.length;i+=4){const r0=d[i],g0=d[i+1],b0=d[i+2],mx=Math.max(r0,g0,b0),mn=Math.min(r0,g0,b0);
         if(g0>r0+25&&g0>b0+10){const v=Math.min(255,mx*1.05+30);d[i]=v;d[i+1]=v;d[i+2]=Math.min(255,v+4)}
         else if(mn>185&&mx-mn<25){const k=mx/255;d[i]=255*k;d[i+1]=110*k;d[i+2]=60*k}}
@@ -49,7 +67,7 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     const texOf=(map,cv2)=>{const tx=new THREE.CanvasTexture(cv2);tx.flipY=map.flipY;tx.colorSpace=THREE.SRGBColorSpace;tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.NearestFilter;tx.offset.copy(map.offset);tx.repeat.copy(map.repeat);tx.matrix.copy(map.matrix);tx.matrixAutoUpdate=map.matrixAutoUpdate;tx.channel=map.channel;return tx};
     function repaint(wrap,body,accent){
       const meshes=[];wrap.traverse(m=>{if(m.isMesh&&m.material&&m.material.map)meshes.push(m)});if(!meshes.length)return;
-      const src=meshes[0].material.map.image,W=src.width,H=src.height,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);const im=c2.getImageData(0,0,W,H),d=im.data;
+      const cv2=texCanvas(meshes[0].material.map),W=cv2.width,H=cv2.height,c2=cv2.getContext('2d');const im=c2.getImageData(0,0,W,H),d=im.data;
       // cor mais usada pela superfície do modelo = lataria
       const use=new Map();const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3();
       for(const m of meshes){const g=m.geometry,pos=g.attributes.position,uv=g.attributes.uv,idx=g.index;if(!uv)continue;const n=idx?idx.count:pos.count;

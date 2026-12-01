@@ -71,7 +71,7 @@ function renderOrders(){
   const ctr=(S.contracts||[]).length?'<h4 class="ctrh">Contratos</h4>'+S.contracts.map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join(''):'';
   $('ordersBody').innerHTML=rival+(S.otab==='act'
     ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
-    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 3 horas.</p>'));
+    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>'));
 }
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
@@ -144,6 +144,7 @@ function refresh(){
   checkAch();tutTick();
 }
 function hire(slot){
+  if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.');openDrawer('build');return}
   if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.');return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
@@ -175,7 +176,7 @@ document.addEventListener('click',e=>{
   else if(d.decor)buyDecor(d.decor);
   else if(d.train){const w=W(d.train),nx=w&&LV[w.lvl+1];if(nx&&S.money>=nx.cost){S.money-=nx.cost;w.lvl++;toast(`${w.name} agora é ${LVN[w.lvl]}: mais rápido e leva mais peças por vez!`);sfx('pop');ui()}}
   else if(d.fire){const w=W(d.fire);if(w){if(w.machine)S.money+=MACH.cost/2;quitWorker(w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
-  else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;closeDrawer();ui();save()}
+  else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;ui();openDrawer('build');save()}
   else if(d.cancel){const c=S.contracts.find(c=>c.id===+d.cancel);if(c){S.contracts=S.contracts.filter(x=>x!==c);toast(`Contrato com ${c.client} cancelado. Os pedidos já aceitos continuam.`);renderOrders()}}
   else if(d.raise){const[id,y]=d.raise.split(':');answerRaise(W(id),y==='1');ui()}
   else if(b.id==='ovB'){$('ov').classList.remove('show');if(S.over){newSlot=S.slot||1;newDiff=S.diff??1;startGame()}else{S.speed=1;ui()}}
@@ -187,7 +188,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked}
 });
 document.addEventListener('keydown',e=>{if($('menu').classList.contains('show'))return;if(e.key===' '&&!['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();if(!S.over){S.speed=S.speed?0:1;header()}}});
-function deskAt(x,y){return furnOf('desk').find(f=>x>f.x-.1&&x<f.x+2.1&&y>f.y-.3&&y<f.y+2.1)}
+function deskAt(x,y){return furnOf('desk').find(f=>{const Z=fSize('desk',fRot(f));return x>f.x-.1&&x<f.x+Z.w+.1&&y>f.y-.3&&y<f.y+Z.h+.1})}
 function clickWorld(x,y){
   if(BUILD.on){buildClick(x,y);return}
   const d=deskAt(x,y);
@@ -206,10 +207,11 @@ const TUT=[
     at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
   {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',to:['[data-acc]','[data-otab="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
   {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',to:['[data-dlv]','[data-otab="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
-  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra de ferramentas.',to:['#hire'],c:()=>S.workers.length>=2},
+  {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',
+    to:()=>freeSlot()>=0?['#hire','[data-hireslot]']:['[data-place="desk"]','[data-tool="build"]'],c:()=>S.workers.length>=2},
   {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
   {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1,
-    at:()=>{const f=furnOf('copa')[0];return f?worldBox(f.x+.5,f.y+.5,.5,1.9,1.9):null}},
+    at:()=>{const f=furnOf('copa')[0];if(!f)return null;const c=fCenter(f);return worldBox(c.x,c.y,.5,1.9,1.9)}},
   {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',to:['[data-tool="pes"]'],ok:1,end:1}];
 
 /* ---------- foco do tutorial: escurece a tela e aponta o alvo com uma seta ---------- */
@@ -222,9 +224,10 @@ function onScreen(e){
   if(r.width<2||r.height<2||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return null;return r;
 }
 const TS={step:-1,scroll:false,pulsed:null};
+const tutList=st=>(typeof st.to==='function'?st.to():st.to)||[];
 function tutTarget(st){
   if(st.at){const r=st.at();return r?{r}:null}
-  for(const sel of st.to||[])for(const e of document.querySelectorAll(sel)){const r=onScreen(e);if(r)return{e,r}}
+  for(const sel of tutList(st))for(const e of document.querySelectorAll(sel)){const r=onScreen(e);if(r)return{e,r}}
   return null;
 }
 function tutSpot(){
@@ -236,7 +239,7 @@ function tutSpot(){
     if(st.at&&isMob()){if(drawerOpen)closeDrawer();$('hudL').classList.add('min')}}
   let tg=tutTarget(st);
   // botão fora da tela na barra rolável de baixo (celular): rola a barra até ele
-  if(!tg){const tb=$('toolbar');for(const sel of st.to||[]){const e=tb.querySelector(sel);if(e){tb.scrollLeft+=e.getBoundingClientRect().left-tb.getBoundingClientRect().left-tb.clientWidth/2+e.offsetWidth/2;tg=tutTarget(st);break}}}
+  if(!tg){const tb=$('toolbar');for(const sel of tutList(st)){const e=tb.querySelector(sel);if(e){tb.scrollLeft+=e.getBoundingClientRect().left-tb.getBoundingClientRect().left-tb.clientWidth/2+e.offsetWidth/2;tg=tutTarget(st);break}}}
   if(tg&&tg.e&&TS.scroll){TS.scroll=false;tg.e.scrollIntoView({block:'nearest',inline:'nearest'});tg={e:tg.e,r:tg.e.getBoundingClientRect()}}
   // balão: no computador fica logo abaixo do relógio; no celular vai para o lado oposto ao alvo
   const co=$('coach').style;
@@ -268,7 +271,7 @@ function tutSpot(){
 }
 function tutTick(){
   const box=$('coach');
-  if(!S||S.demo||S.tut<0||!inGame){box.hidden=true;return}
+  if(!S||S.demo||S.tut<0||!inGame||S.setup){box.hidden=true;return}
   const st=TUT[S.tut];if(!st){S.tut=-1;box.hidden=true;return}
   if(st.c&&st.c()){S.tut++;sfx('pop');return tutTick()}
   box.hidden=false;

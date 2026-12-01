@@ -424,3 +424,6 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 /* eventos ficam dentro do painel da esquerda, logo abaixo do caixa (aparecem mesmo com os pedidos recolhidos) */
 .hud.tl .evbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:0;padding:0 12px 10px}
 .hud.tl .evbar:empty{display:none}
+.tk.setup{margin-bottom:12px;border-color:#f2622a}.tk.setup ul{list-style:none;margin:8px 0 0;padding:0;display:flex;gap:12px;flex-wrap:wrap;font-weight:700}.tk.setup li.ok{color:#1f8a70}
+.tk.setup>b,.tk.bpick>b{display:block}
+.seg button[data-cfgpace]{padding:0 10px;white-space:nowrap;font-size:13px}

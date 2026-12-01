@@ -59,7 +59,7 @@ document.addEventListener('pointerdown',audioInit);document.addEventListener('ke
 
 /* ---------- saves e menu ---------- */
 const DIFFS=[{n:'Fácil',money:1000,bills:.7,d:'Mais dinheiro no começo e contas 30% menores.'},{n:'Normal',money:600,bills:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,d:'Pouco dinheiro e contas 30% maiores.'}];
-let CFG={auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
+let CFG={pace:0,auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('bytemade-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('bytemade-cfg',JSON.stringify(CFG))}catch(e){}};
 const Store={db:null,id:null,mode:'local'};
@@ -94,7 +94,7 @@ function deserialize(j){
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   migrateLayout(o);
-  o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
+  o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }
 let saveChain=Promise.resolve();
@@ -107,7 +107,7 @@ function save(){
 }
 let inGame=false,prevSpeed=1;
 function demoState(){G3.actors.clear();
-  fresh({demo:true});S.money=99999;S.decor=new Set(['rgb']);
+  fresh({demo:true});S.setup=false;S.kit={};defaultLayout();{const a0=addWorker(furnOf('desk')[0].id);a0.task='wafer';a0.state='go';a0.path=pathTo(a0)}S.money=99999;S.decor=new Set(['rgb']);
   newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
   const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
 }
@@ -140,6 +140,7 @@ function renderSettings(){
   const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
   $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
     +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina.')
+    +`<div class="set"><span><b>Ritmo do relógio</b><small>${PACES[CFG.pace??0].d} no 1x. Pedidos, prazos e dias seguem o relógio.</small></span><span class="seg">${PACES.map((p,i)=>`<button class="${(CFG.pace??0)===i?'on':''}" data-cfgpace="${i}">${p.n}</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;
 }
@@ -150,8 +151,7 @@ function renderAch(){
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
 function enterGame(){G3.actors.clear();camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
-function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
-  if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
+function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();openDrawer('build')}
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;
   try{S=deserialize(d.json)}catch(e){console.error(e);$('saveMode').textContent='Esse save está corrompido.';return}
@@ -173,6 +173,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='resumeBtn')resume();
   else if(b.id==='saveNow'){await save()}
   else if(b.id==='exitBtn')exitToMenu();
+  else if(d.cfgpace){CFG.pace=+d.cfgpace;saveCfg();renderSettings()}
   else if(d.cfgspeed){CFG.speed=+d.cfgspeed;saveCfg();renderSettings()}
   else if('tutreset' in d){CFG.tutDone=false;saveCfg();renderSettings()}
 });

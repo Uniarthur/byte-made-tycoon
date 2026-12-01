@@ -41,7 +41,7 @@ python3 build.py --check
 | `src/js/gl.js` | Motor 3D (three.js) e modelos de caminhão, carros e árvores. |
 | `src/js/draw.js` | Desenho da oficina em perspectiva: piso, paredes, mesas, estante, esteiras, câmera e zoom. |
 | `src/js/trucks.js` | Veículos que encostam na doca: a van do fornecedor e o carro de cada loja que vem buscar o pedido. As pinturas ficam em `LIVERY`. |
-| `src/js/build.js` | Modo Construir: catálogo, fantasma verde/vermelho, mover e vender móveis. |
+| `src/js/build.js` | Modo Construir: catálogo, fantasma verde/vermelho, girar (R), mover e vender móveis, e o kit grátis do começo do jogo. |
 | `src/js/menu.js` | Som e música, saves, tela inicial, configurações e a linha que inicia o jogo. |
 | `models/` | Modelos 3D originais (`.glb`) e a licença deles. |
 
