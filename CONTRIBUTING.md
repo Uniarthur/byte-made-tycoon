@@ -76,7 +76,15 @@ Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de
 
 ### Deu conflito no `index.html` ou no `models.js`?
 
-Não tente resolver esses dois arquivos na mão. Resolva os conflitos dos arquivos em `src/`, depois rode `python3 build.py` de novo e faça o commit dos arquivos gerados.
+Rode este comando uma vez no seu clone (vale para sempre nesse clone):
+
+```bash
+git config merge.ours.driver true
+```
+
+A partir daí, quando você juntar branches (`git merge` ou `git pull`), o git não marca mais conflito nesses dois arquivos: ele mantém a sua versão. Depois de juntar, resolva os conflitos que sobrarem em `src/`, rode `python3 build.py` e faça o commit dos arquivos gerados. Se esquecer de rodar o build, o check do PR avisa.
+
+Sem esse comando (ou no botão de resolver conflitos do site do GitHub), os conflitos nesses dois arquivos continuam aparecendo. Não tente resolver na mão: aceite qualquer um dos lados, resolva `src/`, rode `python3 build.py` e faça o commit.
 
 ## Licenças
 

@@ -1,0 +1,6 @@
+# Arquivos gerados pelo build.py (nunca edite à mão).
+# merge=ours: numa junção o git fica com a versão atual sem marcar conflito;
+#   depois é só rodar `python3 build.py` (precisa do comando de configuração do CONTRIBUTING.md).
+# linguist-generated: o GitHub esconde esses arquivos na revisão do PR.
+index.html merge=ours linguist-generated=true
+models.js  merge=ours linguist-generated=true

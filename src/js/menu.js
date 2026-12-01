@@ -141,7 +141,7 @@ function renderSettings(){
   const tg=(k,t,d)=>`<label class="set"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-cfg="${k}" ${CFG[k]?'checked':''}></label>`;
   const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
   $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
-    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina.')
+    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina. Avisos de algo que não deu certo aparecem sempre.')
     +`<div class="set"><span><b>Ritmo do relógio</b><small>${PACES[CFG.pace??0].d} no 1x. Pedidos, prazos e dias seguem o relógio.</small></span><span class="seg">${PACES.map((p,i)=>`<button class="${(CFG.pace??0)===i?'on':''}" data-cfgpace="${i}">${p.n}</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;

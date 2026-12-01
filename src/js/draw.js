@@ -2,9 +2,9 @@
 /* ---------- desenho isométrico ---------- */
 let DPR=1;
 function size(){DPR=Math.min(2,devicePixelRatio||1);
-  {const W=fig.clientWidth,H=fig.clientHeight,k=isMob()?1:Math.max(.68,Math.min(.9,W/1700,H/880));document.documentElement.style.setProperty('--ui',k.toFixed(3))}
+  {const W=fig.clientWidth,H=fig.clientHeight,k=isMob()?1:Math.max(.8,Math.min(.9,W/1700,H/880))/* nunca menos de 80%: abaixo disso o texto fica ilegível */;document.documentElement.style.setProperty('--ui',k.toFixed(3))}
   cv.width=Math.round(fig.clientWidth*DPR);cv.height=Math.round(fig.clientHeight*DPR)}
-const ro=new ResizeObserver(size);ro.observe(fig);
+const ro=new ResizeObserver(()=>{size();if(S)tbEdges()});ro.observe(fig);
 const WALL=2.4;
 let ROT=null;/* móvel girado sendo desenhado: {c:centro,r} */
 const P=(x,y,z=0)=>{if(ROT){const q=rotAbout(ROT.c,ROT.r,{x,y});x=q.x;y=q.y}return[x-y,(x+y)/2-z]};

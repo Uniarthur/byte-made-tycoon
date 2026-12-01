@@ -192,8 +192,8 @@ const pendingTotal=()=>RAW.reduce((a,k)=>a+pendingOf(k),0);
 const freeRoom=()=>stockRoom()-pendingTotal();
 const bulkPrice=(k,n)=>Math.round(rawCost(k)*n*(n>=30?.85:1));
 function orderRaw(k,n,auto){
-  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.');return false}
-  const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`);return false}
+  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.',1);return false}
+  const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`,1);return false}
   S.money-=c;S.stats.orders=(S.stats.orders||0)+1;
   let o=S.supply.find(o=>!o.sent&&o.eta>=SUP_ETA);if(!o){o={id:uid++,items:{},eta:SUP_ETA,sent:false};S.supply.push(o)}
   o.items[k]=(o.items[k]||0)+n;
@@ -404,7 +404,7 @@ function fix(w){
   toast(`${w.name} consertado.`);sfx('click');ui();
 }
 function installMachine(slot){
-  if(!S.tech.has('maq')||S.money<MACH.cost)return;const s=slot??freeSlot();if(s<0){toast('Não há bancada livre. Compre uma no modo Construir.');return}
+  if(!S.tech.has('maq')||S.money<MACH.cost)return;const s=slot??freeSlot();if(s<0){toast('Não há bancada livre. Compre uma no modo Construir.',1);return}
   S.money-=MACH.cost;const w=addWorker(s,true);w.belt={tier:0,acc:[null],jam:false,in:[],out:[],ph:0};S.sel=w.id;
   toast(`${w.name} instalado! Já vem com uma esteira Comum. Escolha a tarefa.`);sfx('pop');ui();
 }
@@ -487,7 +487,12 @@ function midnight(){
     else{S.over=true;sfx('bad');over('Faliu!',`A oficina fechou no dia ${S.day}. Dica: entregar pedidos paga bem mais que vender no mercado.`,'Recomeçar')}}
 }
 function over(t,p,b,b2){if(S.demo)return;$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ovB2').textContent=b2||'';$('ovB2').hidden=!b2;$('ov').classList.add('show');S.speed=0}
-function toast(m){if(!CFG.tips||(S&&S.demo))return;const d=document.createElement('div');d.className='toast';d.textContent=m;$('toasts').prepend(d);
+/* toast(m) = notificação (some se o jogador desligar Notificações);
+   toast(m,1) = resposta a uma ação do jogador que não deu certo: aparece sempre.
+   Mensagem igual à que já está na tela não duplica: a antiga sai e a nova entra no topo. */
+function toast(m,err){if(S&&S.demo)return;if(!CFG.tips&&!err)return;
+  for(const c of [...$('toasts').children])if(c.textContent===m)c.remove();
+  const d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=m;$('toasts').prepend(d);
   while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),400)},5000)}
 
 /* ---------- contratos, rival, filial, aumentos ---------- */

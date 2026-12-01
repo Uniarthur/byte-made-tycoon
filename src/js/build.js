@@ -25,8 +25,8 @@ function buildClick(x,y){
   if(!t){const f=furnAt(x,y);BUILD.pick=f?f.id:null;renderPane();return}
   const g=snapFoot(t,{x,y});BUILD.hx=x;BUILD.hy=y;
   if(BUILD.sel){
-    const F=FURN[t],cost=priceOf(t);if(S.money<cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(cost)}.`);return}
-    const r=canPlace(t,g.x,g.y,undefined,BUILD.rot);if(!r.ok){toast(r.why);sfx('bad');return}
+    const F=FURN[t],cost=priceOf(t);if(S.money<cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(cost)}.`,1);return}
+    const r=canPlace(t,g.x,g.y,undefined,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
     S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();
     {const c=fCenter(f);floaters.push({x:c.x,y:c.y,txt:cost?'-'+fmt(cost):'Grátis',col:cost?'#e5484d':'#2fb67c',life:1,small:1})}
     if(S.setup){setupCheck();if(!S.setup){BUILD.sel=null;ui();closeDrawer();return}if(!(S.kit[t]>0))BUILD.sel=nextKit()}
@@ -35,12 +35,12 @@ function buildClick(x,y){
     BUILD.pick=f.id;header();renderPane();refresh();
   }else{
     const f=furnById(BUILD.move);if(!f){buildReset();return}
-    const r=canPlace(f.t,g.x,g.y,f.id,BUILD.rot);if(!r.ok){toast(r.why);sfx('bad');return}
+    const r=canPlace(f.t,g.x,g.y,f.id,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
     f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
   }
 }
 function sellFurn(id){
-  const f=furnById(id);if(!f)return;const why=sellBlock(f);if(why){toast(why);sfx('bad');return}
+  const f=furnById(id);if(!f)return;const why=sellBlock(f);if(why){toast(why,1);sfx('bad');return}
   const back=f.free?0:Math.floor(FURN[f.t].cost/2);S.money+=back;S.furn=S.furn.filter(x=>x!==f);relayout();
   floaters.push({x:f.x+1,y:f.y+.5,txt:'+'+fmt(back),col:'#2fb67c',life:1,small:1});
   BUILD.pick=null;sfx('coin');ui();
@@ -106,6 +106,6 @@ function rotateGhost(){BUILD.rot=(BUILD.rot+1)%4;sfx('click')}
 function rotateFurn(id){
   const f=furnById(id);if(!f)return;const c=fCenter(f),r=(fRot(f)+1)%4,Z=fSize(f.t,r);
   const x=Math.round((c.x-Z.w/2)/CELL)*CELL,y=Math.round((c.y-Z.h/2)/CELL)*CELL,ok=canPlace(f.t,x,y,f.id,r);
-  if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase());sfx('bad');return}
+  if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase(),1);sfx('bad');return}
   f.x=x;f.y=y;f.r=r;relayout();sfx('pop');renderPane();
 }

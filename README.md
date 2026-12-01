@@ -26,5 +26,5 @@ Para gerar o arquivo único que dá para mandar aos amigos: `python3 build.py --
 
 - Feito em parceria com Claude (código e arte)
 - Funcionários 3D low poly feitos sob medida para o jogo.
-- Modelos 3D de veículos e árvores: [Kenney](https://kenney.nl) e [Quaternius](https://quaternius.com), domínio público (CC0). Detalhes em `models/NOTICE.txt`.
+- Modelos 3D de veículos e árvores: [Kenney](https://kenney.nl) (Car Kit e Nature Kit), domínio público (CC0). Detalhes em `models/NOTICE.txt`.
 - Motor 3D: [three.js](https://threejs.org) (licença MIT), carregado por CDN.

@@ -38,7 +38,17 @@ function renderToolbar(){
     +`<button class="tool act" id="hire" ${S.money<150||freeSlot()<0?'disabled':''}>${ICON.hire}Contratar<small>$150</small></button>`
     +(S.tech.has('maq')?`<button class="tool" id="machBtn" ${S.money<MACH.cost||freeSlot()<0?'disabled':''}>${ICON.mach}Máquina<small>${fmt(MACH.cost)}</small></button>`:'')
     +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
+  tbEdges();
 }
+/* barra com mais botões do que cabe: esmaece a borda do lado onde ainda há botões escondidos */
+function tbEdges(){
+  const t=$('toolbar'),row=getComputedStyle(t).flexDirection==='row';
+  const a=row?t.scrollLeft:t.scrollTop,v=row?t.clientWidth:t.clientHeight,all=row?t.scrollWidth:t.scrollHeight;
+  const s=a>2?32:0,e=a+v<all-2?32:0;
+  const g=s||e?`linear-gradient(${row?'to right':'to bottom'},transparent 0,#000 ${s}px,#000 calc(100% - ${e}px),transparent 100%)`:'';
+  t.style.maskImage=t.style.webkitMaskImage=g;
+}
+$('toolbar').addEventListener('scroll',tbEdges,{passive:true});
 let drawerOpen=false;
 function openDrawer(tab){if(isMob())$('hudL').classList.add('min');S.tab=tab;BUILD.on=tab==='build';if(!BUILD.on){buildReset();BUILD.pick=null}drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
 function closeDrawer(){drawerOpen=false;exitBuild();$('drawer').classList.remove('mini');$('drawer').classList.remove('open');renderToolbar()}
@@ -147,8 +157,8 @@ function refresh(){
   checkAch();tutTick();
 }
 function hire(slot){
-  if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.');openDrawer('build');return}
-  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.');return}
+  if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.',1);openDrawer('build');return}
+  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 const W=id=>S.workers.find(w=>w.id===+id);
@@ -179,6 +189,9 @@ document.addEventListener('click',e=>{
   else if(d.up)upgrade(d.up);
   else if(d.decor)buyDecor(d.decor);
   else if(d.train){const w=W(d.train),nx=w&&LV[w.lvl+1];if(nx&&S.money>=nx.cost){S.money-=nx.cost;w.lvl++;toast(`${w.name} agora é ${LVN[w.lvl]}: mais rápido e leva mais peças por vez!`);sfx('pop');ui()}}
+  else if(d.fire&&b.dataset.arm!=='1'){/* primeiro toque só arma: evita demitir sem querer */
+    const txt=b.textContent;b.dataset.arm='1';b.classList.add('danger');b.textContent='Confirmar?';sfx('click');
+    setTimeout(()=>{if(b.isConnected&&b.dataset.arm==='1'){b.dataset.arm='';b.classList.remove('danger');b.textContent=txt}},3000)}
   else if(d.fire){const w=W(d.fire);if(w){if(w.machine)S.money+=MACH.cost/2;quitWorker(w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
   else if(b.id==='ovB2'){$('ov').classList.remove('show');openFranchise();S.speed=1;ui();openDrawer('build');save()}
   else if(d.cancel){const c=S.contracts.find(c=>c.id===+d.cancel);if(c){S.contracts=S.contracts.filter(x=>x!==c);toast(`Contrato com ${c.client} cancelado. Os pedidos já aceitos continuam.`);renderOrders()}}
@@ -196,7 +209,7 @@ function deskAt(x,y){return furnOf('desk').find(f=>{const Z=fSize('desk',fRot(f)
 function clickWorld(x,y){
   if(BUILD.on){buildClick(x,y);return}
   const d=deskAt(x,y);
-  if(!d){const z=ZONES.findIndex(z=>x>=z.x0&&x<z.x1&&y>0&&y<UH);if(z>S.zone)toast(`Área bloqueada: expanda para ${ZONES[z].n} por ${fmt(ZONES[z].cost)}.`);return}
+  if(!d){const z=ZONES.findIndex(z=>x>=z.x0&&x<z.x1&&y>0&&y<UH);if(z>S.zone)toast(`Área bloqueada: expanda para ${ZONES[z].n} por ${fmt(ZONES[z].cost)}.`,1);return}
   const w=S.workers.find(w=>w.slot===d.id);
   if(w){S.sel=w.id;openDrawer('team');setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
   else hire(d.id);
