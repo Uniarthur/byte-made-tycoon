@@ -90,7 +90,7 @@ function deserialize(j){
   o.ev=o.ev||[];o.evCool=o.evCool??6;o.heat=o.heat||0;o.free=o.free||0;o.tut=o.tut??-1;
   o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,master:0,leg:0},o.stats);
   const fixPkg=p=>{if(p&&!p.qs)p.qs=Array(p.made||0).fill(0);return p};
-  for(const w of o.workers){w.energy=w.energy??100;if(w.hs==null){w.hs=Math.floor(Math.random()*5);w.vest=Math.random()<.35;w.pants='#2e3a52'}if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
+  for(const w of o.workers){w.energy=w.energy??100;if(w.fem==null)w.fem=FEM_NAMES.has(w.name);if(typeof w.hs!=='string')w.hs=pick(w.fem?HAIR_F:HAIR_M);if(w.vest==null)w.vest=false;if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
     if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;

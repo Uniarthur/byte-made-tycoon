@@ -6,7 +6,6 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     const THREE=await import('three');
     const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
     const {MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');
-    const SK=await import('three/addons/utils/SkeletonUtils.js');
     const canvas=document.createElement('canvas');
     const r=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
     r.setClearColor(0x000000,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NoToneMapping;
@@ -19,15 +18,10 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     if(!window.BM_MODELS)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='models.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
     const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
     const load=n=>new Promise((res,rej)=>{const s=window.BM_MODELS&&window.BM_MODELS[n];if(!s)return rej(n);loader.parse(b64(s),'',res,rej)});
-    const names=['worker','delivery_van','truck','sedan','suv','taxi','van','tree_pine','tree_oak','tree_pine_tall'];
+    const names=['delivery_van','truck','sedan','suv','taxi','van','tree_pine','tree_oak','tree_pine_tall'];
     const got=await Promise.all(names.map(n=>load(n).catch(()=>null)));
     names.forEach((n,i)=>{if(got[i])G3.models[n]=got[i]});
-    if(!G3.models.worker)return;
-    // normaliza tamanhos: altura alvo em unidades do jogo
     const fit=(obj,target,axis='y')=>{const b=new THREE.Box3().setFromObject(obj),sz=new THREE.Vector3();b.getSize(sz);const k=target/(axis==='len'?Math.max(sz.x,sz.z):sz.y);obj.scale.multiplyScalar(k);const b2=new THREE.Box3().setFromObject(obj);obj.position.y-=b2.min.y;const c=new THREE.Vector3();b2.getCenter(c);return{k,c}};
-    const H=1.72;
-    const base=G3.models.worker.scene;fit(base,H);
-    G3.workerClips=G3.models.worker.animations;
     // projeção isométrica do jogo: X=x-y, Y=(x+y)/2-z  (three: x->X3, y->Z3, z->Y3)
     const P=new THREE.Matrix4();
     G3.render=(obj,cx,cy,hw,hh,px,py)=>{
@@ -39,24 +33,9 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
       scene.add(obj);r.render(scene,cam);scene.remove(obj);
       return canvas;
     };
-    G3.makeWorker=(w)=>{
-      const o=SK.clone(base);
-      const tint={Shirt:w.shirt,Pants:w.pants||'#2e3a52',Hair:w.hair,Skin:w.skin};
-      o.traverse(m=>{if(m.isMesh){m.frustumCulled=false;const mats=Array.isArray(m.material)?m.material:[m.material];
-        m.material=mats.map(mt=>{const c=mt.clone();if(tint[mt.name])c.color=new THREE.Color(tint[mt.name]);if(mt.name==='Shirt'&&w.vest)c.color=new THREE.Color('#c6e03a');c.roughness=.8;return c});if(m.material.length===1)m.material=m.material[0]}});
-      const mixer=new THREE.AnimationMixer(o),clip=n=>G3.workerClips.find(c=>c.name.endsWith(n));
-      const bones={};o.traverse(b=>{if(b.isBone)bones[b.name]=b});
-      const acts={};['Walk','Run','Idle','Sitting','Clapping','Standing'].forEach(n=>{const c=clip('Man_'+n);if(c)acts[n]=mixer.clipAction(c)});
-      if(acts.Sitting){acts.Sitting.setLoop(THREE.LoopOnce,1);acts.Sitting.clampWhenFinished=true}
-      // pose de referência (braços soltos) para montar a pose de carregar caixa
-      const basePose={};if(acts.Idle){acts.Idle.play();mixer.setTime(0);['UpperArmL','UpperArmR','LowerArmL','LowerArmR','PalmL','PalmR'].forEach(n=>{if(bones[n])basePose[n]=bones[n].quaternion.clone()});acts.Idle.stop()}
-      // caixa de papelão 3D presa na frente do peito
-      const k=o.scale.x||1,box=new THREE.Group(),kraft=new THREE.MeshStandardMaterial({color:'#b48c5a',roughness:.95}),tape=new THREE.MeshStandardMaterial({color:'#d9c49a',roughness:.7});
-      box.add(new THREE.Mesh(new THREE.BoxGeometry(.44/k,.32/k,.36/k),kraft));const t1=new THREE.Mesh(new THREE.BoxGeometry(.07/k,.005/k,.37/k),tape);t1.position.y=.162/k;box.add(t1);
-      box.position.set(0,1.0/k,.33/k);box.visible=false;o.add(box);box.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
-      return{o,mixer,acts,cur:null,bones,basePose,box,rot:0,ph:Math.random()*10};
-    };
-    G3.play=(a,name,ts=1,fade=.35)=>{const nx=a.acts[name];if(!nx)return;nx.timeScale+=(ts-nx.timeScale)*.2;if(a.cur===name)return;const pv=a.acts[a.cur];nx.reset();nx.timeScale=ts;nx.play();if(pv){nx.crossFadeFrom(pv,fade,false)}else nx.fadeIn(fade);a.cur=name};
+    const makePerson=buildPeople(THREE);
+    G3.makeWorker=w=>makePerson(w);
+    G3.play=(a,name,ts=1)=>setMode(a,name,ts);
     G3.prop=(name,target,axis)=>{const g=G3.models[name];if(!g)return null;const o=g.scene.clone(true);o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const wrap=new THREE.Group();wrap.add(o);fit(o,target,axis);return wrap};
     G3.truck=G3.prop('delivery_van',3.2,'len')||G3.prop('truck',3.1,'len');
     try{G3.truck.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material._rec){const src=m.material.map.image,cv2=document.createElement('canvas');cv2.width=src.width;cv2.height=src.height;const c2=cv2.getContext('2d');c2.drawImage(src,0,0);const im=c2.getImageData(0,0,cv2.width,cv2.height),d=im.data;

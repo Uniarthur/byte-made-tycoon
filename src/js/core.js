@@ -125,7 +125,8 @@ function addWorker(slot,machine){
   const s=SLOTS[slot];
   const w={id:uid++,name,slot,lvl:0,task:null,state:'idle',x:s.x,y:s.y+.95,path:[],carry:null,hold:null,next:null,ct:0,wait:null,face:1,energy:100,
     trait:machine?null:pick(Object.keys(TRAITS)),machine:!!machine,broken:false,
-    skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(SHIRTS),hs:Math.floor(Math.random()*5),vest:Math.random()<.35,pants:pick(['#2e3a52','#3b3f47','#5d5546','#2f3d33']),ph:Math.random()*6};
+    skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(SHIRTS),fem:FEM_NAMES.has(name),hs:null,vest:Math.random()<.3,pants:pick(['#2e3a52','#3b3f47','#5d5546','#2f3d33']),ph:Math.random()*6};
+  w.hs=pick(w.fem?HAIR_F:HAIR_M);
   S.workers.push(w);return w;
 }
 function seat(w){const s=SLOTS[w.slot];return{x:s.x,y:s.y+.95}}

@@ -36,7 +36,8 @@ python3 build.py --check
 | `src/styles.css` | Todo o visual da interface (cores, botões, painéis, celular). |
 | `src/js/core.js` | **Regras do jogo.** Preços, receitas, traços dos funcionários, esteiras, acessórios, eventos, conquistas, áreas da oficina, pedidos, como os funcionários trabalham e as contas da meia-noite. |
 | `src/js/ui.js` | Painéis e botões: pedidos, equipe, estoque, melhorias, pesquisa e o tutorial. |
-| `src/js/gl.js` | Modelos 3D (pessoas, caminhão, carros, árvores) usando three.js. |
+| `src/js/people.js` | Funcionários 3D low poly: corpo, uniforme ByteMade, cabelos e as poses animadas (andar, correr, sentar, digitar, bater palmas, carregar caixa). |
+| `src/js/gl.js` | Motor 3D (three.js) e modelos de caminhão, carros e árvores. |
 | `src/js/draw.js` | Desenho da oficina em perspectiva: piso, paredes, mesas, estante, esteiras, câmera e zoom. |
 | `src/js/menu.js` | Som e música, saves, tela inicial, configurações e a linha que inicia o jogo. |
 | `models/` | Modelos 3D originais (`.glb`) e a licença deles. |
@@ -49,6 +50,8 @@ Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de
 - **Novo produto:** adicione em `ITEMS` e `RECIPES` (`core.js`) e desenhe o ícone dele na função `icon()` (`draw.js`).
 - **Novo evento aleatório:** adicione em `EVENTS` e trate o efeito onde ele é usado (procure por `hasEv(`).
 - **Nova conquista:** adicione em `ACH` e a condição na função `checkAch()` (`core.js`).
+- **Novo corte de cabelo:** adicione o nome em `HAIR_M` ou `HAIR_F` e monte os blocos dele na função `hair()` (`people.js`).
+- **Mudar o uniforme:** cores `UNI`, `UNI_D` e `NAVY` no começo de `buildPeople()` (`people.js`).
 - **Textos da interface:** a maioria está em `ui.js` e `template.html`.
 
 ## Fluxo de trabalho (branches e Pull Requests)
