@@ -377,24 +377,30 @@ function liveliness(A,w,t,mode){
   else if(mode==='look'){b.Head.rotation.y+=Math.sin(s*.45)*.35;b.Head.rotation.x+=Math.sin(s*.23)*.05}
   if(b.Torso)b.Torso.rotation.x+=Math.sin(s*1.6)*.012;
 }
+function carryPose(A){
+  const b=A.bones,p=A.basePose;
+  for(const s of['L','R']){if(!p['UpperArm'+s])continue;b['UpperArm'+s].quaternion.copy(p['UpperArm'+s]);b['LowerArm'+s].quaternion.copy(p['LowerArm'+s]);
+    b['UpperArm'+s].rotation.y-=.95;b['LowerArm'+s].rotation.x-=.55}
+}
 function drawWalker3(w,t){
   const A=g3Actor(w);let dx=0,dy=1;if(w.path.length){dx=w.path[0].x-w.x;dy=w.path[0].y-w.y}else if(w.state==='shelf'){dx=0;dy=-1}else if(w.state==='break'){dx=1;dy=0}
   if(Math.hypot(dx,dy)>.01)turnTo(A,Math.atan2(dx,dy));
   const v=w.path.length?walkSpd(w)*(S.speed||0):0,cheer=S.cheer>0&&!w.path.length;
   if(v>3.1)G3.play(A,'Run',v/2.45);else if(v>0)G3.play(A,'Walk',Math.max(.6,v/1.46));else G3.play(A,cheer?'Clapping':'Idle',1);
   if(!w.path.length&&!cheer)liveliness(A,w,t,'look');else liveliness(A,w,t,'');
+  const it=w.carry?w.carry.k:w.hold?Object.keys(RECIPES[w.hold.task].in)[0]:null;
+  A.box.visible=!!it&&w.state!=='break';if(A.box.visible)carryPose(A);
   const[a,b]=P(w.x,w.y,0);E(a,b,.32,.13,'rgba(25,20,15,.3)');
   g3Draw(A.o,w.x,w.y,0,1.0,1.25,A.rot);
-  const it=w.carry?w.carry.k:w.hold?Object.keys(RECIPES[w.hold.task].in)[0]:null;
   if(w.state==='break'){const[c,e]=P(w.x+.12,w.y+.12,1.1);mug(c,e,.8);ctx.strokeStyle='#ffffffaa';ctx.lineWidth=.02;for(let k=0;k<2;k++){const o=((t/900+k*.5)%1);ctx.beginPath();ctx.moveTo(c+k*.05,e-.15-o*.25);ctx.quadraticCurveTo(c+.06+k*.05,e-.22-o*.25,c+k*.05,e-.3-o*.25);ctx.stroke()}}
-  else if(it){const[c,e]=P(w.x+Math.sin(A.rot)*.3,w.y+Math.cos(A.rot)*.3,1.0);R(c-.2,e-.17,.4,.32,.04,'#b89466');R(c-.2,e-.17,.4,.06,.03,'#9a7a50');icon(it,c,e,.45)}
+  else if(it){const[c,e]=P(w.x,w.y,2.05);R(c-.24,e-.22,.48,.42,.12,'#ffffffe6');icon(it,c,e-.01,.55)}
   if(w.state==='shelf'&&w.wait){R(a+.15,b-2.25,.7,.55,.15,'#fff');ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(a+.25,b-1.75);ctx.lineTo(a+.15,b-1.6);ctx.lineTo(a+.42,b-1.72);ctx.fill();icon(w.wait,a+.5,b-1.98,.7);txt('?',a+.76,b-2.12,.22,'#e5484d')}
   bars(w,a,b-1.95,t);if(S.sel===w.id)ring(w.x,w.y,'#ff6b4a');
 }
 function drawSeat3(w,t,x,y,seated){
   const[ca,cb]=P(x,y+.05,.05);ctx.strokeStyle='#1b1e23';ctx.lineWidth=.04;for(let k=0;k<5;k++){const an=k*1.257;ctx.beginPath();ctx.moveTo(ca,cb);ctx.lineTo(ca+Math.cos(an)*.28,cb+Math.sin(an)*.14);ctx.stroke()}
   box(x-.03,y-.03,.05,.06,.06,.32,'#3a3f47');box(x-.26,y-.22,.37,.52,.46,.08,'#22262d','#2f343c');
-  if(seated){const A=g3Actor(w);turnTo(A,Math.PI);G3.play(A,'Sitting',1);liveliness(A,w,t,w.state==='work'?'type':'look');g3Draw(A.o,x,y+.05,SEATZ,1.0,1.25,A.rot);}
+  if(seated){const A=g3Actor(w);A.box.visible=false;turnTo(A,Math.PI);G3.play(A,'Sitting',1);liveliness(A,w,t,w.state==='work'?'type':'look');g3Draw(A.o,x,y+.05,SEATZ,1.0,1.25,A.rot);}
   box(x-.24,y+.2,.45,.48,.08,.36,'#22262d','#2f343c');
   if(seated){const[a,b]=P(x,y,.45);if(w.state==='idle'&&!w.task)txt('z',a+.3,b-1.2-((t/900)%1)*.3,.26,'#ffffffcc');bars(w,a,b-1.35,t)}
   if(S.sel===w.id&&seated)ring(x,y+.1,'#ff6b4a');
