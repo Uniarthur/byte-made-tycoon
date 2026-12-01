@@ -1,5 +1,5 @@
 {
-const UW=18,UH=9,HOUR=3,BASE_T=3,WALK=4.2,GOAL=50000;
+const UW=18,UH=9,HOUR=3,BASE_T=3,WALK=2.9,GOAL=50000;
 const ITEMS={
   sil:{n:'Silício',c:'#8fa3c0',cost:4},
   cobre:{n:'Cobre',c:'#e0894a',cost:3},
