@@ -1,0 +1,183 @@
+
+/* ---------- som e música ---------- */
+const AU={ctx:null};
+function audioInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
+  try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A();AU.ctx=c;
+    AU.mus=c.createGain();AU.fx=c.createGain();AU.mus.connect(c.destination);AU.fx.connect(c.destination);
+    AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=1700;AU.lp.connect(AU.mus);
+    const len=c.sampleRate*.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=buf;
+    setVol();AU.t=c.currentTime+.15;AU.step=0;setInterval(sched,90);
+  }catch(e){}
+}
+function setVol(){if(!AU.ctx)return;AU.mus.gain.value=CFG.music*.3;AU.fx.gain.value=CFG.sfx*.55}
+function tone(f,dur,type='sine',vol=.3,when=0,slide=0,dest){
+  const c=AU.ctx;if(!c)return;const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  o.connect(g);g.connect(dest||AU.fx);o.start(t);o.stop(t+dur+.05);
+}
+const SFX={
+  coin:()=>{tone(988,.12,'square',.1);tone(1319,.28,'square',.1,.08)},
+  click:()=>tone(620,.05,'triangle',.12),
+  pop:()=>tone(440,.14,'sine',.22,0,1.9),
+  bad:()=>tone(220,.3,'sawtooth',.1,0,.55),
+  alert:()=>{tone(660,.16,'triangle',.18);tone(880,.22,'triangle',.18,.15)},
+  crate:r=>{[523,659,784,1047,1319].slice(0,2+r).forEach((f,i)=>tone(f,.28,'triangle',.16,i*.09));if(r>=2)tone(r===3?2093:1568,.7,'sine',.12,.45)},
+  ach:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.32,'square',.07,i*.08)),
+  siren:()=>{for(let i=0;i<3;i++){tone(620,.24,'sawtooth',.07,i*.5,1.5);tone(930,.24,'sawtooth',.07,i*.5+.25,.66)}}
+};
+function sfx(n,a){if(!AU.ctx||CFG.sfx<=0||!inGame)return;try{SFX[n](a)}catch(e){}}
+const CH=[[48,60,64,67,71],[45,57,60,64,67],[50,62,65,69,72],[43,55,59,62,65]];
+const PENT=[72,74,76,79,81,84];
+const mtof=m=>440*2**((m-69)/12);
+function hit(type,t,vol){
+  const c=AU.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=AU.noise;
+  f.type=type==='hat'?'highpass':'bandpass';f.frequency.value=type==='hat'?7000:1800;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+(type==='hat'?.05:.16));
+  s.connect(f);f.connect(g);g.connect(AU.lp);s.start(t);s.stop(t+.2);
+}
+function voice(m,t,dur,type,vol){
+  const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=mtof(m);o.detune.value=rnd(-8,8);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+dur+.05);
+}
+function sched(){
+  const c=AU.ctx;if(!c||CFG.music<=0){if(c)AU.t=c.currentTime+.1;return}
+  const sp=60/74/4;
+  while(AU.t<c.currentTime+.35){
+    const i=AU.step,s=i%16,bar=Math.floor(i/16)%8,ch=CH[Math.floor(bar/2)],t=AU.t+(s%2?sp*.18:0);
+    if(s===0||s===10){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+.32)}
+    if(s===4||s===12)hit('snare',t,.12);
+    if(s%2===0)hit('hat',t,.04);
+    if(s===0&&bar%2===0){voice(ch[0],t,sp*30,'sine',.18);ch.slice(1).forEach((m,k)=>voice(m,t+k*.03,sp*30,'triangle',.045))}
+    if(s%4===2&&Math.random()<.32)voice(pick(PENT),t,.5,'sine',.06);
+    AU.t+=sp;AU.step++;
+  }
+}
+document.addEventListener('pointerdown',audioInit);document.addEventListener('keydown',audioInit);
+
+/* ---------- saves e menu ---------- */
+const DIFFS=[{n:'Fácil',money:1000,bills:.7,d:'Mais dinheiro no começo e contas 30% menores.'},{n:'Normal',money:600,bills:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,d:'Pouco dinheiro e contas 30% maiores.'}];
+let CFG={auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('bytemade-cfg')||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('bytemade-cfg',JSON.stringify(CFG))}catch(e){}};
+const Store={db:null,id:null,mode:'local'};
+Store.ready=(async()=>{try{const c=window.claude;if(!c||!c.use)return;
+  const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;Store.db=db;Store.id=id;Store.mode='cloud'}catch(e){}})();
+const ref=n=>Store.db.collection('data/users/'+Store.id).doc('slot'+n);
+const lsKey=n=>'bytemade-slot'+n;
+async function readSlot(n){
+  if(Store.mode==='cloud'){try{const s=await ref(n).get();return s.exists?s.data():null}catch(e){return null}}
+  try{const v=localStorage.getItem(lsKey(n));return v?JSON.parse(v):null}catch(e){return null}
+}
+async function writeSlot(n,body){
+  if(Store.mode==='cloud'){
+    for(let k=0;k<2;k++){try{await ref(n).set(body);return true}catch(e){if(e&&e.code==='unavailable'&&!k){await new Promise(r=>setTimeout(r,600+Math.random()*600));continue}
+      if(e&&e.code==='invalid_argument'){Store.mode='local';break}return false}}
+  }
+  try{localStorage.setItem(lsKey(n),JSON.stringify(body));return true}catch(e){return false}
+}
+async function delSlot(n){if(Store.mode==='cloud'){try{await ref(n).delete()}catch(e){}}try{localStorage.removeItem(lsKey(n))}catch(e){}}
+function serialize(){return JSON.stringify({...S,un:[...S.un],tech:[...S.tech],decor:[...S.decor],ach:[...S.ach],drop:null,uid,v:7})}
+function deserialize(j){
+  const o=JSON.parse(j);uid=o.uid||5000;delete o.uid;
+  o.un=new Set(o.un);o.tech=new Set(o.tech||[]);o.decor=new Set(o.decor||[]);o.ach=new Set(o.ach||[]);
+  o.inv=o.inv||[];o.up=Object.assign({cafe:0,tenis:0,solar:0,mkt:0},o.up);
+  if(!o.q){o.q=Object.fromEntries(PRODS.map(k=>[k,[o.st[k]||0,0,0]]))}
+  o.mk=o.mk||Object.fromEntries(PRODS.map(k=>[k,1]));o.mh=o.mh||Object.fromEntries(PRODS.map(k=>[k,[1]]));
+  o.ev=o.ev||[];o.evCool=o.evCool??6;o.heat=o.heat||0;o.free=o.free||0;o.tut=o.tut??-1;
+  o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,master:0,leg:0},o.stats);
+  const fixPkg=p=>{if(p&&!p.qs)p.qs=Array(p.made||0).fill(0);return p};
+  for(const w of o.workers){w.energy=w.energy??100;if(w.hs==null){w.hs=Math.floor(Math.random()*5);w.vest=Math.random()<.35;w.pants='#2e3a52'}if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
+    fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
+    if(w.belt){w.belt.in.forEach(fixPkg);w.belt.out=w.belt.out.map(p=>p.qs?p:{k:p.k,qs:Array(p.n||0).fill(0),d:p.d})}}
+  o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
+}
+let saveChain=Promise.resolve();
+function save(){
+  if(!S||S.demo||!S.slot)return saveChain;
+  const n=S.slot,body={day:S.day,hour:S.hour,money:Math.round(S.money),rep:S.rep,diff:S.diff,workers:S.workers.length,ach:S.ach.size,savedAt:Date.now(),json:serialize()};
+  $('saveInfo').textContent='Salvando…';
+  saveChain=saveChain.then(()=>writeSlot(n,body)).then(ok=>{$('saveInfo').textContent=ok?'Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Não deu para salvar'});
+  return saveChain;
+}
+let inGame=false,prevSpeed=1;
+function demoState(){G3.actors.clear();
+  fresh({demo:true});S.money=99999;S.decor=new Set(['planta','rgb']);
+  const a=addWorker(1);a.task='pcb';const b=addWorker(2);b.task='cooler';b.lvl=1;
+}
+function showM(name){
+  $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');
+  document.querySelectorAll('.mp').forEach(p=>p.hidden=p.id!=='m-'+name);
+  if(name==='play')renderSlots();
+  if(name==='settings')renderSettings();
+  if(name==='ach')renderAch();
+  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true});
+}
+function hideMenu(){$('menu').classList.remove('show')}
+async function renderSlots(){
+  const box=$('slotsList');box.innerHTML='<p class="mnote">Carregando saves…</p>';
+  await Promise.race([Store.ready,new Promise(r=>setTimeout(r,10000))]);
+  $('saveMode').textContent=Store.mode==='cloud'?'Os saves ficam na sua conta: dá para continuar em outro aparelho.':'Os saves ficam neste navegador.';
+  const data=await Promise.all([1,2,3].map(readSlot));
+  box.innerHTML='';
+  data.forEach((d,i)=>{const n=i+1,el=document.createElement('div');el.className='slot';
+    if(d){const f=Math.round((d.rep||0)*2)/2,dt=new Date(d.savedAt);
+      el.innerHTML=`<div class="sinfo"><b>Save ${n}</b><span></span><small></small></div><div class="sbtns"><button class="mbtn pri sm" data-cont="${n}">Continuar</button><button class="mbtn sm ghost" data-del="${n}">Apagar</button></div>`;
+      el.querySelector('span').textContent=`Dia ${d.day} · ${fmt(d.money)} · ${'★'.repeat(Math.floor(f))}${f%1?'½':''} · ${d.workers} na equipe`;
+      el.querySelector('small').textContent=`${DIFFS[d.diff??1].n}${d.ach!=null?` · ${d.ach} conquistas`:''} · salvo em ${dt.toLocaleDateString('pt-BR')} às ${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+    }else el.innerHTML=`<div class="sinfo"><b>Save ${n}</b><span>Vazio</span></div><div class="sbtns"><button class="mbtn pri sm" data-new="${n}">Novo jogo</button></div>`;
+    box.appendChild(el)});
+  window._slots=data;
+}
+function renderSettings(){
+  const tg=(k,t,d)=>`<label class="set"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-cfg="${k}" ${CFG[k]?'checked':''}></label>`;
+  const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
+  $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
+    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina.')
+    +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
+    +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;
+}
+function renderAch(){
+  $('achList').innerHTML=ACH.map(A=>{const ok=S&&!S.demo&&S.ach.has(A.id);return`<div class="achi${ok?' ok':''}"><i></i><div><b>${A.n}</b><small>${A.d}</small></div><span>${A.r.crate?`${A.r.crate} caixa${A.r.crate>1?'s':''}`:fmt(A.r.money)}</span></div>`}).join('');
+  $('achCount').textContent=inGame?`${S.ach.size} de ${ACH.length} neste save`:'Entre num save para ver o progresso';
+}
+let newSlot=1,newDiff=1;
+function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
+function enterGame(){G3.actors.clear();camDefault();if(fig.clientWidth<=760)$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
+function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();
+  if(S.tut<0)toast(`Esse é ${S.workers[0].name}! Escolha a tarefa dele na Equipe.`)}
+function continueGame(n){
+  const d=window._slots&&window._slots[n-1];if(!d)return;
+  try{S=deserialize(d.json)}catch(e){console.error(e);$('saveMode').textContent='Esse save está corrompido.';return}
+  S.slot=n;enterGame();$('saveInfo').textContent='Save '+n+' carregado';
+}
+function pause(){if(!inGame)return;prevSpeed=S.speed||1;S.speed=0;header();showM('pause')}
+function resume(){hideMenu();if(inGame&&!S.over){S.speed=prevSpeed;header()}}
+async function exitToMenu(){await save();inGame=false;demoState();ui();showM('main')}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.m){if(d.m==='back')showM(inGame?'pause':'main');else showM(d.m)}
+  else if(b.id==='menuBtn')pause();
+  else if(b.id==='achBtn'){if(inGame){prevSpeed=S.speed||prevSpeed;S.speed=0;header()}showM('ach')}
+  else if(d.new){newSlot=+d.new;newDiff=1;renderNew();showM('new')}
+  else if(d.diff!==undefined){newDiff=+d.diff;renderNew()}
+  else if(b.id==='startBtn')startGame();
+  else if(d.cont)continueGame(+d.cont);
+  else if(d.del){if(b.dataset.sure){await delSlot(+d.del);renderSlots()}else{b.dataset.sure=1;b.textContent='Tem certeza?';b.classList.add('warn')}}
+  else if(b.id==='resumeBtn')resume();
+  else if(b.id==='saveNow'){await save()}
+  else if(b.id==='exitBtn')exitToMenu();
+  else if(d.cfgspeed){CFG.speed=+d.cfgspeed;saveCfg();renderSettings()}
+  else if('tutreset' in d){CFG.tutDone=false;saveCfg();renderSettings()}
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.cfg;if(k){CFG[k]=e.target.checked;saveCfg()}});
+document.addEventListener('input',e=>{const k=e.target.dataset.vol;if(k){CFG[k]=e.target.value/100;setVol();const s=document.querySelector(`[data-volv="${k}"]`);if(s)s.textContent=e.target.value+'%'}});
+document.addEventListener('change',e=>{if(e.target.dataset.vol){saveCfg();if(e.target.dataset.vol==='sfx'&&AU.ctx)try{SFX.coin()}catch(x){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inGame){$('menu').classList.contains('show')?resume():pause()}});
+window.addEventListener('pagehide',()=>{if(inGame)save()});
+
+demoState();size();camDefault();ui();showM('main');requestAnimationFrame(loop);
+}

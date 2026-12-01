@@ -16,6 +16,12 @@ Atalhos: espaço pausa, Esc abre o menu, arraste para mover a câmera e use a ro
 
 Os saves ficam no próprio navegador de cada jogador.
 
+## Para quem quer ajudar a desenvolver
+
+O código fica na pasta `src/`, e o `index.html` é montado com `python3 build.py`. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) para ver onde fica cada coisa e como mandar suas mudanças por branch e Pull Request.
+
+Para gerar o arquivo único que dá para mandar aos amigos: `python3 build.py --single` (sai em `dist/Byte-Made-Tycoon.html`).
+
 ## Créditos
 
 - Feito em parceria com Claude (código e arte)

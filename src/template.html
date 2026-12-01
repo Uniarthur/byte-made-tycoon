@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byte-Made Tycoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=VT323&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*STYLES*/
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="Sua oficina vista de cima. Arraste para mover, role para dar zoom, clique numa mesa para ver o funcionário."></canvas>
+
+  <section class="hud tl" id="hudL">
+    <div class="cash">
+      <div class="lcd"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
+      <button class="iconbtn" id="ordToggle" aria-label="Mostrar ou esconder pedidos"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+    <div class="heatwrap" id="heat"></div>
+    <div class="orders" id="orders">
+      <div class="seg2" id="otabs"></div>
+      <div class="obody" id="ordersBody"></div>
+    </div>
+  </section>
+
+  <section class="hud tc">
+    <div class="clock">
+      <div class="when"><small id="sDay">Dia 1</small><b id="sTime">08:00</b></div>
+      <div class="speed" id="speed"><button data-sp="0" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><button data-sp="1" class="on">1x</button><button data-sp="2">2x</button><button data-sp="4">4x</button></div>
+    </div>
+    <div class="evbar" id="evbar"></div>
+    <div class="coach" id="coach" hidden></div>
+  </section>
+
+  <section class="hud tr">
+    <div class="rep"><b class="stars" id="sRep"></b><small id="sRepN"></small></div>
+    <button class="pill" id="achBtn">Conquistas</button>
+    <button class="iconbtn big" id="menuBtn" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <small class="saveinfo" id="saveInfo">Não salvo</small>
+  </section>
+
+  <nav class="toolbar" id="toolbar" aria-label="Ferramentas"></nav>
+
+  <aside class="drawer" id="drawer" aria-label="Painel">
+    <header><h2 id="drTitle"></h2><button class="iconbtn" id="drClose" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="drbody" id="pane"></div>
+  </aside>
+
+  <div class="zoom"><button data-zoom="1" aria-label="Aproximar">+</button><button data-zoom="-1" aria-label="Afastar">−</button><button data-zoom="0" aria-label="Centralizar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div class="achpop" id="achpop"></div>
+  <div class="toasts" id="toasts"></div>
+  <div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><button class="btn main" id="ovB">Recomeçar</button></div></div>
+</div>
+<div class="menu" id="menu" role="dialog" aria-label="Menu do jogo">
+  <div class="mcard">
+    <div class="mp" id="m-main">
+      <div class="mtop">
+        <div class="mlogo"><i>B</i><div><b>Byte-Made</b><span>Tycoon</span></div></div>
+        <p class="tag">De uma garagem com um funcionário a um império de placas de vídeo.</p>
+      </div>
+      <div class="mbtns">
+        <button class="mbtn pri big" data-m="play">Jogar</button>
+        <div class="mrow">
+          <button class="mbtn" data-m="settings">Configurações</button>
+          <button class="mbtn" data-m="help">Como jogar</button>
+          <button class="mbtn" data-m="credits">Créditos</button>
+        </div>
+      </div>
+      <p class="ver">Versão 1.0</p>
+    </div>
+    <div class="mp" id="m-play" hidden>
+      <h3>Escolha um save</h3>
+      <div id="slotsList"></div>
+      <p class="mnote" id="saveMode"></p>
+      <button class="mbtn ghost" data-m="back">Voltar</button>
+    </div>
+    <div class="mp" id="m-new" hidden>
+      <h3 id="newTitle">Novo jogo</h3>
+      <p class="mnote">Escolha a dificuldade:</p>
+      <div id="diffs" class="diffs"></div>
+      <div class="mbtns"><button class="mbtn pri big" id="startBtn">Começar</button><button class="mbtn ghost" data-m="play">Voltar</button></div>
+    </div>
+    <div class="mp" id="m-settings" hidden>
+      <h3>Configurações</h3>
+      <div id="setList"></div>
+      <button class="mbtn ghost" data-m="back">Voltar</button>
+    </div>
+    <div class="mp" id="m-help" hidden>
+      <h3>Como jogar</h3>
+      <ol class="help">
+        <li><b>Dê uma tarefa</b> para cada funcionário no card dele, na Equipe.</li>
+        <li>Ele <b>anda até o estoque</b>, pega as peças, monta na mesa e devolve o produto pronto.</li>
+        <li>Aceite <b>pedidos</b> e clique em Entregar quando o estoque tiver a quantidade. Pedidos pagam mais que o mercado.</li>
+        <li><b>Pesquise</b> peças melhores: Processador, RAM, Placa de vídeo e PC Gamer.</li>
+        <li>Instale <b>esteiras</b> e acessórios na aba Melhorias para ninguém precisar andar.</li>
+        <li>Cada funcionário tem um <b>traço</b> e uma <b>energia</b>. Cansados, vão tomar café na copa.</li>
+        <li>Peças saem <b>Comum, Boa ou Obra-prima</b>. Clientes VIP pedem qualidade e pagam mais.</li>
+        <li>O <b>mercado</b> sobe e desce. <b>Eventos</b> aparecem do nada, e às vezes chega um pedido misterioso de <b>contrabando</b>: paga muito, mas a polícia fica de olho.</li>
+        <li>Salários, aluguel e luz vencem <b>toda meia-noite</b>. A meta é chegar a $50.000.</li>
+      </ol>
+      <p class="mnote">Atalhos: espaço pausa, Esc abre o menu.</p>
+      <button class="mbtn ghost" data-m="back">Voltar</button>
+    </div>
+    <div class="mp" id="m-credits" hidden>
+      <h3>Créditos</h3>
+      <p class="mnote" style="font-size:16px">Ideia, direção e testes: <b>você</b>.<br>Código e arte: <b>Claude</b>.<br>Inspirado em jogos tycoon aconchegantes como Shelf-Made Tycoon e Two Point.<br>Modelos 3D de pessoas, veículos e árvores: <b>Kenney</b> (kenney.nl) e <b>Quaternius</b> (quaternius.com), domínio público (CC0). Motor 3D: three.js.</p>
+      <button class="mbtn ghost" data-m="back">Voltar</button>
+    </div>
+    <div class="mp" id="m-ach" hidden>
+      <h3>Conquistas</h3>
+      <p class="mnote" id="achCount"></p>
+      <div id="achList" class="achlist"></div>
+      <button class="mbtn ghost" data-m="back">Voltar</button>
+    </div>
+    <div class="mp" id="m-pause" hidden>
+      <h3>Jogo pausado</h3>
+      <div class="mbtns">
+        <button class="mbtn pri big" id="resumeBtn">Continuar</button>
+        <button class="mbtn" id="saveNow">Salvar agora</button>
+        <button class="mbtn" data-m="ach">Conquistas</button>
+        <button class="mbtn" data-m="settings">Configurações</button>
+        <button class="mbtn" data-m="help">Como jogar</button>
+        <button class="mbtn ghost" id="exitBtn">Salvar e sair para o menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

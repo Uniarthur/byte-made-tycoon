@@ -1,0 +1,212 @@
+
+/* ---------- interface ---------- */
+const dot=k=>`<span class="dot" style="background:${ITEMS[k].c}"></span>${ITEMS[k].n}`;
+const chip=k=>`<span class="chip" style="background:${ITEMS[k].c}">${ITEMS[k].n}</span>`;
+const rchip=r=>`<span class="chip" style="background:${RAR[r].c}">${RAR[r].n}</span>`;
+const qchip=q=>`<span class="chip" style="background:${QC[q]}">${q===1?'Boa ou melhor':'Obra-prima'}</span>`;
+const freeSlot=()=>SLOTS.findIndex((s,i)=>s.z<=S.zone&&!S.workers.some(w=>w.slot===i));
+const selW=()=>S.workers.find(w=>w.id===S.sel)||S.workers[0];
+function spark(arr){const w=60,h=18,mn=.5,mx=1.75;const pts=arr.map((v,i)=>`${(i/(Math.max(1,arr.length-1)))*w},${h-(v-mn)/(mx-mn)*h}`).join(' ');
+  const up=arr.length>1&&arr[arr.length-1]>=arr[arr.length-2];return`<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up?'#2fb67c':'#e5484d'}" stroke-width="2" stroke-linejoin="round"/></svg>`}
+const ICON={
+  team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.2c3 .2 5 2.6 5 5.8"/></svg>',
+  est:'<svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg>',
+  mel:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>',
+  pes:'<svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>',
+  hire:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.6 3-6.5 7-6.5 1.5 0 2.8.4 3.9 1"/><path d="M18 14v6M15 17h6"/></svg>',
+  mach:'<svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4M9 13h.01M15 13h.01M9 16h6"/><circle cx="12" cy="3.5" r="1"/></svg>',
+  exp:'<svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>'};
+const TABN={team:'Equipe',est:'Estoque',mel:'Melhorias',pes:'Pesquisa'};
+let lastMoney=null;
+function header(){
+  const f=Math.round(S.rep*2)/2;$('sRep').textContent='★'.repeat(Math.floor(f))+(f%1?'½':'')+'☆'.repeat(5-Math.ceil(f));
+  $('sRepN').textContent=`Meta ${fmt(GOAL)}`;
+  $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
+  document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
+  $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
+  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b> ${EVENTS[e.type].d} · ${e.left}h</span>`).join('');
+  $('heat').innerHTML=S.heat>.01?`<div class="heat"><span>Suspeita da polícia</span><div class="hbar"><i style="width:${Math.round(S.heat*100)}%"></i></div><small>${S.heat>.25?'Alta: uma fiscalização agora daria multa pesada.':'Baixa, por enquanto.'}</small></div>`:'';
+  renderToolbar();
+}
+function renderToolbar(){
+  const cap=SLOTS.filter(s=>s.z<=S.zone).length,nz=ZONES[S.zone+1],tot=Object.values(S.st).reduce((a,b)=>a+b,0);
+  const bad=S.workers.filter(w=>(w.belt&&w.belt.jam)||w.broken).length;
+  const T=(id,ic,label,sub,badge)=>`<button class="tool${S.tab===id&&drawerOpen?' on':''}" data-tool="${id}" aria-label="${label}">${ICON[ic]}${label}${sub!=null?`<small>${sub}</small>`:''}${badge?`<em>${badge}</em>`:''}</button>`;
+  $('toolbar').innerHTML=T('team','team','Equipe',`${S.workers.length}/${cap}`,bad||'')+T('est','est','Estoque',tot)+T('mel','mel','Melhorias',null,S.free||'')+T('pes','pes','Pesquisa')
+    +'<div class="tsep"></div>'
+    +`<button class="tool act" id="hire" ${S.money<150||freeSlot()<0?'disabled':''}>${ICON.hire}Contratar<small>$150</small></button>`
+    +(S.tech.has('maq')?`<button class="tool" id="machBtn" ${S.money<MACH.cost||freeSlot()<0?'disabled':''}>${ICON.mach}Máquina<small>${fmt(MACH.cost)}</small></button>`:'')
+    +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
+}
+let drawerOpen=false;
+function openDrawer(tab){S.tab=tab;drawerOpen=true;$('drawer').classList.add('open');renderPane();renderToolbar();refresh()}
+function closeDrawer(){drawerOpen=false;$('drawer').classList.remove('open');renderToolbar()}
+function ui(){header();renderOrders();if(drawerOpen)renderPane();refresh()}
+function hourly(){header();renderOrders();if(drawerOpen&&S.tab==='est')renderPane();refresh()}
+function teamHTML(){
+  const opts=w=>`<option value="">${w.machine?'Desligada':'Nada (folga)'}</option>`+[...S.un].map(k=>`<option value="${k}" ${w.task===k?'selected':''}>${ITEMS[k].n} (${Object.keys(RECIPES[k].in).map(i=>ITEMS[i].n).join(' + ')})</option>`).join('');
+  const html=S.workers.map(w=>{const nx=LV[w.lvl+1],T=TRAITS[w.trait];
+    return`<div class="card${S.sel===w.id?' sel':''}${w.machine?' mach':''}" data-w="${w.id}">
+    <div class="who">${w.machine?'<div class="av robo"><i></i></div>':`<div class="av" style="background:${w.skin}"><i style="background:${w.hair}"></i></div>`}
+      <div><b>${esc(w.name)}</b><span class="lvl">${w.machine?`Máquina · luz ${fmt(MACH.pow)}/dia · ${MACH.bat} por vez`:`${LVN[w.lvl]} · ${fmt(salary(w))}/dia · ${LV[w.lvl].bat} por vez`}</span></div></div>
+    ${T?`<span class="trait" style="--c:${T.c}" title="${T.d}">${T.n}<small>${T.d}</small></span>`:''}
+    <div class="status" data-st></div><div class="bar"><i data-bar></i></div>
+    ${w.machine?'':'<div class="en"><span>Energia</span><div class="ebar"><i data-en></i></div></div>'}
+    <label class="task">Tarefa<select data-task="${w.id}">${opts(w)}</select></label>
+    <div class="beltline"><span data-belt></span><button class="btn sm" data-mel="${w.id}">Esteira</button><button class="btn sm fix" data-fix="${w.id}">Consertar</button></div>
+    <div class="row">${w.machine?'':nx?`<button class="btn sm" data-train="${w.id}">Treinar · ${fmt(nx.cost)}</button>`:'<span class="lvl">Nível máximo</span>'}<button class="btn sm" data-fire="${w.id}">${w.machine?'Vender · +'+fmt(MACH.cost/2):'Demitir'}</button></div></div>`}).join('');
+  const fs=freeSlot(),cap=SLOTS.filter(s=>s.z<=S.zone).length;
+  return`<div class="teamtop"><small>${S.workers.length} de ${cap} mesas ocupadas</small></div><div class="team">`+html+(fs>=0?`<button class="empty-slot" data-hireslot><span><b>Mesa vaga</b>Contratar alguém · $150</span></button>`:'')+'</div>';
+}
+function renderTeam(){if(drawerOpen&&S.tab==='team')renderPane()}
+function renderSide(){renderOrders();if(drawerOpen)renderPane()}
+function renderOrders(){
+  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length;
+  if(!S.otab)S.otab='new';
+  $('otabs').innerHTML=`<button data-otab="new" class="${S.otab==='new'?'on':''}">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:''}</button><button data-otab="act" class="${S.otab==='act'?'on':''}">Aceitos ${S.active.length}${ready?`<em>${ready} pronto${ready>1?'s':''}</em>`:''}</button>`;
+  $('ordersBody').innerHTML=S.otab==='act'
+    ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')
+    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 3 horas.</p>');
+}
+function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
+function offerCard(o,active){
+  const tag=o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
+    :`<b>${o.qty} un</b> · prazo <b>${o.dl}h</b> · paga <b>${fmt(o.pay)}</b> · some em ${o.exp}h`;
+  const btns=active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`;
+  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
+}
+function renderPane(){
+  let h='';$('drTitle').textContent=TABN[S.tab]||'';
+  if(S.tab==='team'){h=teamHTML()}
+  else if(S.tab==='est'){
+    h+='<h3>Peças prontas</h3><p class="m">Preço de mercado muda toda hora. Venda quando a linha estiver verde.</p><table class="st">'+PRODS.filter(k=>S.un.has(k)).map(k=>{const q=S.q[k],mk=S.mk[k];
+      return`<tr><td>${dot(k)}<br><span class="qs">${q.map((n,i)=>`<i style="background:${QC[i]}" title="${QN[i]}">${n}</i>`).join('')}</span></td><td class="mk">${fmt(sellPrice(k))}${spark(S.mh[k])}<small class="${mk>=1?'up':'dn'}">${mk>=1?'+':''}${Math.round((mk-1)*100)}%</small></td><td class="a"><button class="btn sm" data-sell="${k}">Vender <span data-val="${k}">${fmt(stockValue(k))}</span></button></td></tr>`}).join('')+'</table>';
+    h+='<p class="m qleg">Qualidade: '+QN.map((n,i)=>`<span><i style="background:${QC[i]}"></i>${n}${i?` (x${QV[i]})`:''}</span>`).join(' ')+'</p>';
+    h+='<h3 style="margin-top:14px">Matéria-prima</h3><table class="st">'+RAW.map(k=>`<tr><td>${dot(k)}<br><label class="tg"><input type="checkbox" data-auto="${k}" ${S.auto[k]?'checked':''}>compra automática</label></td><td class="n" data-cnt="${k}">${S.st[k]}</td><td class="a"><button class="btn sm" data-buy="${k}">+10 · ${fmt(rawCost(k)*10)}</button></td></tr>`).join('')+'</table>';
+  }else if(S.tab==='mel'){
+    const w=selW();
+    h+='<h3>Esteiras</h3>';
+    if(!S.tech.has('esteira'))h+=`<div class="tk"><p class="m" style="margin-top:0">Esteiras levam as peças do estoque até a mesa: o funcionário para de andar e só monta.</p><button class="btn main" data-tech="esteira">Pesquisar Esteiras · ${fmt(TECH.esteira.cost)}</button></div>`;
+    else if(w){
+      h+=`<div class="pickw">${S.workers.map(x=>`<button class="opt${x===w?' on':''}" data-pickw="${x.id}">${esc(x.name)}${x.belt?` <i style="background:${BELTS[x.belt.tier].c}"></i>`:''}</button>`).join('')}</div>`;
+      h+='<div class="tiers">'+BELTS.map((T,i)=>{const has=w.belt&&w.belt.tier===i,below=w.belt&&w.belt.tier>i,lock=T.req&&!S.tech.has(T.req),cost=T.cost-(w.belt?BELTS[w.belt.tier].cost:0);
+        return`<div class="tier${has?' on':''}" style="--c:${T.c}"><b>${T.n}</b><small>${T.spd} m/s · ${T.slots} acessório${T.slots>1?'s':''}<br>luz ${fmt(T.pow)}/dia · trava ${(T.jam*100).toLocaleString('pt-BR')}%</small>${has?'<span class="inst">Instalada</span>':below?'<span class="inst">—</span>':lock?'<span class="inst">Pesquisar antes</span>':`<button class="btn sm main" data-belt="${w.id}" data-tier="${i}" data-cost="${cost}">${w.belt?'Trocar':'Instalar'} · ${fmt(cost)}</button>`}</div>`}).join('')+'</div>';
+      if(w.belt){
+        const B=w.belt;
+        h+=`<p class="m">Mesa de <b>${esc(w.name)}</b>: luz ${fmt(powerOf(w))}/dia${B.jam?' · <span class="late">travada</span>':''}</p>`;
+        h+=B.acc.map((a,i)=>`<label class="task">Acessório ${i+1}<select data-slot="${w.id}:${i}"><option value="">Vazio</option>${a?`<option value="${a.id}" selected>${RAR[a.rar].n} · ${ACC[a.type].n} (${ACC[a.type].d(ACC[a.type].fx[a.rar])})</option>`:''}${S.inv.map(x=>`<option value="${x.id}">${RAR[x.rar].n} · ${ACC[x.type].n} (${ACC[x.type].d(ACC[x.type].fx[x.rar])})</option>`).join('')}</select></label>`).join('');
+      }else h+=`<p class="m">${esc(w.name)} ainda anda até o estoque. Instale uma esteira na mesa.</p>`;
+    }
+    h+=`<h3 style="margin-top:16px">Caixa de acessórios</h3><div class="tk crate"><p class="m" style="margin-top:0">Um acessório aleatório para as esteiras. Chances: ${RAR.map(r=>`<span style="color:${r.c};font-weight:800">${r.n} ${Math.round(r.p*100)}%</span>`).join(' · ')}</p><button class="btn main" data-crate>${S.free?`Abrir grátis (${S.free})`:`Abrir caixa · ${fmt(CRATE)}`}</button>
+      ${S.drop&&S.inv.includes(S.drop)?`<div class="drop" style="--c:${RAR[S.drop.rar].c}">Você ganhou<br>${accLine(S.drop)}</div>`:''}</div>`;
+    h+=`<h3>Acessórios guardados (${S.inv.length})</h3>`+(S.inv.length?S.inv.map(a=>`<div class="rs"><div>${accLine(a)}</div><button class="btn sm" data-scrap="${a.id}">Desmontar · +${fmt(SCRAP[a.rar])}</button></div>`).join(''):'<p class="empty">Nenhum guardado. Os que estão nas esteiras não aparecem aqui.</p>');
+    h+='<h3 style="margin-top:16px">Oficina</h3>'+Object.entries(GLOBAL).map(([k,G])=>{const l=S.up[k],mx=l>=G.cost.length;return`<div class="rs"><div><b>${G.n}</b> <span class="pips">${G.cost.map((_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><br><small>${G.d}</small></div>${mx?'<span class="pr">Máximo</span>':`<button class="btn sm main" data-up="${k}">${fmt(G.cost[l])}</button>`}</div>`}).join('');
+    h+=`<h3 style="margin-top:16px">Decoração <small class="mor">ânimo +${Math.round(morale()*100)}%</small></h3><p class="m">Equipe animada cansa menos.</p>`+Object.entries(DECOR).map(([k,D])=>`<div class="rs"><div><b>${D.n}</b> <small>+${Math.round(D.m*100)}% ânimo</small><br><small>${D.d}</small></div>${S.decor.has(k)?'<span class="pr">Na oficina</span>':`<button class="btn sm main" data-decor="${k}">${fmt(D.cost)}</button>`}</div>`).join('');
+  }else{
+    h+='<h3>O que sua equipe sabe montar</h3>'+Object.entries(RECIPES).map(([k,R])=>{const ok=S.un.has(k);return`<div class="rs${ok?'':' lock'}"><div>${Object.keys(R.in).map(dot).join(' + ')} → <b>${dot(k)}</b></div>${ok?`<span class="pr">${fmt(ITEMS[k].price)}</span>`:`<button class="btn sm main" data-res="${k}">${fmt(R.res)}</button>`}</div>`}).join('');
+    h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req);return`<div class="rs${ok?'':' lock'}"><div><b>${T.n}</b><br><small>${T.d}</small></div>${ok?'<span class="pr">Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`}</div>`}).join('');
+  }
+  $('pane').innerHTML=h;
+}
+function refresh(){
+  $('sMoney').textContent=fmt(S.money);$('sMoney').style.color=S.money<100?'#ff7b6e':'';
+  if(S.dayStart==null)S.dayStart=S.money;const dd=Math.round(S.money-S.dayStart),sd=$('sDelta');sd.textContent=`${dd>=0?'+':'−'}${fmt(Math.abs(dd))} hoje`;sd.className=dd>=0?'up':'dn';
+  for(const w of S.workers){const c=document.querySelector(`.card[data-w="${w.id}"]`);if(!c)continue;
+    const[t,warn]=statusOf(w),st=c.querySelector('[data-st]');st.textContent=t;st.classList.toggle('warn',warn);
+    c.querySelector('[data-bar]').style.width=(w.state==='work'?prog(w)*100:0)+'%';
+    const en=c.querySelector('[data-en]');if(en){en.style.width=w.energy+'%';en.style.background=w.energy<25?'#e5484d':w.energy<50?'#f2a541':'#2fb67c'}
+    c.querySelector('[data-belt]').innerHTML=w.belt?`Esteira <b style="color:${BELTS[w.belt.tier].c}">${BELTS[w.belt.tier].n}</b> ${w.belt.acc.map(a=>`<i class="sl" style="background:${a?RAR[a.rar].c:'transparent'}"></i>`).join('')}`:'Sem esteira';
+    const fx=c.querySelector('.fix'),need=(w.belt&&w.belt.jam)||w.broken;fx.style.display=need?'':'none';fx.textContent=w.broken?`Consertar · ${fmt(MACH.fix)}`:'Consertar · $20';
+    const tb=c.querySelector('[data-train]');if(tb)tb.disabled=S.money<LV[w.lvl+1].cost}
+  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv);b.disabled=!o||countQ(o.item,o.minQ)<o.qty});
+  document.querySelectorAll('[data-have]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.have);if(o)b.textContent=countQ(o.item,o.minQ)});
+  document.querySelectorAll('[data-cnt]').forEach(b=>b.textContent=S.st[b.dataset.cnt]);
+  document.querySelectorAll('[data-val]').forEach(b=>b.textContent=fmt(stockValue(b.dataset.val)));
+  document.querySelectorAll('[data-res]').forEach(b=>b.disabled=S.money<RECIPES[b.dataset.res].res);
+  document.querySelectorAll('[data-tech]').forEach(b=>b.disabled=S.money<TECH[b.dataset.tech].cost);
+  document.querySelectorAll('[data-tier]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
+  document.querySelectorAll('[data-up]').forEach(b=>b.disabled=S.money<GLOBAL[b.dataset.up].cost[S.up[b.dataset.up]]);
+  document.querySelectorAll('[data-decor]').forEach(b=>b.disabled=S.money<DECOR[b.dataset.decor].cost);
+  document.querySelectorAll('[data-crate]').forEach(b=>b.disabled=!S.free&&S.money<CRATE);
+  document.querySelectorAll('[data-buy]').forEach(b=>b.disabled=S.money<rawCost(b.dataset.buy)*10);
+  document.querySelectorAll('[data-sell]').forEach(b=>b.disabled=!S.st[b.dataset.sell]);
+  const hb=$('hire');if(hb)hb.disabled=S.money<150||freeSlot()<0;const mb=$('machBtn');if(mb)mb.disabled=S.money<MACH.cost||freeSlot()<0;
+  const nz=ZONES[S.zone+1],eb=$('expand');if(nz&&eb)eb.disabled=S.money<nz.cost;
+  checkAch();tutTick();
+}
+function hire(slot){
+  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as mesas estão ocupadas. Expanda a oficina!');return}
+  S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
+}
+const W=id=>S.workers.find(w=>w.id===+id);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;
+  if(d.sp!==undefined){if(!S.over){S.speed=+d.sp;header();sfx('click')}}
+  else if(b.id==='hire'||'hireslot' in d)hire();
+  else if(b.id==='machBtn')installMachine();
+  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;toast(`Bem-vindo ao ${nz.n}! Mais mesas liberadas.`);sfx('pop');ui()}}
+  else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
+  else if(b.id==='drClose')closeDrawer();
+  else if(d.otab){S.otab=d.otab;renderOrders();refresh()}
+  else if(b.id==='ordToggle'){$('hudL').classList.toggle('min')}
+  else if(d.acc){const o=S.offers.find(o=>o.id===+d.acc);if(o)accept(o)}
+  else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
+  else if(d.dlv)deliver(+d.dlv);
+  else if(d.sell)sellAll(d.sell);
+  else if(d.buy)buy(d.buy,10);
+  else if(d.res)research(d.res);
+  else if(d.tech)buyTech(d.tech);
+  else if(d.tier!==undefined)buyBelt(W(d.belt),+d.tier);
+  else if(d.mel){S.sel=+d.mel;openDrawer('mel')}
+  else if(d.pickw){S.sel=+d.pickw;ui()}
+  else if(d.fix)fix(W(d.fix));
+  else if('crate' in d)openCrate();
+  else if(d.scrap)scrap(+d.scrap);
+  else if(d.up)upgrade(d.up);
+  else if(d.decor)buyDecor(d.decor);
+  else if(d.train){const w=W(d.train),nx=w&&LV[w.lvl+1];if(nx&&S.money>=nx.cost){S.money-=nx.cost;w.lvl++;toast(`${w.name} agora é ${LVN[w.lvl]}: mais rápido e leva mais peças por vez!`);sfx('pop');ui()}}
+  else if(d.fire){const w=W(d.fire);if(w){refund(w);if(w.belt)w.belt.acc.forEach(a=>a&&S.inv.push(a));if(w.machine)S.money+=MACH.cost/2;S.workers=S.workers.filter(x=>x!==w);toast(`${w.name} saiu da oficina. Os acessórios foram guardados.`);ui()}}
+  else if(b.id==='ovB'){$('ov').classList.remove('show');if(S.over){newSlot=S.slot||1;newDiff=S.diff??1;startGame()}else{S.speed=1;ui()}}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!S)return;
+  if(t.dataset.task){const w=W(t.dataset.task);if(w){setTask(w,t.value);S.sel=w.id;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',+c.dataset.w===w.id));refresh();sfx('click')}}
+  if(t.dataset.slot){const[wid,i]=t.dataset.slot.split(':');equip(W(wid),+i,+t.value||null)}
+  if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked}
+});
+document.addEventListener('keydown',e=>{if($('menu').classList.contains('show'))return;if(e.key===' '&&!['SELECT','INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();if(!S.over){S.speed=S.speed?0:1;header()}}});
+function clickWorld(x,y){
+  const i=SLOTS.findIndex(s=>Math.abs(x-s.x)<1.15&&y>s.y-1&&y<s.y+1.4);
+  if(i<0){const z=ZONES.findIndex(z=>x>=z.x0&&x<z.x1&&y>0&&y<UH);if(z>S.zone)toast(`Área bloqueada: expanda para ${ZONES[z].n} por ${fmt(ZONES[z].cost)}.`);return}
+  if(SLOTS[i].z>S.zone){toast(`Essa mesa fica no ${ZONES[SLOTS[i].z].n}. Expanda primeiro.`);return}
+  const w=S.workers.find(w=>w.slot===i);
+  if(w){S.sel=w.id;openDrawer('team');setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),60)}
+  else hire(i);
+}
+
+/* ---------- tutorial ---------- */
+const TUT=[
+  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1},
+  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',sel:'[data-acc]',c:()=>S.active.length>0},
+  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',sel:'[data-dlv],[data-otab="act"]',c:()=>S.stats.del>0,skip:1},
+  {t:()=>'Contrate mais alguém: clique numa mesa vazia ou no botão Contratar, na barra da direita.',sel:'#hire',c:()=>S.workers.length>=2},
+  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',sel:'.card:last-of-type select',c:()=>S.workers.slice(1).some(w=>w.task)},
+  {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1},
+  {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',ok:1,end:1}];
+function tutTick(){
+  const box=$('coach');document.querySelectorAll('.pulse').forEach(e=>e.classList.remove('pulse'));
+  if(!S||S.demo||S.tut<0||!inGame){box.hidden=true;return}
+  const st=TUT[S.tut];if(!st){S.tut=-1;box.hidden=true;return}
+  if(st.c&&st.c()){S.tut++;sfx('pop');return tutTick()}
+  box.hidden=false;
+  if(box.dataset.step!==String(S.tut)){box.dataset.step=S.tut;
+    box.innerHTML=`<small>Tutorial · ${S.tut+1} de ${TUT.length}</small><p>${esc(st.t(S.workers[0]?S.workers[0].name:'seu funcionário'))}</p><div class="row">${st.ok?`<button class="btn sm main" data-tutok>${st.end?'Começar a jogar':'Entendi'}</button>`:''}${st.skip?'<button class="btn sm" data-tutok>Pular passo</button>':''}<button class="btn sm ghost" data-tutskip>Pular tutorial</button></div>`}
+  if(st.sel)document.querySelectorAll(st.sel).forEach((e,i)=>{if(i===0)e.classList.add('pulse')});
+  if(st.sel&&st.sel.includes('acc')&&$('hudL').classList.contains('min'))$('hudL').classList.remove('min');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!S)return;
+  if('tutok' in b.dataset){const st=TUT[S.tut];if(st&&st.end){S.tut=-1;CFG.tutDone=true;saveCfg()}else S.tut++;tutTick()}
+  if('tutskip' in b.dataset){S.tut=-1;CFG.tutDone=true;saveCfg();tutTick()}
+});
