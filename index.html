@@ -441,9 +441,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .drop .accc{border:0;padding:4px 0 0}
 /* ================= tela inicial =================
    Fundo: a "fábrica de vitrine" (demoState em menu.js) com a câmera atravessando da garagem ao galpão (draw.js).
-   Computador (mais de 900 px): menu num painel azul à esquerda, com borda inclinada e faixa laranja; oficina à direita.
+   Computador (mais de 900 px): menu à esquerda sobre um vidro escuro embaçado que esmaece; oficina nítida à direita.
    Celular/tablet em pé: título em cima, oficina no meio, botões embaixo.
-   Estética: contorno azul-marinho fino (--ln), sombra sólida curta, Fredoka. Trilhas de placa de circuito no painel.
+   Estética: contorno azul-marinho fino (--ln), sombra sólida curta, Fredoka. Painel de vidro embaçado que esmaece no jogo.
    O chip do logo é o "B" de Byte-Made. Se existir save, o botão principal vira "Continuar" (homeSave em menu.js). */
 /* fora do jogo (oficina de vitrine) os painéis do jogo não aparecem em nenhuma tela do menu */
 #app.demo :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
@@ -451,13 +451,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   background:radial-gradient(120% 110% at 75% 45%,#0000 55%,#0b112680 100%)}
 .menu.home .mcard.bare{position:relative;display:flex;isolation:isolate;width:clamp(390px,31vw,520px);height:100%;max-height:none;
   padding:clamp(24px,5vh,64px) clamp(28px,2.6vw,52px);background:none;box-shadow:none;border-radius:0}
-/* painel: fundo inclinado com brilho atrás do logo e faixa laranja na borda */
-.menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;inset:-20px -36px -20px -80px;transform:skewX(-5deg);transform-origin:100% 100%;
-  background:radial-gradient(55% 34% at 42% 21%,#ff6b4a30,#0000 72%),linear-gradient(180deg,#25387a 0%,#1b2858 55%,#151e44 100%);
-  border-right:4px solid var(--ln);box-shadow:10px 0 0 var(--or),14px 0 0 var(--ln),36px 0 60px #0008}
-/* trilhas de placa de circuito, mais fortes embaixo e sumindo atrás do logo */
-.menu.home .mcard.bare::after{content:"";position:absolute;z-index:-1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23b7c8ff' stroke-opacity='.11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 40h70l16 16h64l16-16h94'/%3E%3Cpath d='M214 0v100l-14 14v60l14 14v72'/%3E%3Cpath d='M22 92h44l18 18v46'/%3E%3Cpath d='M120 92v44l20 20h26'/%3E%3Cpath d='M36 214h50l16-16h40'/%3E%3Cpath d='M150 236h34'/%3E%3Ccircle cx='22' cy='92' r='5'/%3E%3Ccircle cx='84' cy='156' r='5'/%3E%3Ccircle cx='120' cy='92' r='5'/%3E%3Ccircle cx='166' cy='156' r='5'/%3E%3Ccircle cx='36' cy='214' r='5'/%3E%3Ccircle cx='142' cy='198' r='5'/%3E%3Ccircle cx='184' cy='236' r='5'/%3E%3Crect x='56' y='172' width='14' height='9' rx='2'/%3E%3Crect x='56' y='186' width='14' height='9' rx='2'/%3E%3C/svg%3E") 0 0/260px 260px;
-  -webkit-mask:linear-gradient(180deg,#0000 0%,#0006 38%,#000 100%);mask:linear-gradient(180deg,#0000 0%,#0006 38%,#000 100%)}
+/* painel: vidro escuro e embaçado por cima do jogo, que esmaece para a direita até sumir (sem borda).
+   A oficina continua por baixo, borrada; a parte nítida fica à direita. */
+.menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;inset:0 -50% 0 0;pointer-events:none;
+  background:radial-gradient(46% 32% at 30% 24%,#ff6b4a29,#0000 72%),linear-gradient(180deg,#1d2b5eb8 0%,#18224cc4 60%,#131a3dd4 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  -webkit-mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%);mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%)}
 .menu.home #m-main{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(18px,3.4vh,34px);min-height:0;padding:0;text-align:left}
 .menu.home .mtop{display:flex;flex-direction:column;align-items:flex-start;animation:none}
 /* logo */
@@ -501,7 +500,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .menu.home :is(.mbtn,.mitem):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .menu.home .ver{position:absolute;left:clamp(28px,2.6vw,52px);bottom:clamp(16px,2.6vh,28px);margin:0;color:#8f9ac0;font:700 12px Nunito,sans-serif;letter-spacing:.04em}
 /* entrada: o painel desliza, o chip pula, a faixa cola como adesivo, as opções vêm em sequência */
-.menu.home.show .mcard.bare{animation:panelin .55s cubic-bezier(.2,.9,.3,1) both}
+.menu.home.show .mcard.bare::before{animation:glassin .6s ease-out both}
 .menu.home.show .lchip{animation:chippop .7s cubic-bezier(.3,1.6,.5,1) .15s both,chipfloat 4.5s ease-in-out 1s infinite}
 .menu.home.show .wm b{animation:rise .5s ease-out .2s both}
 .menu.home.show .rib{animation:slap .45s cubic-bezier(.3,1.7,.5,1) .45s both}
@@ -509,12 +508,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .menu.home.show .mbtn.big{animation:rise .5s cubic-bezier(.3,1.3,.6,1) .45s both}
 .menu.home.show .mitem{animation:rise .45s ease-out both}
 .menu.home.show .mitem:nth-child(1){animation-delay:.52s}.menu.home.show .mitem:nth-child(2){animation-delay:.58s}.menu.home.show .mitem:nth-child(3){animation-delay:.64s}.menu.home.show .mitem:nth-child(4){animation-delay:.7s}
-@keyframes panelin{from{transform:translateX(-48px);opacity:0}}
+@keyframes glassin{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes chippop{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
 @keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes slap{from{opacity:0;transform:scale(1.6) rotate(-10deg)}}
-@media(prefers-reduced-motion:reduce){.menu.home.show :is(.mcard.bare,.lchip,.wm b,.rib,.tag,.mbtn.big,.mitem),.menu.home .mbtn.big::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.menu.home.show :is(.lchip,.wm b,.rib,.tag,.mbtn.big,.mitem),.menu.home.show .mcard.bare::before,.menu.home .mbtn.big::after{animation:none}}
 /* computador com pouca altura */
 @media(min-width:901px) and (max-height:640px){/* cabe tudo em ~520 px de altura: só aperta espaços e o botão */
   .menu.home #m-main{gap:16px}
@@ -538,7 +537,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   .menu.home{place-items:stretch center;padding:clamp(14px,3.5vh,30px) 16px max(14px,env(safe-area-inset-bottom));
     background:linear-gradient(180deg,#1b2858f0 0%,#1b2858b0 20%,#1b285800 36%,#1b285800 60%,#151e44c8 76%,#151e44f5 100%)}
   .menu.home .mcard.bare{width:min(480px,100%);padding:0;animation:none}
-  .menu.home .mcard.bare::before,.menu.home .mcard.bare::after{display:none}
+  .menu.home .mcard.bare::before{display:none}
   .menu.home #m-main{justify-content:flex-start;align-items:center;text-align:center;gap:0}
   .menu.home .mtop{align-items:center}
   .menu.home .wm{font-size:clamp(36px,10.5vw,62px)}
@@ -2049,10 +2048,10 @@ function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
   if(S&&S.demo){/* fora do jogo (tela inicial e demais telas do menu): a oficina ocupa o espaço livre medido na tela
-       (computador: à direita do painel; celular: entre o título e os botões). As outras telas do menu reaproveitam o
+       (computador: começa por baixo do vidro do painel; celular: entre o título e os botões). As outras telas do menu reaproveitam o
        último enquadramento da tela inicial, para a câmera não pular atrás do cartão. */
     if(isHome()){const H=fig.clientHeight;
-      if(wide){const r=document.querySelector('.menu.home .mcard').getBoundingClientRect();HOME.m=[r.right+30,24,30,30]}
+      if(wide){const r=document.querySelector('.menu.home .mcard').getBoundingClientRect();HOME.m=[r.right*.6,24,30,30]}/* a oficina entra um pouco por baixo do vidro embaçado */
       else{const a=document.querySelector('#m-main .mtop').getBoundingClientRect(),b=document.querySelector('#m-main .mbtns').getBoundingClientRect();HOME.m=[12,12,a.bottom+4,Math.max(0,H-b.top+4)]}}
     const m=HOME.m||[24,24,24,24];return fitView(cw,ch,m[0]*DPR,m[1]*DPR,m[2]*DPR,m[3]*DPR);
   }
@@ -2423,6 +2422,8 @@ function loop(t){
     const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(HOME.t0==null)HOME.t0=t;
     const z=(t-HOME.t0)/1000,u=rm?.55:(1-Math.cos(z*2*Math.PI/HOME.T))/2,[ax,ay]=HOME.a,[bx,by]=HOME.b;
     CAM.x=ax+(bx-ax)*u-4.6;CAM.y=ay+(by-ay)*u-5.7;CAM.z=(isMob()?2:1.45)+(rm?0:Math.sin(z/9)*.03)}
+  /* simulação: avança o jogo (e a fábrica de vitrine) em passos de no máximo 0,05 s */
+  if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
   draw(t);rt+=dt;if(rt>.2){rt=0;refresh()}
