@@ -196,7 +196,7 @@ function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;ente
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;
   try{S=deserialize(d.json)}catch(e){console.error(e);$('saveMode').textContent='Esse save está corrompido.';return}
-  S.slot=n;enterGame();$('saveInfo').textContent='Save '+n+' carregado';
+  S.slot=n;enterGame();$('saveInfo').textContent='Save '+n+' carregado';if(S.setup)openDrawer('build');
 }
 function pause(){if(!inGame)return;prevSpeed=S.speed||1;S.speed=0;header();showM('pause')}
 function resume(){hideMenu();if(inGame&&!S.over){S.speed=prevSpeed;header()}}

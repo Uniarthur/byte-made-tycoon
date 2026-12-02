@@ -25,7 +25,7 @@ function header(){
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
-  $('evbar').innerHTML=S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b><span class="evd"> ${EVENTS[e.type].d}</span> · ${e.left}h</span>`).join('');
+  $('evbar').innerHTML=(S.setup&&!S.demo?`<span class="ev ev-setup"><b>Monte ${S.fr?'a filial':'a oficina'}</b><span class="evd"> coloque estante, copa e bancada. O relógio só anda depois disso.</span> <button class="btn xs main" data-tool="build">Construir</button></span>`:'')+S.ev.map(e=>`<span class="ev ev-${e.type}"><b>${EVENTS[e.type].n}</b><span class="evd"> ${EVENTS[e.type].d}</span> · ${e.left}h</span>`).join('');
   $('heat').innerHTML=S.heat>.01?`<div class="heat"><span>Suspeita da polícia</span><div class="hbar"><i style="width:${Math.round(S.heat*100)}%"></i></div><small>${S.heat>.25?'Alta: uma fiscalização agora daria multa pesada.':'Baixa, por enquanto.'}</small></div>`:'';
   renderToolbar();
 }
@@ -115,7 +115,8 @@ function renderPane(){
     const w=selW();
     h+='<h3>Esteiras</h3>';
     if(!S.tech.has('esteira'))h+=`<div class="tk"><p class="m" style="margin-top:0">Esteiras levam as peças do estoque até a mesa: o funcionário para de andar e só monta.</p><button class="btn main" data-tech="esteira">Pesquisar Esteiras · ${fmt(TECH.esteira.cost)}</button></div>`;
-    else if(w){
+    else if(!w)h+=`<p class="m">${S.setup?'Primeiro monte a oficina no Construir (estante, copa e bancada). Quando o primeiro funcionário chegar, a esteira dele aparece aqui.':'Ninguém na equipe ainda. Contrate alguém para instalar uma esteira na mesa.'}</p>`;
+    else{
       h+=`<div class="pickw">${S.workers.map(x=>`<button class="opt${x===w?' on':''}" data-pickw="${x.id}">${esc(x.name)}${x.belt?` <i style="background:${BELTS[x.belt.tier].c}"></i>`:''}</button>`).join('')}</div>`;
       h+='<div class="tiers">'+BELTS.map((T,i)=>{const has=w.belt&&w.belt.tier===i,below=w.belt&&w.belt.tier>i,lock=T.req&&!S.tech.has(T.req),cost=T.cost-(w.belt?BELTS[w.belt.tier].cost:0);
         return`<div class="tier${has?' on':''}" style="--c:${T.c}"><b>${T.n}</b><small>${T.spd} m/s · ${T.slots} acessório${T.slots>1?'s':''}<br>luz ${fmt(T.pow)}/dia · trava ${(T.jam*100).toLocaleString('pt-BR')}%</small>${has?'<span class="inst">Instalada</span>':below?'<span class="inst">—</span>':lock?'<span class="inst">Pesquisar antes</span>':`<button class="btn sm main" data-belt="${w.id}" data-tier="${i}" data-cost="${cost}">${w.belt?'Trocar':'Instalar'} · ${fmt(cost)}</button>`}</div>`}).join('')+'</div>';
