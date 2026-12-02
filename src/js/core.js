@@ -61,7 +61,6 @@ const GLOBAL={
 const TECH={
   esteira:{n:'Esteiras',d:'Libera as esteiras Comum e Rápida na aba Melhorias.',cost:600},
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
-  repo:{n:'Reposição automática',d:'O fornecedor repõe sozinho cada matéria-prima quando ela fica abaixo do mínimo que você escolher. Ainda chega de van.',cost:400},
   maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
 const DECOR={
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
@@ -113,7 +112,7 @@ function fresh(o={}){
   const diff=o.diff??1;
   S={diff,demo:!!o.demo,slot:null,money:DIFFS[diff].money,hour:8,day:1,rep:2.5,zone:0,workers:[],
      st:Object.fromEntries(Object.keys(ITEMS).map(k=>[k,0])),q:Object.fromEntries(PRODS.map(k=>[k,[0,0,0]])),
-     auto:{sil:false,cobre:false,plast:false,alu:false},min:{sil:10,cobre:10,plast:10,alu:10},supply:[],un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
+     auto:{sil:true,cobre:true,plast:true,alu:true},min:{sil:12,cobre:6,plast:6,alu:6},supply:[],restock2:1,un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
      contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,
@@ -202,7 +201,7 @@ function orderRaw(k,n,auto){
 }
 function buy(k,n){return orderRaw(k,n)}
 function supplyHour(){
-  if(S.tech.has('repo'))for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,mn*2-have),true)}
+  for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,Math.ceil((mn-have+5)/5)*5),true)}
   for(const o of S.supply){if(o.sent)continue;o.eta--;if(o.eta<=0){o.sent=true;if(S.demo)deliverSupply([o.id]);else spawnTruck('supply',null,o.id)}}
 }
 function deliverSupply(ids){
@@ -211,7 +210,7 @@ function deliverSupply(ids){
     floaters.push({x:1.3,y:UH-1,txt:'+'+tx.join(', '),col:'#2f5f9e',life:1.4,small:1})}
   if(drawerOpen&&S.tab==='est')renderPane();
 }
-let lackT=0;function lackWarn(k){if(S.tech.has('repo')&&S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! Peça mais ao fornecedor na aba Estoque.`);sfx('alert')}}
+let lackT=0;function lackWarn(k){if(S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! A reposição automática dele está desligada: ligue na aba Estoque ou peça na mão.`);sfx('alert')}}
 function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
