@@ -32,7 +32,7 @@ const LANE_IN=UH+2.65;
 const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW-3.4,UW+.8];
 /* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
 function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
-const REAR_X=4.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
+const REAR_X=2.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
 const RAMP=[{x:REAR_X-.15,y:CURB},{x:1.3,y:CURB},{x:1.3,y:UH-.5}];
 function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
