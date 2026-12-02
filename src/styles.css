@@ -151,22 +151,6 @@ select{appearance:none;background:var(--soft) url("data:image/svg+xml,%3Csvg xml
 #setList{margin-bottom:16px}
 .help{padding-left:22px;margin:0 0 8px}.help li{margin-bottom:8px}
 .mcard.bare{background:none;box-shadow:none;width:min(920px,100%);padding:0;animation:none}
-#m-main{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(28px,7vh,72px);min-height:min(84vh,680px);padding:clamp(12px,4vh,40px) 0}
-.mtop{display:flex;flex-direction:column;align-items:center;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.mtop{animation:none}}
-#m-main .mlogo{gap:clamp(14px,2.5vw,26px)}
-#m-main .mlogo i{width:clamp(76px,11vw,128px);height:clamp(76px,11vw,128px);border-radius:clamp(20px,3vw,34px);font-size:clamp(42px,6.5vw,74px);box-shadow:inset 0 -8px 0 #0003,0 14px 30px #0005}
-#m-main .mlogo b{font-size:clamp(50px,9.5vw,118px);color:#fff;text-shadow:0 6px 0 #00000040,0 16px 40px #0006;line-height:.9}
-#m-main .mlogo span{font-size:clamp(36px,6.4vw,80px);text-shadow:0 5px 0 #00000040;line-height:1}
-#m-main .tag{color:#ffffffd9;font-size:clamp(16px,1.8vw,20px);margin:18px 0 0;max-width:34ch}
-#m-main .mbtns{width:min(580px,100%);gap:12px}
-#m-main .mbtn.big{min-height:72px;font-size:30px;border-radius:20px;box-shadow:inset 0 -5px 0 #0002,0 14px 34px #ff6b4a55}
-.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#m-main .mrow .mbtn{background:#ffffff17;color:#fff;border-color:#ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#m-main .mrow .mbtn:hover{background:#ffffff28;border-color:#ffffff70}
-#m-main .ver{color:#ffffff99;margin:0}
-@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
 .trait{display:flex;flex-direction:column;border-left:4px solid var(--c);padding:2px 0 2px 8px;font-weight:800;font-size:14px;color:var(--c);line-height:1.25}
 .trait small{color:var(--mut);font-weight:600;font-size:13px}
 .en{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut)}
@@ -446,3 +430,146 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .accc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e6dccb;flex-wrap:wrap}.accc .txt{flex:1;min-width:140px}.accc .rr{color:var(--c);font-weight:800;font-size:12px}
 .accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
 .drop .accc{border:0;padding:4px 0 0}
+/* ================= tela inicial =================
+   Fundo: a "fábrica de vitrine" (demoState em menu.js) com a câmera atravessando da garagem ao galpão (draw.js).
+   Computador (mais de 900 px): menu à esquerda sobre um vidro escuro embaçado que esmaece; oficina nítida à direita.
+   Celular/tablet em pé: título em cima, oficina no meio, botões embaixo.
+   Estética: contorno azul-marinho fino (--ln), sombra sólida curta, Fredoka. Painel de vidro embaçado que esmaece no jogo.
+   O chip do logo é o "B" de Byte-Made. Se existir save, o botão principal vira "Continuar" (homeSave em menu.js). */
+/* fora do jogo (oficina de vitrine) os painéis do jogo não aparecem em nenhuma tela do menu */
+#app.demo :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
+.menu.home{--ln:#1f2433;--or:#ff6b4a;--gold:#ffd23f;padding:0;place-items:stretch start;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:radial-gradient(120% 110% at 75% 45%,#0000 55%,#0b112680 100%)}
+.menu.home .mcard.bare{position:relative;display:flex;isolation:isolate;width:clamp(390px,31vw,520px);height:100%;max-height:none;
+  padding:clamp(24px,5vh,64px) clamp(28px,2.6vw,52px);background:none;box-shadow:none;border-radius:0}
+/* painel: vidro escuro e embaçado por cima do jogo, que esmaece para a direita até sumir (sem borda).
+   A oficina continua por baixo, borrada; a parte nítida fica à direita. */
+.menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;inset:0 -50% 0 0;pointer-events:none;
+  background:radial-gradient(46% 32% at 30% 24%,#ff6b4a29,#0000 72%),linear-gradient(180deg,#1d2b5eb8 0%,#18224cc4 60%,#131a3dd4 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  -webkit-mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%);mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%)}
+.menu.home #m-main{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(18px,3.4vh,34px);min-height:0;padding:0;text-align:left}
+.menu.home .mtop{display:flex;flex-direction:column;align-items:flex-start;animation:none}
+/* logo */
+.menu.home .mlogo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:0;margin:0;font:inherit;width:max-content;max-width:100%}
+.menu.home .wm{display:flex;align-items:flex-end;font:700 clamp(46px,4.4vw,68px)/.9 Fredoka,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.005em}
+.menu.home .wm b{font:inherit;color:#fff;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.8px 1.8px 0 var(--ln),-1.8px 1.8px 0 var(--ln),1.8px -1.8px 0 var(--ln),-1.8px -1.8px 0 var(--ln),0 6px 0 var(--ln),0 14px 24px #0007}
+.lchip{width:auto;height:1.12em;margin:0 .04em -.02em -.06em;overflow:visible;stroke:none;filter:drop-shadow(0 12px 14px #0005);transform-origin:50% 90%}
+.lchip .pins rect{fill:var(--gold);stroke:var(--ln);stroke-width:4}
+.lchip .base{fill:var(--ln)}
+.lchip .body{fill:var(--or);stroke:var(--ln);stroke-width:5}
+.lchip .shine{fill:none;stroke:#ffffff8c;stroke-width:5;stroke-linecap:round}
+.lchip .dot{fill:#fff}
+.lchip text{font:700 74px Fredoka,sans-serif;fill:#fff;stroke:var(--ln);stroke-width:5;paint-order:stroke}
+.menu.home .rib{position:relative;z-index:1;margin:-.06em .1em 0 0;padding:.1em .55em .14em;border:3px solid var(--ln);border-radius:12px;background:var(--gold);color:var(--ln);
+  font:700 clamp(17px,1.45vw,25px)/1 Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-3deg);box-shadow:inset 0 -4px 0 #0000001f,0 4px 0 var(--ln)}
+.menu.home .tag{margin:clamp(12px,2.2vh,22px) 0 0;max-width:32ch;color:#d3daf0;font:700 clamp(15px,1.15vw,18px)/1.45 Nunito,sans-serif;text-align:left;text-wrap:pretty}
+.menu.home .tag em{font-style:normal;color:var(--gold)}
+/* botão principal */
+.menu.home .mbtns{display:flex;flex-direction:column;gap:clamp(12px,2vh,18px);width:100%;margin:0}
+.menu.home .mbtn.big{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;min-height:clamp(60px,9vh,76px);padding:8px 18px;
+  border:2.5px solid var(--ln);border-radius:20px;background:var(--or);color:#fff;font:700 clamp(26px,2.1vw,32px)/1 Fredoka,sans-serif;text-shadow:0 2px 0 #00000059;
+  box-shadow:inset 0 -6px 0 #00000029,inset 0 3px 0 #ffffff40,0 5px 0 var(--ln),0 16px 30px #ff6b4a45;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+.menu.home .mbtn.big .pi{width:1.15em;height:1.15em;padding:.22em;border-radius:50%;background:#ffffff33;fill:#fff;stroke:none;flex:none}
+.menu.home .mbtn.big .tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.menu.home .mbtn.big .sub{font:800 13px/1.1 Nunito,sans-serif;color:#fff;opacity:.92;text-shadow:none;letter-spacing:.01em}
+.menu.home .mbtn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff5c 46%,transparent 57%);transform:translateX(-120%);animation:shine 5s ease-in-out 1.6s infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.menu.home .mbtn.big:hover{transform:translateY(-2px);border-color:var(--ln)}
+.menu.home .mbtn.big:active{transform:translateY(4px);box-shadow:inset 0 -6px 0 #00000029,0 1px 0 var(--ln)}
+/* lista de opções: leve, para não competir com o botão principal */
+.menu.home .mlist{display:flex;flex-direction:column;gap:4px}
+.menu.home .mitem{display:flex;align-items:center;gap:14px;min-height:48px;padding:5px 14px 5px 7px;border:2px solid transparent;border-radius:14px;background:none;
+  color:#eef0f7;font:600 17px Fredoka,sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.menu.home .mitem::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg);opacity:0;transition:opacity .15s,transform .15s}
+.menu.home .mitem:hover{background:#ffffff12;border-color:#ffffff1f;transform:translateX(4px)}
+.menu.home .mitem:hover::after{opacity:.7}
+.menu.home .ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border:2px solid var(--ln);border-radius:10px;box-shadow:0 3px 0 var(--ln)}
+.menu.home .ic svg{width:19px;height:19px;stroke:var(--ln);stroke-width:2.3}
+.menu.home .ic-new{background:#7fdc9a}.menu.home .ic-cfg{background:#7ad3c7}.menu.home .ic-help{background:#b9a7ff}.menu.home .ic-cred{background:var(--gold)}
+.menu.home .ic-cred svg{fill:#fff6}
+.menu.home :is(.mbtn,.mitem):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.menu.home .ver{position:absolute;left:clamp(28px,2.6vw,52px);bottom:clamp(16px,2.6vh,28px);margin:0;color:#8f9ac0;font:700 12px Nunito,sans-serif;letter-spacing:.04em}
+/* entrada: o painel desliza, o chip pula, a faixa cola como adesivo, as opções vêm em sequência */
+.menu.home.show .mcard.bare::before{animation:glassin .6s ease-out both}
+.menu.home.show .lchip{animation:chippop .7s cubic-bezier(.3,1.6,.5,1) .15s both,chipfloat 4.5s ease-in-out 1s infinite}
+.menu.home.show .wm b{animation:rise .5s ease-out .2s both}
+.menu.home.show .rib{animation:slap .45s cubic-bezier(.3,1.7,.5,1) .45s both}
+.menu.home.show .tag{animation:rise .5s ease-out .35s both}
+.menu.home.show .mbtn.big{animation:rise .5s cubic-bezier(.3,1.3,.6,1) .45s both}
+.menu.home.show .mitem{animation:rise .45s ease-out both}
+.menu.home.show .mitem:nth-child(1){animation-delay:.52s}.menu.home.show .mitem:nth-child(2){animation-delay:.58s}.menu.home.show .mitem:nth-child(3){animation-delay:.64s}.menu.home.show .mitem:nth-child(4){animation-delay:.7s}
+@keyframes glassin{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes chippop{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
+@keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes slap{from{opacity:0;transform:scale(1.6) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){.menu.home.show :is(.lchip,.wm b,.rib,.tag,.mbtn.big,.mitem),.menu.home.show .mcard.bare::before,.menu.home .mbtn.big::after{animation:none}}
+/* computador com pouca altura */
+@media(min-width:901px) and (max-height:640px){/* cabe tudo em ~520 px de altura: só aperta espaços e o botão */
+  .menu.home #m-main{gap:16px}
+  .menu.home .tag{font-size:15px;margin-top:10px}
+  .menu.home .mbtn.big{min-height:58px;font-size:26px}
+  .menu.home .mitem{min-height:42px}
+}
+@media(min-width:901px) and (max-height:520px){.menu.home .tag{display:none}}
+/* monitor grande: painel e conteúdo um pouco maiores */
+@media(min-width:1600px) and (min-height:900px){
+  .menu.home .mcard.bare{width:clamp(520px,29vw,600px)}
+  .menu.home .wm{font-size:clamp(68px,4.2vw,84px)}
+  .menu.home .rib{font-size:clamp(25px,1.5vw,30px)}
+  .menu.home .tag{font-size:20px}
+  .menu.home .mbtn.big{min-height:84px;font-size:36px}
+  .menu.home .mitem{min-height:56px;font-size:20px}.menu.home .ic{width:40px;height:40px}.menu.home .ic svg{width:22px;height:22px}
+  .menu.home .ver{font-size:13px}
+}
+/* celular e tablet em pé: título em cima, oficina no meio, botões embaixo */
+@media(max-width:900px){
+  .menu.home{place-items:stretch center;padding:clamp(14px,3.5vh,30px) 16px max(14px,env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#1b2858f0 0%,#1b2858b0 20%,#1b285800 36%,#1b285800 60%,#151e44c8 76%,#151e44f5 100%)}
+  .menu.home .mcard.bare{width:min(480px,100%);padding:0;animation:none}
+  .menu.home .mcard.bare::before{display:none}
+  .menu.home #m-main{justify-content:flex-start;align-items:center;text-align:center;gap:0}
+  .menu.home .mtop{align-items:center}
+  .menu.home .wm{font-size:clamp(36px,10.5vw,62px)}
+  .menu.home .rib{font-size:clamp(15px,4vw,22px);border-width:2.5px}
+  .menu.home .tag{text-align:center;font-size:clamp(14px,3.6vw,17px);margin-top:10px}
+  .menu.home .mbtns{margin-top:auto;gap:12px}
+  .menu.home .mlist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  .menu.home .mitem{flex-direction:column;justify-content:center;gap:5px;min-height:70px;padding:8px 4px;background:#121a38d9;border-color:#ffffff1c;font-size:13px;text-align:center}
+  .menu.home .mitem::after{display:none}
+  .menu.home .mitem:hover{transform:translateY(-2px)}
+  .menu.home .ver{position:static;margin-top:10px;text-align:center}
+}
+@media(max-width:900px) and (max-height:700px){.menu.home .tag{display:none}}
+/* celular: enquanto coloca/move um móvel, o painel vira uma tira compacta (sem cabeçalho) para a oficina aparecer */
+@media(max-width:900px){
+  .drawer.mini{top:auto;height:auto;max-height:46%;bottom:100px}
+  .drawer.mini>header{display:none}
+  .drawer.mini .drbody{padding:8px;border-radius:inherit}
+  .drawer.mini .bpick{margin:0;padding:10px 12px}
+  .drawer.mini .bpick>b{font-size:16px}
+  .drawer.mini .bpick small.m{font-size:13px;margin-top:2px}
+  .drawer.mini .bpick .row{margin-top:8px}
+  .drawer.mini .bpick .row .btn{min-height:44px;font-size:15px;padding:6px 10px}
+  /* montagem inicial: só a lista do que falta, numa linha */
+  .drawer.mini .setup{margin:0 0 8px;padding:8px 10px}
+  .drawer.mini .setup>b,.drawer.mini .setup>small{display:none}
+  .drawer.mini .setup ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;font-size:13px}
+}
+/* celular: o Construir ocupa só a parte de baixo, para a oficina aparecer em cima */
+@media(max-width:900px){
+  .drawer[data-tab="build"]:not(.mini){top:auto;height:min(54%,440px)}
+  .drawer[data-tab="build"] .setup small{font-size:13px}
+  .drawer[data-tab="build"] .drbody>p.m{font-size:13px}
+}
+/* dica de teclado só onde há teclado e mouse */
+@media(hover:none){.kb{display:none}}
+/* telas do menu (saves, configurações…): cartão centralizado que, se for mais alto que a tela, começa no topo e rola
+   (com place-items:center o topo do cartão ficava cortado e fora do alcance da rolagem) */
+.menu:not(.home){place-items:start center}
+.menu:not(.home)>.mcard{margin-block:auto}
+/* configurações: quando não couber ao lado do texto, o seletor (ex.: Tranquilo/Normal/Corrido) desce para a linha de baixo */
+.set{flex-wrap:wrap}
+.set>span:first-child{flex:1 1 190px;min-width:0}
+.seg button{white-space:nowrap;padding:0 10px}

@@ -55,13 +55,29 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  if(S&&S.demo){/* fora do jogo (tela inicial e demais telas do menu): a oficina ocupa o espaço livre medido na tela
+       (computador: começa por baixo do vidro do painel; celular: entre o título e os botões). As outras telas do menu reaproveitam o
+       último enquadramento da tela inicial, para a câmera não pular atrás do cartão. */
+    if(isHome()){const H=fig.clientHeight;
+      if(wide){const r=document.querySelector('.menu.home .mcard').getBoundingClientRect();HOME.m=[r.right*.6,24,30,30]}/* a oficina entra um pouco por baixo do vidro embaçado */
+      else{const a=document.querySelector('#m-main .mtop').getBoundingClientRect(),b=document.querySelector('#m-main .mbtns').getBoundingClientRect();HOME.m=[12,12,a.bottom+4,Math.max(0,H-b.top+4)]}}
+    const m=HOME.m||[24,24,24,24];return fitView(cw,ch,m[0]*DPR,m[1]*DPR,m[2]*DPR,m[3]*DPR);
+  }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
+  return fitView(cw,ch,L,Rr,T,B);
+}
+/* encaixa a oficina na área livre (margens L, R, T, B em pixels do canvas) */
+function fitView(cw,ch,L,Rr,T,B){
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
   return{s,ox:L+aw/2-cx*s,oy:T+ah/2-cy*s};
 }
+/* passeio da câmera na tela inicial: a = garagem, b = galpão; t0 zera quando a tela inicial abre */
+const HOME={a:P(4,4.6),b:P(14.6,4.6),T:80,t0:null,m:null};/* m = margens da última tela inicial */
+/* tela inicial aberta sobre a oficina de demonstração */
+const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
 function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(8,CAM.y))}
@@ -410,6 +426,11 @@ function draw(t){
 let last=performance.now(),rt=0,FRAME_DT=.016;
 function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(S&&S.demo){/* câmera fora do jogo: atravessa a fábrica devagar, da garagem ao galpão e volta (80 s a volta inteira) */
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(HOME.t0==null)HOME.t0=t;
+    const z=(t-HOME.t0)/1000,u=rm?.55:(1-Math.cos(z*2*Math.PI/HOME.T))/2,[ax,ay]=HOME.a,[bx,by]=HOME.b;
+    CAM.x=ax+(bx-ax)*u-4.6;CAM.y=ay+(by-ay)*u-5.7;CAM.z=(isMob()?2:1.45)+(rm?0:Math.sin(z/9)*.03)}
+  /* simulação: avança o jogo (e a fábrica de vitrine) em passos de no máximo 0,05 s */
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}

@@ -160,22 +160,6 @@ select{appearance:none;background:var(--soft) url("data:image/svg+xml,%3Csvg xml
 #setList{margin-bottom:16px}
 .help{padding-left:22px;margin:0 0 8px}.help li{margin-bottom:8px}
 .mcard.bare{background:none;box-shadow:none;width:min(920px,100%);padding:0;animation:none}
-#m-main{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(28px,7vh,72px);min-height:min(84vh,680px);padding:clamp(12px,4vh,40px) 0}
-.mtop{display:flex;flex-direction:column;align-items:center;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.mtop{animation:none}}
-#m-main .mlogo{gap:clamp(14px,2.5vw,26px)}
-#m-main .mlogo i{width:clamp(76px,11vw,128px);height:clamp(76px,11vw,128px);border-radius:clamp(20px,3vw,34px);font-size:clamp(42px,6.5vw,74px);box-shadow:inset 0 -8px 0 #0003,0 14px 30px #0005}
-#m-main .mlogo b{font-size:clamp(50px,9.5vw,118px);color:#fff;text-shadow:0 6px 0 #00000040,0 16px 40px #0006;line-height:.9}
-#m-main .mlogo span{font-size:clamp(36px,6.4vw,80px);text-shadow:0 5px 0 #00000040;line-height:1}
-#m-main .tag{color:#ffffffd9;font-size:clamp(16px,1.8vw,20px);margin:18px 0 0;max-width:34ch}
-#m-main .mbtns{width:min(580px,100%);gap:12px}
-#m-main .mbtn.big{min-height:72px;font-size:30px;border-radius:20px;box-shadow:inset 0 -5px 0 #0002,0 14px 34px #ff6b4a55}
-.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#m-main .mrow .mbtn{background:#ffffff17;color:#fff;border-color:#ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#m-main .mrow .mbtn:hover{background:#ffffff28;border-color:#ffffff70}
-#m-main .ver{color:#ffffff99;margin:0}
-@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
 .trait{display:flex;flex-direction:column;border-left:4px solid var(--c);padding:2px 0 2px 8px;font-weight:800;font-size:14px;color:var(--c);line-height:1.25}
 .trait small{color:var(--mut);font-weight:600;font-size:13px}
 .en{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut)}
@@ -455,6 +439,149 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .accc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e6dccb;flex-wrap:wrap}.accc .txt{flex:1;min-width:140px}.accc .rr{color:var(--c);font-weight:800;font-size:12px}
 .accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
 .drop .accc{border:0;padding:4px 0 0}
+/* ================= tela inicial =================
+   Fundo: a "fábrica de vitrine" (demoState em menu.js) com a câmera atravessando da garagem ao galpão (draw.js).
+   Computador (mais de 900 px): menu à esquerda sobre um vidro escuro embaçado que esmaece; oficina nítida à direita.
+   Celular/tablet em pé: título em cima, oficina no meio, botões embaixo.
+   Estética: contorno azul-marinho fino (--ln), sombra sólida curta, Fredoka. Painel de vidro embaçado que esmaece no jogo.
+   O chip do logo é o "B" de Byte-Made. Se existir save, o botão principal vira "Continuar" (homeSave em menu.js). */
+/* fora do jogo (oficina de vitrine) os painéis do jogo não aparecem em nenhuma tela do menu */
+#app.demo :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
+.menu.home{--ln:#1f2433;--or:#ff6b4a;--gold:#ffd23f;padding:0;place-items:stretch start;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:radial-gradient(120% 110% at 75% 45%,#0000 55%,#0b112680 100%)}
+.menu.home .mcard.bare{position:relative;display:flex;isolation:isolate;width:clamp(390px,31vw,520px);height:100%;max-height:none;
+  padding:clamp(24px,5vh,64px) clamp(28px,2.6vw,52px);background:none;box-shadow:none;border-radius:0}
+/* painel: vidro escuro e embaçado por cima do jogo, que esmaece para a direita até sumir (sem borda).
+   A oficina continua por baixo, borrada; a parte nítida fica à direita. */
+.menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;inset:0 -50% 0 0;pointer-events:none;
+  background:radial-gradient(46% 32% at 30% 24%,#ff6b4a29,#0000 72%),linear-gradient(180deg,#1d2b5eb8 0%,#18224cc4 60%,#131a3dd4 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  -webkit-mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%);mask:linear-gradient(90deg,#000 0%,#000 54%,#0000 100%)}
+.menu.home #m-main{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(18px,3.4vh,34px);min-height:0;padding:0;text-align:left}
+.menu.home .mtop{display:flex;flex-direction:column;align-items:flex-start;animation:none}
+/* logo */
+.menu.home .mlogo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:0;margin:0;font:inherit;width:max-content;max-width:100%}
+.menu.home .wm{display:flex;align-items:flex-end;font:700 clamp(46px,4.4vw,68px)/.9 Fredoka,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.005em}
+.menu.home .wm b{font:inherit;color:#fff;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.8px 1.8px 0 var(--ln),-1.8px 1.8px 0 var(--ln),1.8px -1.8px 0 var(--ln),-1.8px -1.8px 0 var(--ln),0 6px 0 var(--ln),0 14px 24px #0007}
+.lchip{width:auto;height:1.12em;margin:0 .04em -.02em -.06em;overflow:visible;stroke:none;filter:drop-shadow(0 12px 14px #0005);transform-origin:50% 90%}
+.lchip .pins rect{fill:var(--gold);stroke:var(--ln);stroke-width:4}
+.lchip .base{fill:var(--ln)}
+.lchip .body{fill:var(--or);stroke:var(--ln);stroke-width:5}
+.lchip .shine{fill:none;stroke:#ffffff8c;stroke-width:5;stroke-linecap:round}
+.lchip .dot{fill:#fff}
+.lchip text{font:700 74px Fredoka,sans-serif;fill:#fff;stroke:var(--ln);stroke-width:5;paint-order:stroke}
+.menu.home .rib{position:relative;z-index:1;margin:-.06em .1em 0 0;padding:.1em .55em .14em;border:3px solid var(--ln);border-radius:12px;background:var(--gold);color:var(--ln);
+  font:700 clamp(17px,1.45vw,25px)/1 Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-3deg);box-shadow:inset 0 -4px 0 #0000001f,0 4px 0 var(--ln)}
+.menu.home .tag{margin:clamp(12px,2.2vh,22px) 0 0;max-width:32ch;color:#d3daf0;font:700 clamp(15px,1.15vw,18px)/1.45 Nunito,sans-serif;text-align:left;text-wrap:pretty}
+.menu.home .tag em{font-style:normal;color:var(--gold)}
+/* botão principal */
+.menu.home .mbtns{display:flex;flex-direction:column;gap:clamp(12px,2vh,18px);width:100%;margin:0}
+.menu.home .mbtn.big{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;min-height:clamp(60px,9vh,76px);padding:8px 18px;
+  border:2.5px solid var(--ln);border-radius:20px;background:var(--or);color:#fff;font:700 clamp(26px,2.1vw,32px)/1 Fredoka,sans-serif;text-shadow:0 2px 0 #00000059;
+  box-shadow:inset 0 -6px 0 #00000029,inset 0 3px 0 #ffffff40,0 5px 0 var(--ln),0 16px 30px #ff6b4a45;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+.menu.home .mbtn.big .pi{width:1.15em;height:1.15em;padding:.22em;border-radius:50%;background:#ffffff33;fill:#fff;stroke:none;flex:none}
+.menu.home .mbtn.big .tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.menu.home .mbtn.big .sub{font:800 13px/1.1 Nunito,sans-serif;color:#fff;opacity:.92;text-shadow:none;letter-spacing:.01em}
+.menu.home .mbtn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff5c 46%,transparent 57%);transform:translateX(-120%);animation:shine 5s ease-in-out 1.6s infinite}
+@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.menu.home .mbtn.big:hover{transform:translateY(-2px);border-color:var(--ln)}
+.menu.home .mbtn.big:active{transform:translateY(4px);box-shadow:inset 0 -6px 0 #00000029,0 1px 0 var(--ln)}
+/* lista de opções: leve, para não competir com o botão principal */
+.menu.home .mlist{display:flex;flex-direction:column;gap:4px}
+.menu.home .mitem{display:flex;align-items:center;gap:14px;min-height:48px;padding:5px 14px 5px 7px;border:2px solid transparent;border-radius:14px;background:none;
+  color:#eef0f7;font:600 17px Fredoka,sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.menu.home .mitem::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg);opacity:0;transition:opacity .15s,transform .15s}
+.menu.home .mitem:hover{background:#ffffff12;border-color:#ffffff1f;transform:translateX(4px)}
+.menu.home .mitem:hover::after{opacity:.7}
+.menu.home .ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border:2px solid var(--ln);border-radius:10px;box-shadow:0 3px 0 var(--ln)}
+.menu.home .ic svg{width:19px;height:19px;stroke:var(--ln);stroke-width:2.3}
+.menu.home .ic-new{background:#7fdc9a}.menu.home .ic-cfg{background:#7ad3c7}.menu.home .ic-help{background:#b9a7ff}.menu.home .ic-cred{background:var(--gold)}
+.menu.home .ic-cred svg{fill:#fff6}
+.menu.home :is(.mbtn,.mitem):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.menu.home .ver{position:absolute;left:clamp(28px,2.6vw,52px);bottom:clamp(16px,2.6vh,28px);margin:0;color:#8f9ac0;font:700 12px Nunito,sans-serif;letter-spacing:.04em}
+/* entrada: o painel desliza, o chip pula, a faixa cola como adesivo, as opções vêm em sequência */
+.menu.home.show .mcard.bare::before{animation:glassin .6s ease-out both}
+.menu.home.show .lchip{animation:chippop .7s cubic-bezier(.3,1.6,.5,1) .15s both,chipfloat 4.5s ease-in-out 1s infinite}
+.menu.home.show .wm b{animation:rise .5s ease-out .2s both}
+.menu.home.show .rib{animation:slap .45s cubic-bezier(.3,1.7,.5,1) .45s both}
+.menu.home.show .tag{animation:rise .5s ease-out .35s both}
+.menu.home.show .mbtn.big{animation:rise .5s cubic-bezier(.3,1.3,.6,1) .45s both}
+.menu.home.show .mitem{animation:rise .45s ease-out both}
+.menu.home.show .mitem:nth-child(1){animation-delay:.52s}.menu.home.show .mitem:nth-child(2){animation-delay:.58s}.menu.home.show .mitem:nth-child(3){animation-delay:.64s}.menu.home.show .mitem:nth-child(4){animation-delay:.7s}
+@keyframes glassin{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes chippop{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
+@keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes slap{from{opacity:0;transform:scale(1.6) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){.menu.home.show :is(.lchip,.wm b,.rib,.tag,.mbtn.big,.mitem),.menu.home.show .mcard.bare::before,.menu.home .mbtn.big::after{animation:none}}
+/* computador com pouca altura */
+@media(min-width:901px) and (max-height:640px){/* cabe tudo em ~520 px de altura: só aperta espaços e o botão */
+  .menu.home #m-main{gap:16px}
+  .menu.home .tag{font-size:15px;margin-top:10px}
+  .menu.home .mbtn.big{min-height:58px;font-size:26px}
+  .menu.home .mitem{min-height:42px}
+}
+@media(min-width:901px) and (max-height:520px){.menu.home .tag{display:none}}
+/* monitor grande: painel e conteúdo um pouco maiores */
+@media(min-width:1600px) and (min-height:900px){
+  .menu.home .mcard.bare{width:clamp(520px,29vw,600px)}
+  .menu.home .wm{font-size:clamp(68px,4.2vw,84px)}
+  .menu.home .rib{font-size:clamp(25px,1.5vw,30px)}
+  .menu.home .tag{font-size:20px}
+  .menu.home .mbtn.big{min-height:84px;font-size:36px}
+  .menu.home .mitem{min-height:56px;font-size:20px}.menu.home .ic{width:40px;height:40px}.menu.home .ic svg{width:22px;height:22px}
+  .menu.home .ver{font-size:13px}
+}
+/* celular e tablet em pé: título em cima, oficina no meio, botões embaixo */
+@media(max-width:900px){
+  .menu.home{place-items:stretch center;padding:clamp(14px,3.5vh,30px) 16px max(14px,env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#1b2858f0 0%,#1b2858b0 20%,#1b285800 36%,#1b285800 60%,#151e44c8 76%,#151e44f5 100%)}
+  .menu.home .mcard.bare{width:min(480px,100%);padding:0;animation:none}
+  .menu.home .mcard.bare::before{display:none}
+  .menu.home #m-main{justify-content:flex-start;align-items:center;text-align:center;gap:0}
+  .menu.home .mtop{align-items:center}
+  .menu.home .wm{font-size:clamp(36px,10.5vw,62px)}
+  .menu.home .rib{font-size:clamp(15px,4vw,22px);border-width:2.5px}
+  .menu.home .tag{text-align:center;font-size:clamp(14px,3.6vw,17px);margin-top:10px}
+  .menu.home .mbtns{margin-top:auto;gap:12px}
+  .menu.home .mlist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  .menu.home .mitem{flex-direction:column;justify-content:center;gap:5px;min-height:70px;padding:8px 4px;background:#121a38d9;border-color:#ffffff1c;font-size:13px;text-align:center}
+  .menu.home .mitem::after{display:none}
+  .menu.home .mitem:hover{transform:translateY(-2px)}
+  .menu.home .ver{position:static;margin-top:10px;text-align:center}
+}
+@media(max-width:900px) and (max-height:700px){.menu.home .tag{display:none}}
+/* celular: enquanto coloca/move um móvel, o painel vira uma tira compacta (sem cabeçalho) para a oficina aparecer */
+@media(max-width:900px){
+  .drawer.mini{top:auto;height:auto;max-height:46%;bottom:100px}
+  .drawer.mini>header{display:none}
+  .drawer.mini .drbody{padding:8px;border-radius:inherit}
+  .drawer.mini .bpick{margin:0;padding:10px 12px}
+  .drawer.mini .bpick>b{font-size:16px}
+  .drawer.mini .bpick small.m{font-size:13px;margin-top:2px}
+  .drawer.mini .bpick .row{margin-top:8px}
+  .drawer.mini .bpick .row .btn{min-height:44px;font-size:15px;padding:6px 10px}
+  /* montagem inicial: só a lista do que falta, numa linha */
+  .drawer.mini .setup{margin:0 0 8px;padding:8px 10px}
+  .drawer.mini .setup>b,.drawer.mini .setup>small{display:none}
+  .drawer.mini .setup ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;font-size:13px}
+}
+/* celular: o Construir ocupa só a parte de baixo, para a oficina aparecer em cima */
+@media(max-width:900px){
+  .drawer[data-tab="build"]:not(.mini){top:auto;height:min(54%,440px)}
+  .drawer[data-tab="build"] .setup small{font-size:13px}
+  .drawer[data-tab="build"] .drbody>p.m{font-size:13px}
+}
+/* dica de teclado só onde há teclado e mouse */
+@media(hover:none){.kb{display:none}}
+/* telas do menu (saves, configurações…): cartão centralizado que, se for mais alto que a tela, começa no topo e rola
+   (com place-items:center o topo do cartão ficava cortado e fora do alcance da rolagem) */
+.menu:not(.home){place-items:start center}
+.menu:not(.home)>.mcard{margin-block:auto}
+/* configurações: quando não couber ao lado do texto, o seletor (ex.: Tranquilo/Normal/Corrido) desce para a linha de baixo */
+.set{flex-wrap:wrap}
+.set>span:first-child{flex:1 1 190px;min-width:0}
+.seg button{white-space:nowrap;padding:0 10px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -508,16 +635,30 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   <div class="mcard">
     <div class="mp" id="m-main">
       <div class="mtop">
-        <div class="mlogo"><i>B</i><div><b>Byte-Made</b><span>Tycoon</span></div></div>
-        <p class="tag">De uma garagem com um funcionário a um império de placas de vídeo.</p>
+        <!-- logo: o chip é o "B" de Byte-Made; a faixa TYCOON entra como um adesivo -->
+        <h1 class="mlogo" aria-label="Byte-Made Tycoon">
+          <span class="wm" aria-hidden="true"><svg class="lchip" viewBox="0 0 120 112">
+              <g class="pins"><rect x="2" y="26" width="16" height="10" rx="3"/><rect x="2" y="50" width="16" height="10" rx="3"/><rect x="2" y="74" width="16" height="10" rx="3"/>
+                <rect x="102" y="26" width="16" height="10" rx="3"/><rect x="102" y="50" width="16" height="10" rx="3"/><rect x="102" y="74" width="16" height="10" rx="3"/></g>
+              <rect class="base" x="14" y="14" width="92" height="92" rx="20"/>
+              <rect class="body" x="14" y="8" width="92" height="92" rx="20"/>
+              <path class="shine" d="M28 30c2-8 8-12 16-13"/>
+              <circle class="dot" cx="88" cy="22" r="4"/>
+              <text x="60" y="80" text-anchor="middle">B</text>
+            </svg><b>yte-Made</b></span>
+          <span class="rib" aria-hidden="true">Tycoon</span>
+        </h1>
+        <p class="tag">De uma <em>garagem</em> com um funcionário a um <em>império</em> de placas de vídeo.</p>
       </div>
       <div class="mbtns">
-        <button class="mbtn pri big" data-m="play">Jogar</button>
-        <div class="mrow">
-          <button class="mbtn" data-m="settings">Configurações</button>
-          <button class="mbtn" data-m="help">Como jogar</button>
-          <button class="mbtn" data-m="credits">Créditos</button>
-        </div>
+        <!-- vira "Continuar" (com o save mais recente) quando já existe save: homeSave() em menu.js -->
+        <button class="mbtn pri big" id="homePlay" data-m="play"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z"/></svg><span class="tx"><span class="t">Jogar</span><small class="sub" hidden></small></span></button>
+        <nav class="mlist" aria-label="Mais opções">
+          <button class="mitem" id="homeNew" data-m="play" hidden><i class="ic ic-new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span>Novo jogo</span></button>
+          <button class="mitem" data-m="settings"><i class="ic ic-cfg"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><span>Configurações</span></button>
+          <button class="mitem" data-m="help"><i class="ic ic-help"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v14H7.5A2.5 2.5 0 0 0 5 19.5z"/><path d="M5 19.5A2.5 2.5 0 0 0 7.5 22H19v-5"/></svg></i><span>Como jogar</span></button>
+          <button class="mitem" data-m="credits"><i class="ic ic-cred"><svg viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></i><span>Créditos</span></button>
+        </nav>
       </div>
       <p class="ver">Versão 1.0</p>
     </div>
@@ -849,7 +990,7 @@ function stepBelt(w,dt){
   for(const p of B.in)p.d+=sp;
   while(B.in.length&&B.in[0].d>=L){const p=B.in.shift();
     if(!w.hold&&w.state==='seat'){w.hold=p;w.state='work';w.ct=0}else w.next=p;
-    if(Math.random()<BELTS[B.tier].jam*(1-Math.min(.95,fxOf(w,'rol')))){B.jam=true;sfx('bad');toast(`A esteira de ${w.name} travou! Clique em Consertar no card.`)}}
+    if(!S.demo&&Math.random()<BELTS[B.tier].jam*(1-Math.min(.95,fxOf(w,'rol')))){B.jam=true;sfx('bad');toast(`A esteira de ${w.name} travou! Clique em Consertar no card.`)}}
   for(const p of B.out)p.d=Math.min(p.d+sp,L);
   B.full=false;B.out=B.out.filter(p=>{if(p.d<L)return true;if(stockRoom()<p.qs.length){p.d=L;B.full=true;fullWarn();return true}putOut(p);{const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${p.qs.length} ${ITEMS[p.k].n}`,col:ITEMS[p.k].c,life:1,small:1})}return false});
 }
@@ -872,7 +1013,7 @@ function finishUnit(w){
   if(w.trait==='desas'&&Math.random()<.08){floaters.push({x:w.x,y:w.y-1,txt:'Ops!',col:'#e5484d',life:1,small:1});sfx('bad')}
   else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
     if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++}
-  if(w.machine&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
+  if(w.machine&&!S.demo&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
 }
 function stepWorker(w,dt){
   stepBelt(w,dt);
@@ -1046,6 +1187,7 @@ function showAch(A){
 /* ---------- tempo ---------- */
 function step(dt){
   if(S.setup)return;
+  if(S.demo){S.dk=(S.dk||0)+dt;if(S.dk>1.5){S.dk=0;demoUpkeep()}}
   S.workers.forEach(w=>stepWorker(w,dt));
   S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }
@@ -1432,6 +1574,7 @@ function renderPane(){
   }
   $('pane').innerHTML=h;
   $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
+  $('drawer').dataset.tab=S.tab||'';/* o CSS usa para deixar o Construir mais baixo no celular */
 }
 function refresh(){
   $('sMoney').textContent=fmt(S.money);$('sMoney').style.color=S.money<100?'#ff7b6e':'';
@@ -1904,13 +2047,29 @@ function camDefault(){const n=isMob();CAM.z=n?1.9:1;CAM.x=n?-4.2:0;CAM.y=n?-1:0}
 function view(){
   // área livre da oficina = tela menos os painéis de cada lado
   const cw=cv.width,ch=cv.height,wide=!isMob(),short=isShort();
+  if(S&&S.demo){/* fora do jogo (tela inicial e demais telas do menu): a oficina ocupa o espaço livre medido na tela
+       (computador: começa por baixo do vidro do painel; celular: entre o título e os botões). As outras telas do menu reaproveitam o
+       último enquadramento da tela inicial, para a câmera não pular atrás do cartão. */
+    if(isHome()){const H=fig.clientHeight;
+      if(wide){const r=document.querySelector('.menu.home .mcard').getBoundingClientRect();HOME.m=[r.right*.6,24,30,30]}/* a oficina entra um pouco por baixo do vidro embaçado */
+      else{const a=document.querySelector('#m-main .mtop').getBoundingClientRect(),b=document.querySelector('#m-main .mbtns').getBoundingClientRect();HOME.m=[12,12,a.bottom+4,Math.max(0,H-b.top+4)]}}
+    const m=HOME.m||[24,24,24,24];return fitView(cw,ch,m[0]*DPR,m[1]*DPR,m[2]*DPR,m[3]*DPR);
+  }
   const k=wide?(parseFloat(document.documentElement.style.getPropertyValue('--ui'))||1):1;/* painéis encolhem junto com a interface */
   const L=(wide?($('hudL').classList.contains('min')?0:fig.clientWidth>1100?356:316):0)*k*DPR,Rr=(wide&&!short?96:0)*k*DPR,T=(wide?84*k:86)*DPR,B=(wide?(short?96:16)*k:180)*DPR;
+  return fitView(cw,ch,L,Rr,T,B);
+}
+/* encaixa a oficina na área livre (margens L, R, T, B em pixels do canvas) */
+function fitView(cw,ch,L,Rr,T,B){
   const aw=Math.max(100,cw-L-Rr),ah=Math.max(100,ch-T-B);
   const fit=Math.min(aw/25.5,ah/16.5),s=fit*CAM.z;
   const cx=4.6+CAM.x,cy=5.7+CAM.y;
   return{s,ox:L+aw/2-cx*s,oy:T+ah/2-cy*s};
 }
+/* passeio da câmera na tela inicial: a = garagem, b = galpão; t0 zera quando a tela inicial abre */
+const HOME={a:P(4,4.6),b:P(14.6,4.6),T:80,t0:null,m:null};/* m = margens da última tela inicial */
+/* tela inicial aberta sobre a oficina de demonstração */
+const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
 function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(8,CAM.y))}
@@ -2259,6 +2418,11 @@ function draw(t){
 let last=performance.now(),rt=0,FRAME_DT=.016;
 function loop(t){
   const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(S&&S.demo){/* câmera fora do jogo: atravessa a fábrica devagar, da garagem ao galpão e volta (80 s a volta inteira) */
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(HOME.t0==null)HOME.t0=t;
+    const z=(t-HOME.t0)/1000,u=rm?.55:(1-Math.cos(z*2*Math.PI/HOME.T))/2,[ax,ay]=HOME.a,[bx,by]=HOME.b;
+    CAM.x=ax+(bx-ax)*u-4.6;CAM.y=ay+(by-ay)*u-5.7;CAM.z=(isMob()?2:1.45)+(rm?0:Math.sin(z/9)*.03)}
+  /* simulação: avança o jogo (e a fábrica de vitrine) em passos de no máximo 0,05 s */
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
   FRAME_DT=dt;
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
@@ -2449,7 +2613,7 @@ function sellFurn(id){
 function buildHTML(){
   const g=ghostType();const setup=S.setup?`<div class="tk setup"><b>Monte sua oficina</b><small class="m" style="color:inherit">Coloque onde quiser: o primeiro de cada é grátis. Quando estiver tudo no lugar, o primeiro funcionário chega.</small><ul>${KIT_NEED.map(t=>`<li class="${hasFurn(t)?'ok':''}">${hasFurn(t)?'✓':'○'} ${FURN[t].n}</li>`).join('')}</ul></div>`:'';
   if(g)return setup+`<div class="tk bpick"><b>${BUILD.sel?'Colocando':'Movendo'}: ${FURN[g].n}</b><small class="m" style="color:inherit">Toque ou clique no chão. Verde = cabe.</small><div class="row"><button class="btn sm main" data-brot>Girar (R)</button><button class="btn sm" data-bcancel>Cancelar</button></div></div>`;
-  let h=setup+'<p class="m">Escolha um móvel e clique no chão para colocar. Clique num móvel já colocado para mover ou vender (devolve 50%). <b>Esc</b> ou botão direito cancela.</p>';
+  let h=setup+'<p class="m">Escolha um móvel e toque no chão para colocar. Toque num móvel já colocado para mover ou vender (devolve 50%).<span class="kb"> <b>Esc</b> ou botão direito cancela.</span></p>';
   const f=BUILD.pick!=null&&furnById(BUILD.pick);
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
@@ -2620,20 +2784,58 @@ function save(){
   return saveChain;
 }
 let inGame=false,prevSpeed=1;
-function demoState(){G3.actors.clear();
-  fresh({demo:true});S.setup=false;S.kit={};defaultLayout();{const a0=addWorker(furnOf('desk')[0].id);a0.task='wafer';a0.state='go';a0.path=pathTo(a0)}S.money=99999;S.decor=new Set(['rgb']);
-  newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
-  const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
+/* ---------- fábrica de vitrine da tela inicial ----------
+   Conta a história do jogo da esquerda para a direita, que é o caminho que a câmera faz:
+   garagem (gente andando até a estante) → escritório (bancadas com esteira Rápida) → galpão (robôs com esteira Industrial).
+   Só existe na tela inicial: S.demo liga a manutenção em demoUpkeep (material nunca acaba, estoque nunca lota, sempre de dia). */
+const DEMO_LAYOUT=[
+  ['shelf',.5,0],['copa',.5,5],['sofa',1.5,6.5],['planta',6.5,0],                    // garagem
+  ['copa',7.5,0],['aquario',8.5,0],['shelf',10.5,0],['planta',12,8],                  // escritório
+  ['shelf',13,0],['shelf',15.5,0],['vending',17,4.5],['planta',17,8]];                // galpão
+const DEMO_DESKS=[ // [x,y,tarefa,quem] quem: 0 = pessoa sem esteira, 1 = pessoa com esteira Rápida, 2 = robô com Industrial
+  [3,2.5,'wafer',0],[5.5,2.5,'pcb',0],[3,5.5,'cooler',0],[5.5,5.5,'cpu',0],
+  [8,2,'ram',1],[10.5,2,'gpu',1],[8,5.5,'gpu',1],[10.5,5.5,'pc',1],
+  [13,2,'wafer',2],[15.5,2,'pcb',2],[13,5.5,'cooler',2],[15.5,5.5,'cpu',2]];
+function demoState(){G3.actors.clear();fig.classList.add('demo');/* #app.demo esconde os painéis do jogo (styles.css) */
+  fresh({demo:true});S.setup=false;S.kit={};S.furn=[];S.lv=1;S.zone=ZONES.length-1;S.money=99999;
+  S.un=new Set(PRODS);S.tech=new Set(Object.keys(TECH));S.decor=new Set(Object.keys(DECOR));
+  const put=(t,x,y)=>canPlace(t,x,y).ok?newFurn(t,x,y):null;   // se algum ponto não couber, só pula
+  for(const[t,x,y]of DEMO_LAYOUT)put(t,x,y);
+  DEMO_DESKS.forEach(([x,y,task,who],i)=>{const d=put('desk',x,y);if(!d)return;
+    const w=addWorker(d.id,who===2);w.task=task;w.lvl=who===2?0:i%3;
+    if(who)w.belt={tier:who,acc:Array(BELTS[who].slots).fill(null),jam:false,in:[],out:[],ph:Math.random()*4}});
+  demoUpkeep();relayout();
+}
+/* manutenção da vitrine: chamada a cada ~1,5 s pelo step() enquanto S.demo */
+function demoUpkeep(){
+  for(const k of RAW)if(S.st[k]<30)addIt(k,40-S.st[k]);
+  for(const k of['wafer','pcb','cooler','cpu','ram','gpu'])if(S.st[k]<8)addIt(k,12-S.st[k]);
+  if(stockTotal()>capacity()*.8)for(const k of['pc','gpu','ram','cpu','cooler','pcb','wafer']){const over=S.st[k]-12;if(over>0)takeIt(k,over)}
+  if(S.hour<9||S.hour>=16)S.hour=10;   // sempre de dia
 }
 function showM(name){
   $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');
+  $('menu').classList.toggle('home',name==='main');/* tela inicial: oficina limpa ao fundo, sem os painéis do jogo */
+  if(name==='main'&&!inGame){if(!$('menu').dataset.seen)HOME.t0=null;$('menu').dataset.seen=1;homeSave()}
   document.querySelectorAll('.mp').forEach(p=>p.hidden=p.id!=='m-'+name);
   if(name==='play')renderSlots();
   if(name==='settings')renderSettings();
   if(name==='ach')renderAch();
-  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true});
+  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true,focusVisible:false});/* foco pronto para o teclado, sem o contorno aparecer ao abrir */
 }
 function hideMenu(){$('menu').classList.remove('show')}
+/* tela inicial: se já existe save, o botão principal vira "Continuar" (o save mais recente) e aparece "Novo jogo".
+   Sem save, fica "Jogar" (abre a lista de saves). */
+async function homeSave(){
+  const btn=$('homePlay'),nw=$('homeNew'),sub=btn.querySelector('.sub'),lbl=btn.querySelector('.t');
+  await Promise.race([Store.ready,new Promise(r=>setTimeout(r,4000))]);
+  const data=await Promise.all([1,2,3].map(readSlot));
+  if(!$('menu').classList.contains('home'))return;   // já saiu da tela inicial
+  window._slots=data;let n=0;
+  data.forEach((d,i)=>{if(d&&(!n||(d.savedAt||0)>(data[n-1].savedAt||0)))n=i+1});
+  if(n){const d=data[n-1];delete btn.dataset.m;btn.dataset.cont=n;lbl.textContent='Continuar';sub.textContent=`Save ${n} · Dia ${d.day} · ${fmt(d.money)}`;sub.hidden=false;nw.hidden=false}
+  else{delete btn.dataset.cont;btn.dataset.m='play';lbl.textContent='Jogar';sub.hidden=true;nw.hidden=true}
+}
 async function renderSlots(){
   const box=$('slotsList');box.innerHTML='<p class="mnote">Carregando saves…</p>';
   await Promise.race([Store.ready,new Promise(r=>setTimeout(r,10000))]);
@@ -2664,7 +2866,7 @@ function renderAch(){
 }
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
-function enterGame(){G3.actors.clear();camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
+function enterGame(){G3.actors.clear();fig.classList.remove('demo');camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
 function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();openDrawer('build')}
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;

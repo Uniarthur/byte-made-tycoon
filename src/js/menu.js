@@ -108,20 +108,58 @@ function save(){
   return saveChain;
 }
 let inGame=false,prevSpeed=1;
-function demoState(){G3.actors.clear();
-  fresh({demo:true});S.setup=false;S.kit={};defaultLayout();{const a0=addWorker(furnOf('desk')[0].id);a0.task='wafer';a0.state='go';a0.path=pathTo(a0)}S.money=99999;S.decor=new Set(['rgb']);
-  newFurn('desk',3,5.5);newFurn('planta',6.5,0);newFurn('sofa',1.5,6.5);
-  const a=addWorker(freeSlot());a.task='pcb';const b=addWorker(freeSlot());b.task='cooler';b.lvl=1;relayout();
+/* ---------- fábrica de vitrine da tela inicial ----------
+   Conta a história do jogo da esquerda para a direita, que é o caminho que a câmera faz:
+   garagem (gente andando até a estante) → escritório (bancadas com esteira Rápida) → galpão (robôs com esteira Industrial).
+   Só existe na tela inicial: S.demo liga a manutenção em demoUpkeep (material nunca acaba, estoque nunca lota, sempre de dia). */
+const DEMO_LAYOUT=[
+  ['shelf',.5,0],['copa',.5,5],['sofa',1.5,6.5],['planta',6.5,0],                    // garagem
+  ['copa',7.5,0],['aquario',8.5,0],['shelf',10.5,0],['planta',12,8],                  // escritório
+  ['shelf',13,0],['shelf',15.5,0],['vending',17,4.5],['planta',17,8]];                // galpão
+const DEMO_DESKS=[ // [x,y,tarefa,quem] quem: 0 = pessoa sem esteira, 1 = pessoa com esteira Rápida, 2 = robô com Industrial
+  [3,2.5,'wafer',0],[5.5,2.5,'pcb',0],[3,5.5,'cooler',0],[5.5,5.5,'cpu',0],
+  [8,2,'ram',1],[10.5,2,'gpu',1],[8,5.5,'gpu',1],[10.5,5.5,'pc',1],
+  [13,2,'wafer',2],[15.5,2,'pcb',2],[13,5.5,'cooler',2],[15.5,5.5,'cpu',2]];
+function demoState(){G3.actors.clear();fig.classList.add('demo');/* #app.demo esconde os painéis do jogo (styles.css) */
+  fresh({demo:true});S.setup=false;S.kit={};S.furn=[];S.lv=1;S.zone=ZONES.length-1;S.money=99999;
+  S.un=new Set(PRODS);S.tech=new Set(Object.keys(TECH));S.decor=new Set(Object.keys(DECOR));
+  const put=(t,x,y)=>canPlace(t,x,y).ok?newFurn(t,x,y):null;   // se algum ponto não couber, só pula
+  for(const[t,x,y]of DEMO_LAYOUT)put(t,x,y);
+  DEMO_DESKS.forEach(([x,y,task,who],i)=>{const d=put('desk',x,y);if(!d)return;
+    const w=addWorker(d.id,who===2);w.task=task;w.lvl=who===2?0:i%3;
+    if(who)w.belt={tier:who,acc:Array(BELTS[who].slots).fill(null),jam:false,in:[],out:[],ph:Math.random()*4}});
+  demoUpkeep();relayout();
+}
+/* manutenção da vitrine: chamada a cada ~1,5 s pelo step() enquanto S.demo */
+function demoUpkeep(){
+  for(const k of RAW)if(S.st[k]<30)addIt(k,40-S.st[k]);
+  for(const k of['wafer','pcb','cooler','cpu','ram','gpu'])if(S.st[k]<8)addIt(k,12-S.st[k]);
+  if(stockTotal()>capacity()*.8)for(const k of['pc','gpu','ram','cpu','cooler','pcb','wafer']){const over=S.st[k]-12;if(over>0)takeIt(k,over)}
+  if(S.hour<9||S.hour>=16)S.hour=10;   // sempre de dia
 }
 function showM(name){
   $('menu').classList.add('show');document.querySelector('.mcard').classList.toggle('bare',name==='main');
+  $('menu').classList.toggle('home',name==='main');/* tela inicial: oficina limpa ao fundo, sem os painéis do jogo */
+  if(name==='main'&&!inGame){if(!$('menu').dataset.seen)HOME.t0=null;$('menu').dataset.seen=1;homeSave()}
   document.querySelectorAll('.mp').forEach(p=>p.hidden=p.id!=='m-'+name);
   if(name==='play')renderSlots();
   if(name==='settings')renderSettings();
   if(name==='ach')renderAch();
-  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true});
+  const first=$('m-'+name).querySelector('button');first&&first.focus({preventScroll:true,focusVisible:false});/* foco pronto para o teclado, sem o contorno aparecer ao abrir */
 }
 function hideMenu(){$('menu').classList.remove('show')}
+/* tela inicial: se já existe save, o botão principal vira "Continuar" (o save mais recente) e aparece "Novo jogo".
+   Sem save, fica "Jogar" (abre a lista de saves). */
+async function homeSave(){
+  const btn=$('homePlay'),nw=$('homeNew'),sub=btn.querySelector('.sub'),lbl=btn.querySelector('.t');
+  await Promise.race([Store.ready,new Promise(r=>setTimeout(r,4000))]);
+  const data=await Promise.all([1,2,3].map(readSlot));
+  if(!$('menu').classList.contains('home'))return;   // já saiu da tela inicial
+  window._slots=data;let n=0;
+  data.forEach((d,i)=>{if(d&&(!n||(d.savedAt||0)>(data[n-1].savedAt||0)))n=i+1});
+  if(n){const d=data[n-1];delete btn.dataset.m;btn.dataset.cont=n;lbl.textContent='Continuar';sub.textContent=`Save ${n} · Dia ${d.day} · ${fmt(d.money)}`;sub.hidden=false;nw.hidden=false}
+  else{delete btn.dataset.cont;btn.dataset.m='play';lbl.textContent='Jogar';sub.hidden=true;nw.hidden=true}
+}
 async function renderSlots(){
   const box=$('slotsList');box.innerHTML='<p class="mnote">Carregando saves…</p>';
   await Promise.race([Store.ready,new Promise(r=>setTimeout(r,10000))]);
@@ -152,7 +190,7 @@ function renderAch(){
 }
 let newSlot=1,newDiff=1;
 function renderNew(){$('diffs').innerHTML=DIFFS.map((d,i)=>`<button class="diff${newDiff===i?' on':''}" data-diff="${i}"><b>${d.n}</b><small>${d.d}</small></button>`).join('');$('newTitle').textContent=`Novo jogo no Save ${newSlot}`}
-function enterGame(){G3.actors.clear();camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
+function enterGame(){G3.actors.clear();fig.classList.remove('demo');camDefault();if(isMob())$('hudL').classList.add('min');inGame=true;hideMenu();floaters=[];$('ov').classList.remove('show');$('coach').dataset.step='';ui()}
 function startGame(){fresh({diff:newDiff});S.slot=newSlot;S.speed=CFG.speed;enterGame();save();openDrawer('build')}
 function continueGame(n){
   const d=window._slots&&window._slots[n-1];if(!d)return;
