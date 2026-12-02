@@ -266,7 +266,7 @@ function stepBelt(w,dt){
   for(const p of B.in)p.d+=sp;
   while(B.in.length&&B.in[0].d>=L){const p=B.in.shift();
     if(!w.hold&&w.state==='seat'){w.hold=p;w.state='work';w.ct=0}else w.next=p;
-    if(Math.random()<BELTS[B.tier].jam*(1-Math.min(.95,fxOf(w,'rol')))){B.jam=true;sfx('bad');toast(`A esteira de ${w.name} travou! Clique em Consertar no card.`)}}
+    if(!S.demo&&Math.random()<BELTS[B.tier].jam*(1-Math.min(.95,fxOf(w,'rol')))){B.jam=true;sfx('bad');toast(`A esteira de ${w.name} travou! Clique em Consertar no card.`)}}
   for(const p of B.out)p.d=Math.min(p.d+sp,L);
   B.full=false;B.out=B.out.filter(p=>{if(p.d<L)return true;if(stockRoom()<p.qs.length){p.d=L;B.full=true;fullWarn();return true}putOut(p);{const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${p.qs.length} ${ITEMS[p.k].n}`,col:ITEMS[p.k].c,life:1,small:1})}return false});
 }
@@ -289,7 +289,7 @@ function finishUnit(w){
   if(w.trait==='desas'&&Math.random()<.08){floaters.push({x:w.x,y:w.y-1,txt:'Ops!',col:'#e5484d',life:1,small:1});sfx('bad')}
   else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
     if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++}
-  if(w.machine&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
+  if(w.machine&&!S.demo&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
 }
 function stepWorker(w,dt){
   stepBelt(w,dt);
@@ -463,6 +463,7 @@ function showAch(A){
 /* ---------- tempo ---------- */
 function step(dt){
   if(S.setup)return;
+  if(S.demo){S.dk=(S.dk||0)+dt;if(S.dk>1.5){S.dk=0;demoUpkeep()}}
   S.workers.forEach(w=>stepWorker(w,dt));
   S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }

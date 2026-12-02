@@ -151,19 +151,6 @@ select{appearance:none;background:var(--soft) url("data:image/svg+xml,%3Csvg xml
 #setList{margin-bottom:16px}
 .help{padding-left:22px;margin:0 0 8px}.help li{margin-bottom:8px}
 .mcard.bare{background:none;box-shadow:none;width:min(920px,100%);padding:0;animation:none}
-#m-main{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:clamp(28px,7vh,72px);min-height:min(84vh,680px);padding:clamp(12px,4vh,40px) 0}
-.mtop{display:flex;flex-direction:column;align-items:center;animation:bob 4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.mtop{animation:none}}
-#m-main .mlogo{gap:clamp(14px,2.5vw,26px)}
-#m-main .tag{color:#ffffffd9;font-size:clamp(16px,1.8vw,20px);margin:18px 0 0;max-width:34ch}
-#m-main .mbtns{width:min(580px,100%);gap:12px}
-#m-main .mbtn.big{min-height:72px;font-size:30px;border-radius:20px;box-shadow:inset 0 -5px 0 #0002,0 14px 34px #ff6b4a55}
-.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#m-main .mrow .mbtn{background:#ffffff17;color:#fff;border-color:#ffffff30;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#m-main .mrow .mbtn:hover{background:#ffffff28;border-color:#ffffff70}
-#m-main .ver{color:#ffffff99;margin:0}
-@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
 .trait{display:flex;flex-direction:column;border-left:4px solid var(--c);padding:2px 0 2px 8px;font-weight:800;font-size:14px;color:var(--c);line-height:1.25}
 .trait small{color:var(--mut);font-weight:600;font-size:13px}
 .en{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut)}
@@ -443,108 +430,119 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .accc{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e6dccb;flex-wrap:wrap}.accc .txt{flex:1;min-width:140px}.accc .rr{color:var(--c);font-weight:800;font-size:12px}
 .accc small{display:block;color:#6b6358;font-size:11.5px;margin-top:2px}.accc small .cur{font-weight:900}.accc .bt{display:flex;gap:6px;flex-basis:100%;justify-content:flex-end}
 .drop .accc{border:0;padding:4px 0 0}
-/* ---------- tela inicial (toque cartoon) ----------
-   Layout em palco, igual em qualquer tela:
-     em cima, centralizados: chip + nome, faixa TYCOON e a frase;
-     no meio: a oficina de demonstração (limpa, sem os painéis do jogo) com a câmera passeando;
-     embaixo, centralizados: Jogar e os outros três botões. Versão no canto.
-   Estética: contorno azul-marinho fino, sombra sólida curta, raios de sol fracos saindo do topo. */
-body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
-.menu.home{--ln:#1f2433;place-items:stretch center;padding:clamp(16px,4vh,40px) clamp(16px,4vw,48px);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;
-  background:linear-gradient(180deg,#203063f0 0%,#203063b0 20%,#20306300 38%,#20306300 62%,#203063b8 80%,#203063f2 100%)}
-.menu.home::before{content:"";position:absolute;width:1600px;height:1600px;left:calc(50% - 800px);top:-640px;pointer-events:none;
-  background:repeating-conic-gradient(#ffe08a14 0 9deg,#0000 9deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 10%,#0000 62%);mask:radial-gradient(closest-side,#000 10%,#0000 62%);animation:rays 70s linear infinite}
-@keyframes rays{to{transform:rotate(360deg)}}
-.menu.home .mcard.bare{position:static;width:min(1100px,100%);display:flex}
-#m-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:0;min-height:0;padding:0}
-#m-main .mtop{display:flex;flex-direction:column;align-items:center;animation:none}
-#m-main .mlogo{display:flex;flex-direction:row;align-items:center;gap:clamp(12px,1.6vw,22px)}
-.mname{display:flex;flex-direction:column;align-items:center}
-.chip{width:clamp(62px,7vw,100px);height:auto;overflow:visible;filter:drop-shadow(0 10px 16px #0006);animation:chipfloat 4.5s ease-in-out infinite}
-.chip .pins rect{fill:#ffd23f;stroke:var(--ln);stroke-width:3}
-.chip .base{fill:var(--ln)}
-.chip .top{fill:#ff6b4a;stroke:var(--ln);stroke-width:3.5}
-.chip .bevel{fill:none;stroke:#ffffff59;stroke-width:3;stroke-dasharray:46 200}
-.chip .dot{fill:#fff}
-.chip text{font:700 60px Fredoka,sans-serif;fill:#fff;stroke:var(--ln);stroke-width:3;paint-order:stroke}
-@keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(1deg)}}
-#m-main .mname b{display:block;white-space:nowrap;font:700 clamp(40px,6.4vw,92px)/.95 Fredoka,sans-serif;color:#fff;letter-spacing:.005em;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.5px 1.5px 0 var(--ln),1.5px -1.5px 0 var(--ln),-1.5px 1.5px 0 var(--ln),-1.5px -1.5px 0 var(--ln),0 6px 0 var(--ln),0 14px 22px #0007}
-#m-main .mname span{display:inline-block;margin-top:clamp(8px,1.2vh,14px);padding:.06em .5em .12em;border:3px solid var(--ln);border-radius:14px;background:#ff6b4a;transform:rotate(-1.5deg);
-  font:700 clamp(18px,2.3vw,32px)/1 Fredoka,sans-serif;color:#fff;letter-spacing:.14em;text-transform:uppercase;
-  text-shadow:0 2px 0 #0000004d;box-shadow:inset 0 -5px 0 #00000026,0 4px 0 var(--ln)}
-#m-main .tag{margin:clamp(10px,1.8vh,18px) 0 0;max-width:40ch;color:#eef0f7;font:700 clamp(15px,1.5vw,19px)/1.45 Nunito,sans-serif;text-align:center;text-shadow:0 2px 8px #000a;opacity:1;text-wrap:balance}
-#m-main .mbtns{margin-top:auto;width:min(480px,100%);gap:14px}
-#m-main .mbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:2.5px solid #1f2433!important;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
-#m-main .mbtn.big{position:relative;overflow:hidden;min-height:76px;font:700 34px Fredoka,sans-serif;border-radius:22px;background:#ff6b4a;color:#fff;
-  text-shadow:0 2px 0 #00000059;box-shadow:inset 0 -6px 0 #00000029,inset 0 3px 0 #ffffff40,0 5px 0 var(--ln),0 16px 30px #ff6b4a40}
-#m-main .mbtn.big svg{width:26px;height:26px;fill:#fff;stroke:#fff;stroke-width:1.5}
-#m-main .mbtn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff60 46%,transparent 57%);transform:translateX(-120%);animation:shine 4.5s ease-in-out 1.4s infinite}
+/* ================= tela inicial =================
+   Fundo: a "fábrica de vitrine" (demoState em menu.js) com a câmera atravessando da garagem ao galpão (draw.js).
+   Computador (mais de 900 px): menu num painel azul à esquerda, com borda inclinada e faixa laranja; oficina à direita.
+   Celular/tablet em pé: título em cima, oficina no meio, botões embaixo.
+   Estética: contorno azul-marinho fino (--ln), sombra sólida curta, Fredoka. Trilhas de placa de circuito no painel.
+   O chip do logo é o "B" de Byte-Made. Se existir save, o botão principal vira "Continuar" (homeSave em menu.js). */
+/* fora do jogo (oficina de vitrine) os painéis do jogo não aparecem em nenhuma tela do menu */
+#app.demo :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach,#tutDim,#tutArrow){display:none!important}
+.menu.home{--ln:#1f2433;--or:#ff6b4a;--gold:#ffd23f;padding:0;place-items:stretch start;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:radial-gradient(120% 110% at 75% 45%,#0000 55%,#0b112680 100%)}
+.menu.home .mcard.bare{position:relative;display:flex;isolation:isolate;width:clamp(390px,31vw,520px);height:100%;max-height:none;
+  padding:clamp(24px,5vh,64px) clamp(28px,2.6vw,52px);background:none;box-shadow:none;border-radius:0}
+/* painel: fundo inclinado com brilho atrás do logo e faixa laranja na borda */
+.menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;inset:-20px -36px -20px -80px;transform:skewX(-5deg);transform-origin:100% 100%;
+  background:radial-gradient(55% 34% at 42% 21%,#ff6b4a30,#0000 72%),linear-gradient(180deg,#25387a 0%,#1b2858 55%,#151e44 100%);
+  border-right:4px solid var(--ln);box-shadow:10px 0 0 var(--or),14px 0 0 var(--ln),36px 0 60px #0008}
+/* trilhas de placa de circuito, mais fortes embaixo e sumindo atrás do logo */
+.menu.home .mcard.bare::after{content:"";position:absolute;z-index:-1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23b7c8ff' stroke-opacity='.11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 40h70l16 16h64l16-16h94'/%3E%3Cpath d='M214 0v100l-14 14v60l14 14v72'/%3E%3Cpath d='M22 92h44l18 18v46'/%3E%3Cpath d='M120 92v44l20 20h26'/%3E%3Cpath d='M36 214h50l16-16h40'/%3E%3Cpath d='M150 236h34'/%3E%3Ccircle cx='22' cy='92' r='5'/%3E%3Ccircle cx='84' cy='156' r='5'/%3E%3Ccircle cx='120' cy='92' r='5'/%3E%3Ccircle cx='166' cy='156' r='5'/%3E%3Ccircle cx='36' cy='214' r='5'/%3E%3Ccircle cx='142' cy='198' r='5'/%3E%3Ccircle cx='184' cy='236' r='5'/%3E%3Crect x='56' y='172' width='14' height='9' rx='2'/%3E%3Crect x='56' y='186' width='14' height='9' rx='2'/%3E%3C/svg%3E") 0 0/260px 260px;
+  -webkit-mask:linear-gradient(180deg,#0000 0%,#0006 38%,#000 100%);mask:linear-gradient(180deg,#0000 0%,#0006 38%,#000 100%)}
+.menu.home #m-main{position:static;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:clamp(18px,3.4vh,34px);min-height:0;padding:0;text-align:left}
+.menu.home .mtop{display:flex;flex-direction:column;align-items:flex-start;animation:none}
+/* logo */
+.menu.home .mlogo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:0;margin:0;font:inherit;width:max-content;max-width:100%}
+.menu.home .wm{display:flex;align-items:flex-end;font:700 clamp(46px,4.4vw,68px)/.9 Fredoka,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.005em}
+.menu.home .wm b{font:inherit;color:#fff;text-shadow:2.5px 0 0 var(--ln),-2.5px 0 0 var(--ln),0 2.5px 0 var(--ln),0 -2.5px 0 var(--ln),1.8px 1.8px 0 var(--ln),-1.8px 1.8px 0 var(--ln),1.8px -1.8px 0 var(--ln),-1.8px -1.8px 0 var(--ln),0 6px 0 var(--ln),0 14px 24px #0007}
+.lchip{width:auto;height:1.12em;margin:0 .04em -.02em -.06em;overflow:visible;stroke:none;filter:drop-shadow(0 12px 14px #0005);transform-origin:50% 90%}
+.lchip .pins rect{fill:var(--gold);stroke:var(--ln);stroke-width:4}
+.lchip .base{fill:var(--ln)}
+.lchip .body{fill:var(--or);stroke:var(--ln);stroke-width:5}
+.lchip .shine{fill:none;stroke:#ffffff8c;stroke-width:5;stroke-linecap:round}
+.lchip .dot{fill:#fff}
+.lchip text{font:700 74px Fredoka,sans-serif;fill:#fff;stroke:var(--ln);stroke-width:5;paint-order:stroke}
+.menu.home .rib{position:relative;z-index:1;margin:-.06em .1em 0 0;padding:.1em .55em .14em;border:3px solid var(--ln);border-radius:12px;background:var(--gold);color:var(--ln);
+  font:700 clamp(17px,1.45vw,25px)/1 Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;transform:rotate(-3deg);box-shadow:inset 0 -4px 0 #0000001f,0 4px 0 var(--ln)}
+.menu.home .tag{margin:clamp(12px,2.2vh,22px) 0 0;max-width:32ch;color:#d3daf0;font:700 clamp(15px,1.15vw,18px)/1.45 Nunito,sans-serif;text-align:left;text-wrap:pretty}
+.menu.home .tag em{font-style:normal;color:var(--gold)}
+/* botão principal */
+.menu.home .mbtns{display:flex;flex-direction:column;gap:clamp(12px,2vh,18px);width:100%;margin:0}
+.menu.home .mbtn.big{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;min-height:clamp(60px,9vh,76px);padding:8px 18px;
+  border:2.5px solid var(--ln);border-radius:20px;background:var(--or);color:#fff;font:700 clamp(26px,2.1vw,32px)/1 Fredoka,sans-serif;text-shadow:0 2px 0 #00000059;
+  box-shadow:inset 0 -6px 0 #00000029,inset 0 3px 0 #ffffff40,0 5px 0 var(--ln),0 16px 30px #ff6b4a45;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+.menu.home .mbtn.big .pi{width:1.15em;height:1.15em;padding:.22em;border-radius:50%;background:#ffffff33;fill:#fff;stroke:none;flex:none}
+.menu.home .mbtn.big .tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.menu.home .mbtn.big .sub{font:800 13px/1.1 Nunito,sans-serif;color:#fff;opacity:.92;text-shadow:none;letter-spacing:.01em}
+.menu.home .mbtn.big::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff5c 46%,transparent 57%);transform:translateX(-120%);animation:shine 5s ease-in-out 1.6s infinite}
 @keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-#m-main .mbtn.big:hover{transform:translateY(-2px)}
-#m-main .mbtn:active,#m-main .mbtn.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ln)}
-#m-main .mrow{gap:12px}
-#m-main .mrow .mbtn{min-height:58px;font:700 15px Fredoka,sans-serif;gap:7px;background:#fff8ea;color:var(--ln);border-radius:18px;padding:6px 10px;box-shadow:inset 0 -4px 0 #0000001a,0 4px 0 var(--ln)}
-#m-main .mrow .mbtn svg{width:21px;height:21px;stroke:var(--ln);stroke-width:2}
-#m-main .mrow [data-m="settings"] svg{fill:#7ad3c7}#m-main .mrow [data-m="help"] svg{fill:#b9a7ff}#m-main .mrow [data-m="credits"] svg{fill:#ffd23f}
-#m-main .mrow .mbtn:hover{transform:translateY(-2px);background:#fff}
-#m-main .mbtn:focus-visible{outline:4px solid #ffd23f;outline-offset:4px}
-#m-main .ver{position:absolute;left:clamp(16px,2vw,28px);bottom:clamp(14px,2vh,24px);display:inline-flex;align-items:center;gap:8px;margin:0;padding:4px 12px;border-radius:99px;background:#1f2433c0;color:#e9ecf5;font:700 13px Nunito,sans-serif;border:2px solid #ffffff22}
-#m-main .ver i{width:9px;height:9px;border-radius:50%;background:#2fb67c;border:2px solid var(--ln)}
-/* entrada: título desce, botões sobem */
-.menu.home.show #m-main>.mtop{animation:dropin .6s cubic-bezier(.3,1.25,.6,1) both}
-.menu.home.show #m-main>.mbtns{animation:boing .6s cubic-bezier(.3,1.25,.6,1) .12s both}
-.menu.home.show #m-main>.ver{animation:boing .5s ease-out .3s both}
-@keyframes boing{from{opacity:0;transform:translateY(18px) scale(.97)}}
-@keyframes dropin{from{opacity:0;transform:translateY(-18px) scale(.97)}}
-@media(prefers-reduced-motion:reduce){.chip,.menu.home::before,#m-main .mbtn.big::after,.menu.home.show #m-main>*{animation:none}}
-/* telas estreitas: versão volta para baixo dos botões */
+.menu.home .mbtn.big:hover{transform:translateY(-2px);border-color:var(--ln)}
+.menu.home .mbtn.big:active{transform:translateY(4px);box-shadow:inset 0 -6px 0 #00000029,0 1px 0 var(--ln)}
+/* lista de opções: leve, para não competir com o botão principal */
+.menu.home .mlist{display:flex;flex-direction:column;gap:4px}
+.menu.home .mitem{display:flex;align-items:center;gap:14px;min-height:48px;padding:5px 14px 5px 7px;border:2px solid transparent;border-radius:14px;background:none;
+  color:#eef0f7;font:600 17px Fredoka,sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.menu.home .mitem::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;transform:rotate(45deg);opacity:0;transition:opacity .15s,transform .15s}
+.menu.home .mitem:hover{background:#ffffff12;border-color:#ffffff1f;transform:translateX(4px)}
+.menu.home .mitem:hover::after{opacity:.7}
+.menu.home .ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border:2px solid var(--ln);border-radius:10px;box-shadow:0 3px 0 var(--ln)}
+.menu.home .ic svg{width:19px;height:19px;stroke:var(--ln);stroke-width:2.3}
+.menu.home .ic-new{background:#7fdc9a}.menu.home .ic-cfg{background:#7ad3c7}.menu.home .ic-help{background:#b9a7ff}.menu.home .ic-cred{background:var(--gold)}
+.menu.home .ic-cred svg{fill:#fff6}
+.menu.home :is(.mbtn,.mitem):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.menu.home .ver{position:absolute;left:clamp(28px,2.6vw,52px);bottom:clamp(16px,2.6vh,28px);margin:0;color:#8f9ac0;font:700 12px Nunito,sans-serif;letter-spacing:.04em}
+/* entrada: o painel desliza, o chip pula, a faixa cola como adesivo, as opções vêm em sequência */
+.menu.home.show .mcard.bare{animation:panelin .55s cubic-bezier(.2,.9,.3,1) both}
+.menu.home.show .lchip{animation:chippop .7s cubic-bezier(.3,1.6,.5,1) .15s both,chipfloat 4.5s ease-in-out 1s infinite}
+.menu.home.show .wm b{animation:rise .5s ease-out .2s both}
+.menu.home.show .rib{animation:slap .45s cubic-bezier(.3,1.7,.5,1) .45s both}
+.menu.home.show .tag{animation:rise .5s ease-out .35s both}
+.menu.home.show .mbtn.big{animation:rise .5s cubic-bezier(.3,1.3,.6,1) .45s both}
+.menu.home.show .mitem{animation:rise .45s ease-out both}
+.menu.home.show .mitem:nth-child(1){animation-delay:.52s}.menu.home.show .mitem:nth-child(2){animation-delay:.58s}.menu.home.show .mitem:nth-child(3){animation-delay:.64s}.menu.home.show .mitem:nth-child(4){animation-delay:.7s}
+@keyframes panelin{from{transform:translateX(-48px);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes chippop{from{opacity:0;transform:scale(.4) rotate(-25deg)}}
+@keyframes chipfloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes slap{from{opacity:0;transform:scale(1.6) rotate(-10deg)}}
+@media(prefers-reduced-motion:reduce){.menu.home.show :is(.mcard.bare,.lchip,.wm b,.rib,.tag,.mbtn.big,.mitem),.menu.home .mbtn.big::after{animation:none}}
+/* computador com pouca altura */
+@media(min-width:901px) and (max-height:640px){/* cabe tudo em ~520 px de altura: só aperta espaços e o botão */
+  .menu.home #m-main{gap:16px}
+  .menu.home .tag{font-size:15px;margin-top:10px}
+  .menu.home .mbtn.big{min-height:58px;font-size:26px}
+  .menu.home .mitem{min-height:42px}
+}
+@media(min-width:901px) and (max-height:520px){.menu.home .tag{display:none}}
+/* monitor grande: painel e conteúdo um pouco maiores */
+@media(min-width:1600px) and (min-height:900px){
+  .menu.home .mcard.bare{width:clamp(520px,29vw,600px)}
+  .menu.home .wm{font-size:clamp(68px,4.2vw,84px)}
+  .menu.home .rib{font-size:clamp(25px,1.5vw,30px)}
+  .menu.home .tag{font-size:20px}
+  .menu.home .mbtn.big{min-height:84px;font-size:36px}
+  .menu.home .mitem{min-height:56px;font-size:20px}.menu.home .ic{width:40px;height:40px}.menu.home .ic svg{width:22px;height:22px}
+  .menu.home .ver{font-size:13px}
+}
+/* celular e tablet em pé: título em cima, oficina no meio, botões embaixo */
 @media(max-width:900px){
-  .menu.home{padding:clamp(16px,4vh,32px) 18px}
-  .menu.home::before{width:1000px;height:1000px;left:calc(50% - 500px);top:-420px}
-  #m-main .mname b{font-size:clamp(38px,10vw,84px);text-shadow:2px 0 0 var(--ln),-2px 0 0 var(--ln),0 2px 0 var(--ln),0 -2px 0 var(--ln),1px 1px 0 var(--ln),1px -1px 0 var(--ln),-1px 1px 0 var(--ln),-1px -1px 0 var(--ln),0 4px 0 var(--ln),0 12px 22px #0007}
-  #m-main .mname span{font-size:clamp(17px,4vw,30px);border-width:3px;margin-top:8px}
-  #m-main .mbtns{width:min(460px,100%)}
-  #m-main .mbtn.big{min-height:66px;font-size:30px}
-  #m-main .ver{position:static;margin-top:14px}
+  .menu.home{place-items:stretch center;padding:clamp(14px,3.5vh,30px) 16px max(14px,env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#1b2858f0 0%,#1b2858b0 20%,#1b285800 36%,#1b285800 60%,#151e44c8 76%,#151e44f5 100%)}
+  .menu.home .mcard.bare{width:min(480px,100%);padding:0;animation:none}
+  .menu.home .mcard.bare::before,.menu.home .mcard.bare::after{display:none}
+  .menu.home #m-main{justify-content:flex-start;align-items:center;text-align:center;gap:0}
+  .menu.home .mtop{align-items:center}
+  .menu.home .wm{font-size:clamp(36px,10.5vw,62px)}
+  .menu.home .rib{font-size:clamp(15px,4vw,22px);border-width:2.5px}
+  .menu.home .tag{text-align:center;font-size:clamp(14px,3.6vw,17px);margin-top:10px}
+  .menu.home .mbtns{margin-top:auto;gap:12px}
+  .menu.home .mlist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  .menu.home .mitem{flex-direction:column;justify-content:center;gap:5px;min-height:70px;padding:8px 4px;background:#121a38d9;border-color:#ffffff1c;font-size:13px;text-align:center}
+  .menu.home .mitem::after{display:none}
+  .menu.home .mitem:hover{transform:translateY(-2px)}
+  .menu.home .ver{position:static;margin-top:10px;text-align:center}
 }
-@media(max-width:520px){#m-main .mrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#m-main .mrow .mbtn{flex-direction:column;gap:4px;font-size:14px;min-height:68px}}
-/* ---------- tela inicial no computador: menu num painel à esquerda, oficina à direita ----------
-   Painel azul-marinho da altura da tela, com a borda direita inclinada e uma faixa laranja contornada.
-   Dentro: chip, nome, faixa TYCOON, frase; Jogar e os outros três botões empilhados; versão no pé. */
-@media(min-width:901px){
-  .menu.home{place-items:stretch start;padding:0;background:radial-gradient(90% 120% at 100% 50%,#0000 55%,#1a2650a0 100%)}
-  .menu.home::before{display:none}
-  .menu.home .mcard.bare{position:relative;width:clamp(380px,33vw,470px);height:100%;max-height:none;display:flex;padding:clamp(28px,5vh,56px) clamp(28px,3vw,48px);isolation:isolate}
-  /* fundo do painel: inclinado, com raios fracos e a faixa laranja na borda */
-  .menu.home .mcard.bare::before{content:"";position:absolute;z-index:-1;top:-20px;bottom:-20px;left:-80px;right:-34px;transform:skewX(-5deg);transform-origin:100% 100%;
-    background:repeating-conic-gradient(from 0deg at 34% 20%,#ffffff07 0 9deg,#0000 9deg 18deg),linear-gradient(180deg,#24366e,#1b2a5a);
-    border-right:4px solid var(--ln);box-shadow:10px 0 0 #ff6b4a,14px 0 0 var(--ln),30px 0 50px #0006}
-  #m-main{align-items:stretch;justify-content:center;text-align:left;gap:clamp(22px,4vh,40px)}
-  #m-main .mtop{align-items:flex-start}
-  #m-main .mlogo{flex-direction:column;align-items:flex-start;gap:clamp(10px,1.6vh,16px)}
-  .mname{align-items:flex-start}
-  .chip{width:clamp(70px,6vw,92px)}
-  #m-main .mname b{font-size:clamp(48px,4.7vw,76px)}
-  #m-main .mname span{font-size:clamp(18px,1.8vw,26px)}
-  #m-main .tag{text-align:left;max-width:26ch;font-size:clamp(15px,1.25vw,18px);text-shadow:none;color:#dfe4f3}
-  #m-main .mbtns{margin-top:0;width:100%;gap:12px}
-  #m-main .mbtn.big{min-height:70px;font-size:31px}
-  #m-main .mrow{display:flex;flex-direction:column;gap:10px}
-  #m-main .mrow .mbtn{justify-content:flex-start;min-height:52px;padding:6px 16px;font-size:17px;gap:12px}
-  #m-main .mrow .mbtn:hover{transform:translateX(4px)}
-  #m-main .ver{position:absolute;left:clamp(28px,3vw,48px);bottom:clamp(20px,3vh,32px);margin:0}
-  #m-main{min-height:100%}
-  .menu.home.show #m-main>.mtop{animation:slidein .6s cubic-bezier(.3,1.25,.6,1) both}
-  .menu.home.show #m-main>.mbtns{animation:slidein .6s cubic-bezier(.3,1.25,.6,1) .1s both}
-  .menu.home.show .mcard.bare{animation:panelin .5s cubic-bezier(.2,.9,.3,1) both}
-}
-@keyframes slidein{from{opacity:0;transform:translateX(-24px)}}
-@keyframes panelin{from{transform:translateX(-40px);opacity:0}}
-@media(min-width:901px) and (max-height:640px){
-  #m-main{gap:16px}.chip{width:60px}#m-main .mname b{font-size:clamp(42px,4vw,58px)}#m-main .tag{display:none}
-  #m-main .mbtn.big{min-height:58px;font-size:26px}#m-main .mrow .mbtn{min-height:44px}
-}
-@media(prefers-reduced-motion:reduce){.menu.home.show .mcard.bare,.menu.home.show #m-main>*{animation:none}}
+@media(max-width:900px) and (max-height:700px){.menu.home .tag{display:none}}
 /* celular: enquanto coloca/move um móvel, o painel vira uma tira compacta (sem cabeçalho) para a oficina aparecer */
 @media(max-width:900px){
   .drawer.mini{top:auto;height:auto;max-height:46%;bottom:100px}
@@ -568,3 +566,11 @@ body:has(#menu.home.show) :is(.hud,.toolbar,.zoom,.drawer,.toasts,.achpop,#coach
 }
 /* dica de teclado só onde há teclado e mouse */
 @media(hover:none){.kb{display:none}}
+/* telas do menu (saves, configurações…): cartão centralizado que, se for mais alto que a tela, começa no topo e rola
+   (com place-items:center o topo do cartão ficava cortado e fora do alcance da rolagem) */
+.menu:not(.home){place-items:start center}
+.menu:not(.home)>.mcard{margin-block:auto}
+/* configurações: quando não couber ao lado do texto, o seletor (ex.: Tranquilo/Normal/Corrido) desce para a linha de baixo */
+.set{flex-wrap:wrap}
+.set>span:first-child{flex:1 1 190px;min-width:0}
+.seg button{white-space:nowrap;padding:0 10px}
