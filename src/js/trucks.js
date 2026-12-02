@@ -29,7 +29,7 @@ const LANE_IN=UH+2.65;
 /* o veículo encosta no meio-fio com a traseira ao lado da expedição;
    a carga passa por uma esteira de roletes em L até a porta */
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
-const GAP_IN=[-4.4,-1.4],GAP_OUT=[UW-2.6,UW+.6];
+const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW-3.4,UW+.8];
 /* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
 function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
 const REAR_X=4.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
@@ -45,8 +45,12 @@ function spawnTruck(kind,client,oid){
 const WAIT_X=-.6;
 function routeIn(v){return[{x:-34,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB),{x:WAIT_X,y:CURB},{x:REAR_X+vLen(v)/2,y:CURB}]}
 function routeOut(v){return[{x:v.x,y:v.y},{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN),{x:UW+30,y:LANE_IN}]}
+const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+const headAt=(R,s)=>{const p=ptAt(R,Math.max(0,s)),q=ptAt(R,Math.max(0,s)+.3);return Math.atan2(q.x-p.x,q.y-p.y)};
 function placeOn(v,dt){
-  const p=ptAt(v.route,Math.max(0,v.s)),q=ptAt(v.route,Math.max(0,v.s)+.35);v.x=p.x;v.y=p.y;
+  const p=ptAt(v.route,Math.max(0,v.s)),q=ptAt(v.route,Math.max(0,v.s)+.35);v.spin=(v.spin||0)+Math.hypot(p.x-(v.x??p.x),p.y-(v.y??p.y))/.3;v.x=p.x;v.y=p.y;
+  // volante: olha um pouco à frente na rota e vira as rodas da frente antes da curva; depois volta ao centro
+  const st=Math.max(-.6,Math.min(.6,angD(headAt(v.route,v.s+1.3),headAt(v.route,v.s))*1.5));v.steer=(v.steer||0)+(st-(v.steer||0))*Math.min(1,dt*5);
   if(Math.hypot(q.x-p.x,q.y-p.y)>.01){const want=Math.atan2(q.x-p.x,q.y-p.y);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*6)}
 }
 function stepTrucks(t){
@@ -69,6 +73,7 @@ function stepTrucks(t){
   }
   for(const v of TRUCKS){
     if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
+      v.steer=(v.steer||0)*(1-Math.min(1,dt*4));
       if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.route=routeOut(v);v.rl=pathLen(v.route);v.s=0}}
     else if(v.ph==='out'){v.s+=v.sp*dt;placeOn(v,dt);if(v.s>=v.rl)v.gone=true}
   }
@@ -87,7 +92,9 @@ function drawRamp(v){
 function drawVehicle(v,t){
   const sup=v.kind==='supply',big=v.liv.model==='delivery_van',along=Math.abs(Math.sin(v.rot))>.7,len=vLen(v),stop=v.ph==='stop';
   if(along)shadowQ(v.x-len/2,v.y-.5,len,1,.28);else shadowQ(v.x-.5,v.y-len/2,1,len,.28);
-  if(G3.ok&&G3.livery){g3Draw(G3.livery(v.liv),v.x,v.y,0,big?2.5:2.1,big?2.0:1.7,v.rot)}
+  if(G3.ok&&G3.livery){const obj=G3.livery(v.liv),W=obj.userData.wheels;
+    if(W&&window.THREE_Q){const Q=THREE_Q;for(const n of W.front)n.quaternion.copy(Q.y(v.steer||0)).multiply(n.userData.q0).multiply(Q.x(v.spin||0));for(const n of W.back)n.quaternion.copy(n.userData.q0).multiply(Q.x(v.spin||0))}
+    g3Draw(obj,v.x,v.y,0,big?2.5:2.1,big?2.0:1.7,v.rot)}
   else drawTruck2D(v.x,v.y);
   if(!stop)return;
   {const[px,py]=P(v.x,v.y,big?2.1:1.8);const m=sup?'Matéria-prima':v.client==='Cliente misterioso'?'Carga discreta':v.client;

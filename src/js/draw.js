@@ -122,12 +122,40 @@ function drawGround(t,v){
   for(let x=-40;x<UW+40;x+=1.2)floorQ(x,UH+1.48,.6,.05,'#e8e6df');
   {const x0=REAR_X-.2,w=3.6;floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('CARGA E DESCARGA',x0+w/2,UH+.9,0,.2,'#e2b93bcc','F',900)}
   for(const x of [-6,8.5,14]){const[a,b]=P(x,UH+.9,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,UH+.86,.75,.08,'#e8e6df99')}
-  // canteiro com aberturas para entrar e sair
-  for(const[g0,g1]of[GAP_IN,GAP_OUT]){floorQ(g0,UH+1.5,g1-g0,.5,'#4d5056');for(let x=g0+.3;x<g1-.3;x+=.7)floorQ(x,UH+1.72,.35,.06,'#e2b93b99')}
-  for(const[x0,x1]of[[-40,GAP_IN[0]],[GAP_IN[1],GAP_OUT[0]],[GAP_OUT[1],UW+40]]){box(x0,UH+1.55,0,x1-x0,.4,.1,'#b9b5aa','#7d9a62');for(let x=Math.ceil(x0);x<x1-.4;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}}
   floorQ(-40,UH+1.95,UW+80,2.45,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+4.34,UW+80,.08,'#c9c5ba');
   for(let x=-40;x<UW+40;x+=2)floorQ(x,UH+3.15,1,.07,'#d8c35a');
   for(let i=0;i<40;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*2.2;floorQ(x,y,.5,.05,'#36393d')}
+  drawMedian();
+}
+/* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
+function slipPath(k){return k==='in'?[{x:GAP_IN[0]-2.4,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB,18),{x:GAP_IN[1]+2,y:CURB}]
+  :[{x:GAP_OUT[0]-2.2,y:CURB},{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN,18),{x:GAP_OUT[1]+2.4,y:LANE_IN}]}
+function slipEdges(C,hw){const n=C.length,nv=C.map((p,i)=>{const a=C[Math.max(0,i-1)],b=C[Math.min(n-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:-(b.y-a.y)/l,y:(b.x-a.x)/l}});
+  return[C.map((p,i)=>({x:p.x+nv[i].x*hw,y:p.y+nv[i].y*hw})),C.map((p,i)=>({x:p.x-nv[i].x*hw,y:p.y-nv[i].y*hw}))]}
+function crossX(E,y){for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i];if((y-a.y)*(y-b.y)<=0&&a.y!==b.y)return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y)}return NaN}
+let MEDIAN=null;
+function drawMedian(){
+  const y0=UH+1.55,y1=UH+1.95,ys=[0,.25,.5,.75,1].map(t=>y0+(y1-y0)*t);
+  const cuts={};
+  for(const k of['in','out']){const C=slipPath(k),[A,B]=slipEdges(C,.72);
+    // asfalto da alça
+    for(let i=1;i<C.length;i++)poly([P(A[i-1].x,A[i-1].y),P(A[i].x,A[i].y),P(B[i].x,B[i].y),P(B[i-1].x,B[i-1].y)],'#47494e');
+    // faixas laterais brancas
+    ctx.strokeStyle='#e8e6dfaa';ctx.lineWidth=.04;for(const E2 of[A,B]){ctx.beginPath();E2.forEach((p,i)=>{const[a,b]=P(p.x,p.y);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()}
+    // seta pintada no meio da curva
+    {const m=C[Math.floor(C.length/2)],q=C[Math.floor(C.length/2)+2],ang=Math.atan2(q.y-m.y,q.x-m.x),[a,b]=P(m.x,m.y),[c,d]=P(m.x+Math.cos(ang)*.5,m.y+Math.sin(ang)*.5);
+      ctx.strokeStyle='#e8e6dfcc';ctx.lineWidth=.07;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();const[e,f]=P(m.x+Math.cos(ang+2.6)*.2+Math.cos(ang)*.5,m.y+Math.sin(ang+2.6)*.2+Math.sin(ang)*.5),[g,h]=P(m.x+Math.cos(ang-2.6)*.2+Math.cos(ang)*.5,m.y+Math.sin(ang-2.6)*.2+Math.sin(ang)*.5);ctx.beginPath();ctx.moveTo(e,f);ctx.lineTo(c,d);ctx.lineTo(g,h);ctx.stroke()}
+    const xm=y=>[crossX(A,y),crossX(B,y)];cuts[k]={L:y=>Math.min(...xm(y)),R:y=>Math.max(...xm(y))}}
+  // canteiro em três pedaços; as pontas seguem a curva da alça
+  const pieces=[[()=>-40,cuts.in.L],[cuts.in.R,cuts.out.L],[cuts.out.R,()=>UW+40]];
+  for(const[L,Rf]of pieces){
+    const lp=ys.map(y=>({x:L(y),y})),rp=ys.map(y=>({x:Rf(y),y})).reverse();
+    // frente (+y) e ponta direita recortada (as duas viradas para a câmera)
+    poly([P(lp[4].x,y1,0),P(rp[0].x,y1,0),P(rp[0].x,y1,.1),P(lp[4].x,y1,.1)],'#b9b5aa');
+    for(let i=1;i<rp.length;i++)poly([P(rp[i-1].x,rp[i-1].y,0),P(rp[i].x,rp[i].y,0),P(rp[i].x,rp[i].y,.1),P(rp[i-1].x,rp[i-1].y,.1)],'#a8a498');
+    poly([...lp,...rp].map(p=>P(p.x,p.y,.1)),'#7d9a62');
+    const a0=L(UH+1.75)+.35,a1=Rf(UH+1.75)-.45;for(let x=Math.ceil(a0);x<a1;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}
+  }
 }
 function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+3.75;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+3.4;shadowQ(cx,y,1.7,.75,.3);
   box(cx,y,.15,1.7,.72,.32,'#7a1f24','#8f262c');box(cx+.35,y+.06,.47,.95,.6,.3,'#7a1f24','#5f171b');faceY(cx+.4,y+.66,.5,.85,.24,'#8fb6c9');faceX(cx+1.3,y+.1,.5,.52,.24,'#8fb6c9');

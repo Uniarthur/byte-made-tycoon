@@ -105,9 +105,11 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     G3.livery=L=>{let o=G3.liveries.get(L.key);if(o)return o;
       o=G3.prop(L.model,L.model==='delivery_van'?3.2:2.3,'len');if(!o)return G3.truck;
       try{repaint(o,L.body,L.accent);if(L.name)decal(o,L)}catch(e){console.warn(e)}
+      {const W={front:[],back:[]};o.traverse(n=>{if(/^wheel-/.test(n.name)){n.userData.q0=n.quaternion.clone();(/front/.test(n.name)?W.front:W.back).push(n)}});o.userData.wheels=W}
       G3.liveries.set(L.key,o);return o};
     G3.trees=[G3.prop('tree_pine',2.6),G3.prop('tree_oak',2.3),G3.prop('tree_pine_tall',3.2)].filter(Boolean);
     G3.THREE=THREE;G3.ok=true;
+    {const ax=new THREE.Vector3(1,0,0),ay=new THREE.Vector3(0,1,0),qa=new THREE.Quaternion(),qb=new THREE.Quaternion();window.THREE_Q={x:a=>qb.setFromAxisAngle(ax,a),y:a=>qa.setFromAxisAngle(ay,a)}}
   }catch(e){console.warn('3D indisponível',e)}
 })();
 function g3Actor(w){let a=G3.actors.get(w.id);if(!a){a=G3.makeWorker(w);G3.actors.set(w.id,a)}return a}
