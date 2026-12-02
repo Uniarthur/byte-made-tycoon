@@ -584,6 +584,20 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .set{flex-wrap:wrap}
 .set>span:first-child{flex:1 1 190px;min-width:0}
 .seg button{white-space:nowrap;padding:0 10px}
+/* pedidos numa lista só */
+.rival.sm{grid-template-columns:1fr auto 1fr;padding:6px 8px;margin-bottom:8px}.rival.sm .vs{font-size:10px;text-transform:uppercase}
+.osec{margin-bottom:6px}
+.osh{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:#eef0f5;font:800 14px Nunito,sans-serif;padding:6px 2px;cursor:pointer;text-align:left}
+.osh span{flex:1}.osh em{font-style:normal;background:#ffffff26;border-radius:99px;padding:0 8px;font-size:12px}.osh i{font-style:normal;opacity:.7;width:12px}
+.obody .tk.act{padding:8px 10px 10px;margin-bottom:8px}
+.tk.act .h{font-size:13.5px;gap:6px}.tk.act .cl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk.act .dl{font-size:12px;background:#0000000f;border-radius:99px;padding:1px 8px}.tk.act .dl.late{background:#e5484d22}
+.tk.act .prog{display:flex;align-items:center;gap:8px;margin:7px 0 6px;font-size:12.5px}.tk.act .prog .hbar{flex:1;background:#e6dccb;height:8px;margin:0}
+.tk.act .prog .hbar i{background:#f2a541}.tk.act.ready .prog .hbar i{background:#2fb67c}
+.tk.act .row2{display:flex;align-items:center;justify-content:space-between;gap:8px}.tk.act .pay{font-weight:900}
+.obody .tk.act.ready{border-left-color:#2fb67c}
+.tk.act .btn[disabled]{opacity:.6}
+.seg2 em.ok{background:#2fb67c;color:#fff}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -1503,30 +1517,27 @@ function teamHTML(){
 }
 function renderTeam(){if(drawerOpen&&S.tab==='team')renderPane()}
 function renderSide(){renderOrders();if(drawerOpen)renderPane()}
+/* pedidos numa lista só: em produção em cima (prontos primeiro), novos embaixo; cada seção recolhe */
 function renderOrders(){
-  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length;
-  if(!S.otab)S.otab='new';
-  $('otabs').innerHTML=`<button data-otab="new" class="${S.otab==='new'?'on':''}">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:''}</button><button data-otab="act" class="${S.otab==='act'?'on':''}">Aceitos ${S.active.length}${ready?`<em>${ready} pronto${ready>1?'s':''}</em>`:''}</button>`;
+  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length,col=S.ocol||(S.ocol={});
+  $('otabs').innerHTML=`<button data-ojump="act" title="Ir para Em produção">Em produção <em>${S.active.length}</em>${ready?`<em class="ok" title="${ready} pronto${ready>1?'s':''} para entregar">✓ ${ready}</em>`:''}</button><button data-ojump="new">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:'0'}</button>`;
   const Rv=S.rival||{rep:0},ahead=Rv.rep>S.rep+.05;
-  const rival=S.demo?'':`<div class="rival${ahead?' bad':''}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">vs</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span><small>${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}</small></div>`;
-  const ctr=(S.contracts||[]).length?'<h4 class="ctrh">Contratos</h4>'+S.contracts.map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join(''):'';
-  $('ordersBody').innerHTML=rival+(S.otab==='act'
-    ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
-    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>'));
+  const rival=S.demo?'':`<div class="rival sm${ahead?' bad':''}" title="${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">${ahead?'na frente':'atrás'}</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span></div>`;
+  const act=[...S.active].sort((a,b)=>{const ra=countQ(a.item,a.minQ)>=a.qty,rb=countQ(b.item,b.minQ)>=b.qty;return rb-ra||a.left-b.left});
+  const ctr=(S.contracts||[]).map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>Contrato: ${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join('');
+  const sec=(k,t,n,body)=>`<div class="osec${col[k]?' shut':''}" id="osec-${k}"><button class="osh" data-ocol="${k}"><span>${t}</span><em>${n}</em><i>${col[k]?'▸':'▾'}</i></button>${col[k]?'':body}</div>`;
+  $('ordersBody').innerHTML=rival
+    +sec('act','Em produção',S.active.length,(act.length?act.map(activeCard).join(''):'<p class="empty">Nada em produção. Aceite um pedido abaixo.</p>')+ctr)
+    +sec('new','Novos pedidos',S.offers.length,S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>');
 }
-const ACC_ICON={
-  turbo:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
-  eco:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>',
-  rol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/></svg>',
-  sensor:'<svg viewBox="0 0 24 24"><path d="M4 18a11 11 0 0 1 16 0"/><path d="M7 15a7 7 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/><path d="M12 4v4"/></svg>'};
-const accTip=a=>{const A=ACC[a.type];return`<span class="tip"><b>${A.n}</b><em style="color:${RAR[a.rar].c}">${RAR[a.rar].n}</em>${A.lore}<br><strong>${A.sub}: ${A.fmt(A.fx[a.rar])}</strong></span>`};
-/* ícone do acessório com moldura da raridade; dica ao passar o mouse */
-function accTile(a,attrs=''){if(!a)return`<button class="acct empty" ${attrs}><span>+</span><span class="tip">Encaixe vazio. Clique para escolher um acessório guardado.</span></button>`;
-  return`<button class="acct" style="--c:${RAR[a.rar].c}" ${attrs} aria-label="${ACC[a.type].n} ${RAR[a.rar].n}">${ACC_ICON[a.type]}<i>${'★'.repeat(a.rar+1)}</i>${accTip(a)}</button>`}
-/* cartão: ícone, nome, raridade e os valores de todas as raridades (o atual em destaque) */
-function accCard(a,btns=''){const A=ACC[a.type];
-  return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
-function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
+/* cartão compacto de pedido aceito: barra de progresso, prazo e Entregar */
+function activeCard(o){
+  const have=countQ(o.item,o.minQ),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
+  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  return`<div class="tk act${ok?' ready':''}${o.contra?' dark':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}<span class="cl">${esc(o.client)}</span><span class="dl ${o.left<8?'late':''}">${o.left}h</span></div>
+    <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
+    <div class="row2"><span class="pay">${fmt(o.pay)}</span><button class="btn sm go" data-dlv="${o.id}">${ok?'Entregar':'Produzindo…'}</button></div></div>`;
+}
 function offerCard(o,active){
   const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
@@ -1585,7 +1596,7 @@ function refresh(){
     c.querySelector('[data-belt]').innerHTML=w.belt?`Esteira <b style="color:${BELTS[w.belt.tier].c}">${BELTS[w.belt.tier].n}</b> ${w.belt.acc.map(a=>`<i class="sl" style="background:${a?RAR[a.rar].c:'transparent'}"></i>`).join('')}`:'Sem esteira';
     const fx=c.querySelector('.fix'),need=(w.belt&&w.belt.jam)||w.broken;fx.style.display=need?'':'none';fx.textContent=w.broken?`Consertar · ${fmt(MACH.fix)}`:'Consertar · $20';
     const tb=c.querySelector('[data-train]');if(tb)tb.disabled=S.money<LV[w.lvl+1].cost}
-  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv);b.disabled=!o||countQ(o.item,o.minQ)<o.qty});
+  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv),ok=o&&countQ(o.item,o.minQ)>=o.qty;b.disabled=!ok;const t=ok?'Entregar':'Produzindo…';if(b.textContent!==t)b.textContent=t;const c=b.closest('.tk');if(c&&o){c.classList.toggle('ready',!!ok);const i=c.querySelector('.hbar i');if(i)i.style.width=Math.min(100,Math.round(countQ(o.item,o.minQ)/o.qty*100))+'%'}});
   document.querySelectorAll('[data-have]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.have);if(o)b.textContent=countQ(o.item,o.minQ)});
   document.querySelectorAll('[data-cnt]').forEach(b=>b.textContent=S.st[b.dataset.cnt]);
   document.querySelectorAll('[data-val]').forEach(b=>b.textContent=fmt(stockValue(b.dataset.val)));
@@ -1615,7 +1626,8 @@ document.addEventListener('click',e=>{
   else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;toast(`Bem-vindo ao ${nz.n}! Mais mesas liberadas.`);sfx('pop');ui()}}
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
-  else if(d.otab){S.otab=d.otab;renderOrders();refresh()}
+  else if(d.ocol){const c=S.ocol||(S.ocol={});c[d.ocol]=!c[d.ocol];renderOrders();refresh()}
+  else if(d.ojump){const c=S.ocol||(S.ocol={});c[d.ojump]=false;renderOrders();refresh();$('osec-'+d.ojump)?.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(b.id==='ordToggle'){$('hudL').classList.toggle('min');if(isMob()&&drawerOpen&&!$('hudL').classList.contains('min'))closeDrawer()}
   else if(d.acc){const o=S.offers.find(o=>o.id===+d.acc);if(o)accept(o)}
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
@@ -1672,8 +1684,8 @@ const TUT=[
   {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
     at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
   {t:()=>'A matéria-prima chega sozinha: quando o estoque fica abaixo do mínimo, o fornecedor manda uma van. Na aba Estoque você muda o mínimo de cada uma.',to:['[data-tool="est"]'],ok:1},
-  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',to:['[data-acc]','[data-otab="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
-  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',to:['[data-dlv]','[data-otab="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
+  {t:()=>'Clientes mandam pedidos. No painel da esquerda, em Novos pedidos, clique em Aceitar em um deles.',to:['[data-acc]','[data-ojump="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
+  {t:()=>'O pedido aceito sobe para Em produção. Quando a barra enche, o botão Entregar acende: clique nele para receber.',to:['[data-dlv]','[data-ojump="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
   {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',
     to:()=>freeSlot()>=0?['#hire','[data-hireslot]']:['[data-place="desk"]','[data-tool="build"]'],c:()=>S.workers.length>=2},
   {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
@@ -2114,7 +2126,8 @@ function drawGround(t,v){
   {const x0=REAR_X-.2,w=3.6;floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('CARGA E DESCARGA',x0+w/2,UH+.9,0,.2,'#e2b93bcc','F',900)}
   for(const x of [-6,8.5,14]){const[a,b]=P(x,UH+.9,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,UH+.86,.75,.08,'#e8e6df99')}
   // canteiro com aberturas para entrar e sair
-  for(const[x0,x1]of[[-40,-9],[-7,UW+2.2],[UW+4.2,UW+40]]){box(x0,UH+1.55,0,x1-x0,.4,.1,'#b9b5aa','#7d9a62');for(let x=Math.ceil(x0);x<x1-.4;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}}
+  for(const[g0,g1]of[GAP_IN,GAP_OUT]){floorQ(g0,UH+1.5,g1-g0,.5,'#4d5056');for(let x=g0+.3;x<g1-.3;x+=.7)floorQ(x,UH+1.72,.35,.06,'#e2b93b99')}
+  for(const[x0,x1]of[[-40,GAP_IN[0]],[GAP_IN[1],GAP_OUT[0]],[GAP_OUT[1],UW+40]]){box(x0,UH+1.55,0,x1-x0,.4,.1,'#b9b5aa','#7d9a62');for(let x=Math.ceil(x0);x<x1-.4;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}}
   floorQ(-40,UH+1.95,UW+80,2.45,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+4.34,UW+80,.08,'#c9c5ba');
   for(let x=-40;x<UW+40;x+=2)floorQ(x,UH+3.15,1,.07,'#d8c35a');
   for(let i=0;i<40;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*2.2;floorQ(x,y,.5,.05,'#36393d')}
@@ -2143,7 +2156,7 @@ function drawTruck2D(X,Y){
   box(cx+.5,y+.9,1.05,.05,.1,.2,'#14171c');
   for(const wx of [x+.32,x+.62,cx+.58]){const[a,b]=P(wx,y+.95,.22);E(a,b,.2,.22,'#141518');E(a,b,.1,.11,'#9aa0a8');E(a,b,.04,.04,'#55595f')}
 }
-const LAMPS=[-3.5,1.5,6.5,11.5,16.5];
+const LAMPS=[-6.5,1.5,6.5,11.5,20.5];
 function drawLamp(x,y,on){const[a,b]=P(x,y,0);R(a-.06,b-2.6,.12,2.6,.03,'#4a4f57');R(a-.06,b-2.64,.55,.09,.03,'#4a4f57');R(a+.32,b-2.62,.26,.1,.03,'#2e3238');E(a+.45,b-2.5,.12,.04,on?'#fff3c4':'#c9c5ba')}
 function drawFloor(t){
   const open=ZONES[S.zone].x1;
@@ -2509,7 +2522,11 @@ function liveryOf(kind,client){
 const LANE_IN=UH+2.65;
 /* o veículo encosta no meio-fio com a traseira ao lado da expedição;
    a carga passa por uma esteira de roletes em L até a porta */
-const REAR_X=3.0,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
+/* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
+const GAP_IN=[-4.4,-1.4],GAP_OUT=[UW-2.6,UW+.6];
+/* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
+function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
+const REAR_X=4.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
 const RAMP=[{x:REAR_X-.15,y:CURB},{x:1.3,y:CURB},{x:1.3,y:UH-.5}];
 function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
@@ -2523,15 +2540,17 @@ function stepTrucks(t){
   let busy=TRUCKS.some(v=>v.dock),q=0;
   for(const v of TRUCKS){if(v.ph!=='in')continue;
     if(!v.dock&&!busy){busy=v.dock=true}
-    const tgt=v.dock?{x:REAR_X+vLen(v)/2,y:CURB}:{x:-2.4-(q++)*3.6,y:CURB};
-    const onRoad=v.y>CURB+.05;
-    v.path=onRoad?[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB},tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
+    const onRoad=v.y>CURB+.05,qi=v.dock?-1:q++;
+    // o primeiro da fila espera na via, logo depois da entrada; os outros esperam na rua, antes dela
+    if(qi>=1&&onRoad){const wx=GAP_IN[0]-2-(qi-1)*3.6;v.path=wx>v.x+.01?[{x:wx,y:LANE_IN}]:[];continue}
+    const tgt=v.dock?{x:REAR_X+vLen(v)/2,y:CURB}:{x:-.6,y:CURB};
+    v.path=onRoad?[{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB),tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
   for(const v of TRUCKS){
     if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
-      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.path=[{x:UW+2.4,y:CURB},{x:UW+5.2,y:LANE_IN},{x:UW+28,y:LANE_IN}]}continue}
+      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.path=[{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN),{x:UW+28,y:LANE_IN}]}continue}
     const last=v.path.length===1;let d=v.sp*dt*(last&&v.ph==='in'?Math.max(.25,Math.min(1,Math.hypot(v.path[0].x-v.x,v.path[0].y-v.y)/2.5)):1);
     while(d>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,L=Math.hypot(dx,dy);
-      if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*5)}
+      if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*4)}
       if(L<=d){v.x=p.x;v.y=p.y;v.path.shift();d-=L}else{v.x+=dx/L*d;v.y+=dy/L*d;d=0}}
     if(!v.path.length){if(v.ph==='in'&&v.dock&&Math.abs(v.x-(REAR_X+vLen(v)/2))<.05){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
   }

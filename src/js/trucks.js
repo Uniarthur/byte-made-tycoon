@@ -28,7 +28,11 @@ function liveryOf(kind,client){
 const LANE_IN=UH+2.65;
 /* o veículo encosta no meio-fio com a traseira ao lado da expedição;
    a carga passa por uma esteira de roletes em L até a porta */
-const REAR_X=3.0,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
+/* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
+const GAP_IN=[-4.4,-1.4],GAP_OUT=[UW-2.6,UW+.6];
+/* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
+function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
+const REAR_X=4.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
 const RAMP=[{x:REAR_X-.15,y:CURB},{x:1.3,y:CURB},{x:1.3,y:UH-.5}];
 function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
@@ -42,15 +46,17 @@ function stepTrucks(t){
   let busy=TRUCKS.some(v=>v.dock),q=0;
   for(const v of TRUCKS){if(v.ph!=='in')continue;
     if(!v.dock&&!busy){busy=v.dock=true}
-    const tgt=v.dock?{x:REAR_X+vLen(v)/2,y:CURB}:{x:-2.4-(q++)*3.6,y:CURB};
-    const onRoad=v.y>CURB+.05;
-    v.path=onRoad?[{x:-10.5,y:LANE_IN},{x:-7.5,y:CURB},tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
+    const onRoad=v.y>CURB+.05,qi=v.dock?-1:q++;
+    // o primeiro da fila espera na via, logo depois da entrada; os outros esperam na rua, antes dela
+    if(qi>=1&&onRoad){const wx=GAP_IN[0]-2-(qi-1)*3.6;v.path=wx>v.x+.01?[{x:wx,y:LANE_IN}]:[];continue}
+    const tgt=v.dock?{x:REAR_X+vLen(v)/2,y:CURB}:{x:-.6,y:CURB};
+    v.path=onRoad?[{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB),tgt].filter(p=>p.x>v.x+.01):tgt.x>=v.x-.01?[tgt]:[]}
   for(const v of TRUCKS){
     if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
-      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.path=[{x:UW+2.4,y:CURB},{x:UW+5.2,y:LANE_IN},{x:UW+28,y:LANE_IN}]}continue}
+      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.path=[{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN),{x:UW+28,y:LANE_IN}]}continue}
     const last=v.path.length===1;let d=v.sp*dt*(last&&v.ph==='in'?Math.max(.25,Math.min(1,Math.hypot(v.path[0].x-v.x,v.path[0].y-v.y)/2.5)):1);
     while(d>0&&v.path.length){const p=v.path[0],dx=p.x-v.x,dy=p.y-v.y,L=Math.hypot(dx,dy);
-      if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*5)}
+      if(L>.01){const want=Math.atan2(dx,dy);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*4)}
       if(L<=d){v.x=p.x;v.y=p.y;v.path.shift();d-=L}else{v.x+=dx/L*d;v.y+=dy/L*d;d=0}}
     if(!v.path.length){if(v.ph==='in'&&v.dock&&Math.abs(v.x-(REAR_X+vLen(v)/2))<.05){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}else if(v.ph==='out')v.gone=true}
   }

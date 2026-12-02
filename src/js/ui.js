@@ -72,30 +72,27 @@ function teamHTML(){
 }
 function renderTeam(){if(drawerOpen&&S.tab==='team')renderPane()}
 function renderSide(){renderOrders();if(drawerOpen)renderPane()}
+/* pedidos numa lista só: em produção em cima (prontos primeiro), novos embaixo; cada seção recolhe */
 function renderOrders(){
-  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length;
-  if(!S.otab)S.otab='new';
-  $('otabs').innerHTML=`<button data-otab="new" class="${S.otab==='new'?'on':''}">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:''}</button><button data-otab="act" class="${S.otab==='act'?'on':''}">Aceitos ${S.active.length}${ready?`<em>${ready} pronto${ready>1?'s':''}</em>`:''}</button>`;
+  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length,col=S.ocol||(S.ocol={});
+  $('otabs').innerHTML=`<button data-ojump="act" title="Ir para Em produção">Em produção <em>${S.active.length}</em>${ready?`<em class="ok" title="${ready} pronto${ready>1?'s':''} para entregar">✓ ${ready}</em>`:''}</button><button data-ojump="new">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:'0'}</button>`;
   const Rv=S.rival||{rep:0},ahead=Rv.rep>S.rep+.05;
-  const rival=S.demo?'':`<div class="rival${ahead?' bad':''}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">vs</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span><small>${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}</small></div>`;
-  const ctr=(S.contracts||[]).length?'<h4 class="ctrh">Contratos</h4>'+S.contracts.map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join(''):'';
-  $('ordersBody').innerHTML=rival+(S.otab==='act'
-    ?(S.active.length?S.active.map(o=>offerCard(o,true)).join(''):'<p class="empty">Nenhum pedido aceito. Veja a aba Novos.</p>')+ctr
-    :(S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>'));
+  const rival=S.demo?'':`<div class="rival sm${ahead?' bad':''}" title="${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">${ahead?'na frente':'atrás'}</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span></div>`;
+  const act=[...S.active].sort((a,b)=>{const ra=countQ(a.item,a.minQ)>=a.qty,rb=countQ(b.item,b.minQ)>=b.qty;return rb-ra||a.left-b.left});
+  const ctr=(S.contracts||[]).map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>Contrato: ${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join('');
+  const sec=(k,t,n,body)=>`<div class="osec${col[k]?' shut':''}" id="osec-${k}"><button class="osh" data-ocol="${k}"><span>${t}</span><em>${n}</em><i>${col[k]?'▸':'▾'}</i></button>${col[k]?'':body}</div>`;
+  $('ordersBody').innerHTML=rival
+    +sec('act','Em produção',S.active.length,(act.length?act.map(activeCard).join(''):'<p class="empty">Nada em produção. Aceite um pedido abaixo.</p>')+ctr)
+    +sec('new','Novos pedidos',S.offers.length,S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>');
 }
-const ACC_ICON={
-  turbo:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
-  eco:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>',
-  rol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/></svg>',
-  sensor:'<svg viewBox="0 0 24 24"><path d="M4 18a11 11 0 0 1 16 0"/><path d="M7 15a7 7 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/><path d="M12 4v4"/></svg>'};
-const accTip=a=>{const A=ACC[a.type];return`<span class="tip"><b>${A.n}</b><em style="color:${RAR[a.rar].c}">${RAR[a.rar].n}</em>${A.lore}<br><strong>${A.sub}: ${A.fmt(A.fx[a.rar])}</strong></span>`};
-/* ícone do acessório com moldura da raridade; dica ao passar o mouse */
-function accTile(a,attrs=''){if(!a)return`<button class="acct empty" ${attrs}><span>+</span><span class="tip">Encaixe vazio. Clique para escolher um acessório guardado.</span></button>`;
-  return`<button class="acct" style="--c:${RAR[a.rar].c}" ${attrs} aria-label="${ACC[a.type].n} ${RAR[a.rar].n}">${ACC_ICON[a.type]}<i>${'★'.repeat(a.rar+1)}</i>${accTip(a)}</button>`}
-/* cartão: ícone, nome, raridade e os valores de todas as raridades (o atual em destaque) */
-function accCard(a,btns=''){const A=ACC[a.type];
-  return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
-function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
+/* cartão compacto de pedido aceito: barra de progresso, prazo e Entregar */
+function activeCard(o){
+  const have=countQ(o.item,o.minQ),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
+  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  return`<div class="tk act${ok?' ready':''}${o.contra?' dark':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}<span class="cl">${esc(o.client)}</span><span class="dl ${o.left<8?'late':''}">${o.left}h</span></div>
+    <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
+    <div class="row2"><span class="pay">${fmt(o.pay)}</span><button class="btn sm go" data-dlv="${o.id}">${ok?'Entregar':'Produzindo…'}</button></div></div>`;
+}
 function offerCard(o,active){
   const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
@@ -154,7 +151,7 @@ function refresh(){
     c.querySelector('[data-belt]').innerHTML=w.belt?`Esteira <b style="color:${BELTS[w.belt.tier].c}">${BELTS[w.belt.tier].n}</b> ${w.belt.acc.map(a=>`<i class="sl" style="background:${a?RAR[a.rar].c:'transparent'}"></i>`).join('')}`:'Sem esteira';
     const fx=c.querySelector('.fix'),need=(w.belt&&w.belt.jam)||w.broken;fx.style.display=need?'':'none';fx.textContent=w.broken?`Consertar · ${fmt(MACH.fix)}`:'Consertar · $20';
     const tb=c.querySelector('[data-train]');if(tb)tb.disabled=S.money<LV[w.lvl+1].cost}
-  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv);b.disabled=!o||countQ(o.item,o.minQ)<o.qty});
+  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv),ok=o&&countQ(o.item,o.minQ)>=o.qty;b.disabled=!ok;const t=ok?'Entregar':'Produzindo…';if(b.textContent!==t)b.textContent=t;const c=b.closest('.tk');if(c&&o){c.classList.toggle('ready',!!ok);const i=c.querySelector('.hbar i');if(i)i.style.width=Math.min(100,Math.round(countQ(o.item,o.minQ)/o.qty*100))+'%'}});
   document.querySelectorAll('[data-have]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.have);if(o)b.textContent=countQ(o.item,o.minQ)});
   document.querySelectorAll('[data-cnt]').forEach(b=>b.textContent=S.st[b.dataset.cnt]);
   document.querySelectorAll('[data-val]').forEach(b=>b.textContent=fmt(stockValue(b.dataset.val)));
@@ -184,7 +181,8 @@ document.addEventListener('click',e=>{
   else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;toast(`Bem-vindo ao ${nz.n}! Mais mesas liberadas.`);sfx('pop');ui()}}
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
-  else if(d.otab){S.otab=d.otab;renderOrders();refresh()}
+  else if(d.ocol){const c=S.ocol||(S.ocol={});c[d.ocol]=!c[d.ocol];renderOrders();refresh()}
+  else if(d.ojump){const c=S.ocol||(S.ocol={});c[d.ojump]=false;renderOrders();refresh();$('osec-'+d.ojump)?.scrollIntoView({block:'start',behavior:'smooth'})}
   else if(b.id==='ordToggle'){$('hudL').classList.toggle('min');if(isMob()&&drawerOpen&&!$('hudL').classList.contains('min'))closeDrawer()}
   else if(d.acc){const o=S.offers.find(o=>o.id===+d.acc);if(o)accept(o)}
   else if(d.rej){S.offers=S.offers.filter(o=>o.id!==+d.rej);ui()}
@@ -241,8 +239,8 @@ const TUT=[
   {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
     at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
   {t:()=>'A matéria-prima chega sozinha: quando o estoque fica abaixo do mínimo, o fornecedor manda uma van. Na aba Estoque você muda o mínimo de cada uma.',to:['[data-tool="est"]'],ok:1},
-  {t:()=>'Clientes mandam pedidos. No painel da esquerda, clique em Aceitar em um deles.',to:['[data-acc]','[data-otab="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
-  {t:()=>'Na aba Aceitos, quando o estoque tiver a quantidade pedida, o botão Entregar acende. Clique nele para receber.',to:['[data-dlv]','[data-otab="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
+  {t:()=>'Clientes mandam pedidos. No painel da esquerda, em Novos pedidos, clique em Aceitar em um deles.',to:['[data-acc]','[data-ojump="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
+  {t:()=>'O pedido aceito sobe para Em produção. Quando a barra enche, o botão Entregar acende: clique nele para receber.',to:['[data-dlv]','[data-ojump="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
   {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',
     to:()=>freeSlot()>=0?['#hire','[data-hireslot]']:['[data-place="desk"]','[data-tool="build"]'],c:()=>S.workers.length>=2},
   {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
