@@ -93,6 +93,19 @@ function activeCard(o){
     <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
     <div class="row2"><span class="pay">${fmt(o.pay)}</span><button class="btn sm go" data-dlv="${o.id}">${ok?'Entregar':'Produzindo…'}</button></div></div>`;
 }
+const ACC_ICON={
+  turbo:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  eco:'<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/></svg>',
+  rol:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="5.5" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/></svg>',
+  sensor:'<svg viewBox="0 0 24 24"><path d="M4 18a11 11 0 0 1 16 0"/><path d="M7 15a7 7 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/><path d="M12 4v4"/></svg>'};
+const accTip=a=>{const A=ACC[a.type];return`<span class="tip"><b>${A.n}</b><em style="color:${RAR[a.rar].c}">${RAR[a.rar].n}</em>${A.lore}<br><strong>${A.sub}: ${A.fmt(A.fx[a.rar])}</strong></span>`};
+/* ícone do acessório com moldura da raridade; dica ao passar o mouse */
+function accTile(a,attrs=''){if(!a)return`<button class="acct empty" ${attrs}><span>+</span><span class="tip">Encaixe vazio. Clique para escolher um acessório guardado.</span></button>`;
+  return`<button class="acct" style="--c:${RAR[a.rar].c}" ${attrs} aria-label="${ACC[a.type].n} ${RAR[a.rar].n}">${ACC_ICON[a.type]}<i>${'★'.repeat(a.rar+1)}</i>${accTip(a)}</button>`}
+/* cartão: ícone, nome, raridade e os valores de todas as raridades (o atual em destaque) */
+function accCard(a,btns=''){const A=ACC[a.type];
+  return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
+function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
   const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
