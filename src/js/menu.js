@@ -97,7 +97,7 @@ function deserialize(j){
   if(!o.supply){o.supply=[];o.min={sil:10,cobre:10,plast:10,alu:10}}
   if(!o.restock2){o.restock2=1;o.auto={sil:true,cobre:true,plast:true,alu:true}}/* reposição automática virou padrão para todos */
   o.supply.forEach(s=>{if(s.sent){s.sent=false;s.eta=1}});o.min=o.min||{sil:10,cobre:10,plast:10,alu:10};
-  o.docks=o.docks||1;o.annex=!!o.annex;
+  if(o.docks>1){o.money+=[0,0,1800,5300][Math.min(3,o.docks)];}/* docas viraram parte da expansão: devolve o que foi pago */delete o.docks;o.annex=!!o.annex;
   o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }

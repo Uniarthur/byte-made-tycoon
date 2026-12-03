@@ -192,7 +192,7 @@ document.addEventListener('click',e=>{
   if(d.sp!==undefined){if(!S.over){S.speed=+d.sp;header();sfx('click')}}
   else if(b.id==='hire'||'hireslot' in d)hire();
   else if(b.id==='machBtn')installMachine();
-  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;toast(`Bem-vindo ao ${nz.n}! Mais mesas liberadas.`);sfx('pop');ui()}}
+  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;relayout();toast(`Bem-vindo ao ${nz.n}! Mais espaço e uma doca de carga nova na frente.`);sfx('pop');ui()}}
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
   else if(d.ocol){const c=S.ocol||(S.ocol={});c[d.ocol]=!c[d.ocol];renderOrders();refresh()}

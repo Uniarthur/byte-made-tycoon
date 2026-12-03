@@ -33,9 +33,11 @@ const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAY
 /* doca do depósito (do outro lado da rua): o caminhão da casa para virado para a esquerda; a traseira fica à direita */
 const ANX_DOOR=9.9,ANX_REAR=ANX_DOOR-1.3;let ANXPILE=0,shuttleT=30;
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
-const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW-1.2,UW+3];
+const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW+1.6,UW+5.6];
 /* docas: x da traseira do veículo; a porta fica 1,3 à esquerda. A 1ª é a expedição. */
-const DOCKX=[2.6,6.6,10.6],DOCK_COST=[0,1800,3500],dockDoor=i=>DOCKX[i]-1.3,nDocks=()=>Math.min(DOCKX.length,(S&&S.docks)||1);
+/* uma doca por área: a 1ª é a expedição (garagem); as outras abrem quando a área é expandida,
+   centralizadas na frente dela (porta + caminhão ocupam ~4,7 de largura) */
+const DOCKX=[2.6,ZONES[1]?(ZONES[1].x0+ZONES[1].x1)/2-.7:9.3,ZONES[2]?(ZONES[2].x0+ZONES[2].x1)/2-.7:14.55],dockDoor=i=>DOCKX[i]-1.3,nDocks=()=>Math.min(DOCKX.length,1+((S&&S.zone)||0));
 /* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
 function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
 const vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;

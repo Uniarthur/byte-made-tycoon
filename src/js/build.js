@@ -53,9 +53,9 @@ function buildHTML(){
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
-  {const nd=nDocks(),nc=DOCK_COST[nd];
+  {const nd=nDocks();
     h+=`<h3>Área externa</h3>`
-     +`<div class="rs"><div><b>Doca de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><br><small>Mais caminhões carregando ao mesmo tempo, cada um com sua esteira até uma porta na frente da oficina.</small></div>${nd<DOCKX.length?`<button class="btn sm" data-bdock ${S.money<nc?'disabled':''}>${fmt(nc)}</button>`:'<small class="ok">Todas</small>'}</div>`
+     +`<div class="rs"><div><b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><br><small>${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small></div></div>`
      +`<div class="rs"><div><b>Depósito do outro lado da rua</b><br><small>Galpão de estoque com empilhadeira: +${ANNEX_CAP} de espaço no estoque.</small></div>${S.annex?'<small class="ok">Comprado</small>':`<button class="btn sm" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button>`}</div>`}
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3>`;
   h+=FURN_ORDER.map(k=>{const F=FURN[k];return`<div class="rs bcat${BUILD.sel===k?' on':''}"><div><b>${F.n}</b> <small class="cnt">×${cnt(k)}</small><br><small>${F.d}</small></div><button class="btn sm${BUILD.sel===k||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${BUILD.sel===k?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('');
@@ -69,7 +69,6 @@ document.addEventListener('click',e=>{
   else if(d.fmove){BUILD.sel=null;BUILD.move=BUILD.move===+d.fmove?null:+d.fmove;BUILD.rot=BUILD.move!=null?fRot(furnById(BUILD.move)):0;sfx('click');renderPane()}
   else if(d.fsell)sellFurn(+d.fsell);
   else if('bcancel' in d){buildReset();renderPane()}
-  else if('bdock' in d){const nd=nDocks(),c=DOCK_COST[nd];if(nd>=DOCKX.length||S.money<c)return;S.money-=c;S.docks=nd+1;relayout();sfx('ach');toast(`Doca ${nd+1} pronta! Agora ${nd+1} veículos carregam ao mesmo tempo.`);ui()}
   else if('bannex' in d){if(S.annex||S.money<ANNEX_COST)return;S.money-=ANNEX_COST;S.annex=true;sfx('ach');toast(`Depósito comprado: +${ANNEX_CAP} de estoque. Ele fica do outro lado da rua (role a tela para baixo).`);ui()}
 });
 cv.addEventListener('pointermove',e=>{if(!BUILD.on||!S)return;const r=cv.getBoundingClientRect(),q=toIso(e.clientX-r.left,e.clientY-r.top),p=isoToWorld(q.X,q.Y,0);BUILD.hx=p.x;BUILD.hy=p.y});
