@@ -25,7 +25,7 @@ function liveryOf(kind,client){
   const h=[...base].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),col=STREAM_LIV[h%STREAM_LIV.length];
   return{key:base,model:'van',body:col,ink:col,name:base,sub:'ao vivo',mark:base[0]||'?'};
 }
-const LANE_IN=UH+2.68;
+const LANE_IN=UH+2.8;
 /* o veículo encosta no meio-fio com a traseira ao lado da expedição;
    a carga passa por uma esteira de roletes em L até a porta */
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */

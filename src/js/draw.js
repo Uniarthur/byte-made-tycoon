@@ -123,11 +123,11 @@ function drawGround(t,v){
   {const x0=REAR_X-.2,w=3.6;floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('CARGA E DESCARGA',x0+w/2,UH+.9,0,.2,'#e2b93bcc','F',900)}
   for(const x of [9.5,14]){const[a,b]=P(x,UH+.9,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,UH+.86,.75,.08,'#e8e6df99')}
   // rua com três faixas: a de cima é dos caminhões (entra e sai da via de carga); as duas de baixo são dos carros, uma em cada sentido
-  // faixas de 1,45: caminhões 1,95–3,4 · carros 3,4–4,85 e 4,85–6,3
-  floorQ(-40,UH+1.95,UW+80,4.35,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+6.24,UW+80,.08,'#c9c5ba');
-  for(let x=-40;x<UW+40;x+=1.6)floorQ(x,UH+3.37,.8,.06,'#e8e6dfcc');
-  floorQ(-40,UH+4.78,UW+80,.05,'#d8c35a');floorQ(-40,UH+4.9,UW+80,.05,'#d8c35a');
-  for(let i=0;i<70;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*4.1;floorQ(x,y,.5,.05,'#36393d')}
+  // faixas de 1,7: caminhões 1,95–3,65 · carros 3,65–5,35 e 5,35–7,05
+  floorQ(-40,UH+1.95,UW+80,5.1,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+6.99,UW+80,.08,'#c9c5ba');
+  for(let x=-40;x<UW+40;x+=1.6)floorQ(x,UH+3.62,.8,.06,'#e8e6dfcc');
+  floorQ(-40,UH+5.28,UW+80,.05,'#d8c35a');floorQ(-40,UH+5.4,UW+80,.05,'#d8c35a');
+  for(let i=0;i<80;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*4.85;floorQ(x,y,.5,.05,'#36393d')}
   drawMedian();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
@@ -161,12 +161,12 @@ function drawMedian(){
     const a0=L(UH+1.75)+.35,a1=Rf(UH+1.75)-.45;for(let x=Math.ceil(a0);x<a1;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}
   }
 }
-function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+4.12;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+3.77;shadowQ(cx,y,1.7,.75,.3);
+function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+4.5;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+4.15;shadowQ(cx,y,1.7,.75,.3);
   box(cx,y,.15,1.7,.72,.32,'#7a1f24','#8f262c');box(cx+.35,y+.06,.47,.95,.6,.3,'#7a1f24','#5f171b');faceY(cx+.4,y+.66,.5,.85,.24,'#8fb6c9');faceX(cx+1.3,y+.1,.5,.52,.24,'#8fb6c9');
   [[cx+.35],[cx+1.35]].forEach(([wx])=>{const[a,b]=P(wx,y+.72,.15);E(a,b,.15,.16,'#141518');E(a,b,.07,.08,'#8d939b')});
   faceX(cx+1.7,y+.08,.25,.12,.08,'#fff3c4');faceX(cx+1.7,y+.52,.25,.12,.08,'#fff3c4')}
 /* carro no sentido contrário, na faixa de baixo */
-function drawCar2(t){if(!(G3.ok&&G3.car.length))return;const L=UW+70,n=Math.floor((t+40000)/(105*L)),cx=UW+35-(((t+40000)/105)%L),car=G3.car[(n+1)%G3.car.length],y=UH+5.58;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,-Math.PI/2)}
+function drawCar2(t){if(!(G3.ok&&G3.car.length))return;const L=UW+70,n=Math.floor((t+40000)/(105*L)),cx=UW+35-(((t+40000)/105)%L),car=G3.car[(n+1)%G3.car.length],y=UH+6.2;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,-Math.PI/2)}
 function drawTruck2D(X,Y){
   const x=X-1.4,y=Y-.47;shadowQ(x,y,3.0,1.0,.32);
   box(x+.1,y+.12,.22,2.85,.72,.14,'#24272c');
@@ -440,7 +440,7 @@ function draw(t){
   const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=h>=20||h<5?.45:h>=18.5||h<6.5?.22:0;if(off)night=Math.max(night,.3);
   const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:1.3+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+UH+1.75,f:()=>drawLamp(x,UH+1.75,night>0)});
   TREES.filter(([x,y])=>!(y<0||x<0)).forEach(([x,y,k])=>front.push({k:x+y,f:()=>tree(x,y,k)}));
-  front.push({k:UH+3+60,f:()=>drawCar(t)});front.push({k:UH+5.6+60,f:()=>drawCar2(t)});
+  front.push({k:UH+3+60,f:()=>drawCar(t)});front.push({k:UH+6.2+60,f:()=>drawCar2(t)});
   front.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
   // luz
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
