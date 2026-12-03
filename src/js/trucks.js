@@ -97,7 +97,7 @@ function stepTrucks(t){
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
-const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:UH+10.25}],.6);
+const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:UH+10.65}],.6);
 function drawRamp(v){
   if(v.ct<=.2)return;const an=v.ph==='astop',RAMP_R=an?ARAMP:RAMPS[Math.max(0,v.dockI)];
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;

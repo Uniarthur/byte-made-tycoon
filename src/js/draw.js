@@ -128,6 +128,11 @@ function drawGround(t,v){
   for(let x=-40;x<UW+40;x+=1.6)floorQ(x,ROAD0+1.67,.8,.06,'#e8e6dfcc');
   floorQ(-40,ROAD0+3.33,UW+80,.05,'#d8c35a');floorQ(-40,ROAD0+3.45,UW+80,.05,'#d8c35a');
   for(let i=0;i<80;i++){const x=-6+hsh(i,3)*30,y=ROAD0+.1+hsh(i,7)*4.85;floorQ(x,y,.5,.05,'#36393d')}
+  // recuo de asfalto do outro lado da rua, para o caminhão encostar na doca do depósito
+  {const yA=ROAD0+5.0,yB=ROAD0+6.45,a0=ANX_REAR-6.2,a1=ANX_REAR+3.6,b0=ANX_REAR-4.6,b1=ANX_REAR+1.9;
+    poly([P(a0,yA),P(a1,yA),P(b1,yB),P(b0,yB)],'#3f4247');
+    ctx.strokeStyle='#c9c5ba';ctx.lineWidth=.06;ctx.beginPath();[[a0,ROAD0+5.08],[b0,yB],[b1,yB],[a1,ROAD0+5.08]].forEach(([x,y],i)=>{const[p,q]=P(x,y);i?ctx.lineTo(p,q):ctx.moveTo(p,q)});ctx.stroke();
+    box(b0,yB,0,b1-b0,.12,.08,'#b9b5aa','#d6d2c6')}
   drawMedian();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */

@@ -116,7 +116,7 @@ function rotateFurn(id){
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
-const AX={x0:2,x1:15.4,y0:UH+9.9,y1:UH+14.9};
+const AX={x0:2,x1:15.4,y0:UH+10.3,y1:UH+15.3};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
 const FORK={x:ANX_DOOR-.4,y:UH+10.6,ph:'idle',wp:[],carry:false,dir:0};
 function stepFork(dt){
