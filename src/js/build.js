@@ -162,8 +162,6 @@ function drawAnnex(t){
     return}
   floorQ(x0,y0,x1-x0,y1-y0,'#b9b7b0');for(let x=x0+2;x<x1;x+=2)floorQ(x,y0,.03,y1-y0,'#a9a7a0');
   // paredes do fundo baixas (cortadas), para não esconder a rua
-  // doca do depósito na calçada, de frente para a rua
-  {const bx=ANX_REAR-3.4;floorQ(bx-.2,BAYY-.55,3.8,1.1,'#4b4e54');[[bx-.2,BAYY-.55,3.8,.06],[bx-.2,BAYY+.49,3.8,.06],[bx-.2,BAYY-.55,.06,1.1],[bx+3.54,BAYY-.55,.06,1.1]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('DOCA DO DEPÓSITO',bx+1.7,BAYY,0,.18,'#e2b93bcc','F',900)}
   // parede da frente com a porta da doca
   for(const[a,b]of[[x0,ANX_DOOR-.5],[ANX_DOOR+.5,x1]]){box(a,y0-.2,0,b-a,.2,.9,'#5d7a96','#3a3f47');for(let u=a+.1;u<b;u+=.25)faceY(u,y0,0,.05,.9,'#54708c')}
   floorQ(ANX_DOOR-.5,y0-.2,1,.2,'#e2b93b');

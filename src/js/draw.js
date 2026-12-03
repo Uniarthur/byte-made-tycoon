@@ -133,6 +133,8 @@ function drawGround(t,v){
     poly([P(a0,yA),P(a1,yA),P(b1,yB),P(b0,yB)],'#3f4247');
     ctx.strokeStyle='#c9c5ba';ctx.lineWidth=.06;ctx.beginPath();[[a0,ROAD0+5.08],[b0,yB],[b1,yB],[a1,ROAD0+5.08]].forEach(([x,y],i)=>{const[p,q]=P(x,y);i?ctx.lineTo(p,q):ctx.moveTo(p,q)});ctx.stroke();
     box(b0,yB,0,b1-b0,.12,.08,'#b9b5aa','#d6d2c6');for(let x=a0+.6;x<a1-.6;x+=.8)floorQ(x,ROAD0+5.06,.45,.06,'#e8e6dfcc')/* borda da rua continua tracejada na boca do recuo */}
+  // vaga pintada no chão (no passo do chão, para o caminhão ficar por cima dela)
+  if(S&&S.annex){const bx=ANX_REAR-3.4;floorQ(bx-.2,BAYY-.55,3.8,1.1,'#4b4e54');[[bx-.2,BAYY-.55,3.8,.06],[bx-.2,BAYY+.49,3.8,.06],[bx-.2,BAYY-.55,.06,1.1],[bx+3.54,BAYY-.55,.06,1.1]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('DOCA DO DEPÓSITO',bx+1.7,BAYY,0,.18,'#e2b93bcc','F',900)}
   drawMedian();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
