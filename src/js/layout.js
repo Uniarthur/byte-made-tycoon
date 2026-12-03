@@ -35,7 +35,8 @@ function seat(w){const f=furnById(w.slot);return f?deskSeat(f):{x:w.x,y:w.y}}
 const near=(list,acc,p)=>list.reduce((b,f)=>{const a=acc(f),d=Math.hypot(a.x-p.x,a.y-p.y);return!b||d<b.d?{f,d}:b},null)?.f;
 const shelfFor=p=>near(furnOf('shelf'),shelfAccess,p);
 const shelfPt=w=>{const f=shelfFor(w);return f?shelfAccess(f):{x:1.75,y:1.25}};
-const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP;
+const ANNEX_CAP=180,ANNEX_COST=7500;
+const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP+(S.annex?ANNEX_CAP:0);
 const stockTotal=()=>Object.values(S.st).reduce((a,b)=>a+b,0);
 const stockRoom=()=>capacity()-stockTotal();
 function newFurn(t,x,y,r=0){const f={id:uid++,t,x,y,r};S.furn.push(f);S.lv=(S.lv||0)+1;return f}
@@ -120,6 +121,7 @@ function canPlace(t,x,y,ignoreId,r=0){
   const Z=fSize(t,r),w=Z.w,h=Z.h,open=ZONES[S.zone].x1;
   if(x<0||y<0||x+w>open+1e-6||y+h>UH+1e-6)return{ok:false,why:x+w>open?'Essa área ainda está bloqueada.':'Fora da oficina.'};
   if(x<DOOR.x1&&x+w>DOOR.x0&&y+h>DOOR.y0)return{ok:false,why:'Deixe a porta da expedição livre.'};
+  for(let i=1;i<nDocks();i++){const d=dockDoor(i);if(x<d+.7&&x+w>d-.7&&y+h>UH-1.1)return{ok:false,why:`Deixe a porta da doca ${i+1} livre.`}}
   for(const f of S.furn){if(f.id===ignoreId)continue;const G=fSize(f.t,fRot(f));if(x<f.x+G.w-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
   const g=gridOf(ignoreId,{t,x,y,r,id:-1});
   const seen=new Uint8Array(GW*GH),st=cellOf({x:1.3,y:8.6}),q=[st.cy*GW+st.cx];seen[q[0]]=1;

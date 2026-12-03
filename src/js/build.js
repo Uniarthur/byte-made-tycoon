@@ -53,6 +53,10 @@ function buildHTML(){
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
+  {const nd=nDocks(),nc=DOCK_COST[nd];
+    h+=`<h3>Área externa</h3>`
+     +`<div class="rs"><div><b>Doca de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><br><small>Mais caminhões carregando ao mesmo tempo, cada um com sua esteira até uma porta na frente da oficina.</small></div>${nd<DOCKX.length?`<button class="btn sm" data-bdock ${S.money<nc?'disabled':''}>${fmt(nc)}</button>`:'<small class="ok">Todas</small>'}</div>`
+     +`<div class="rs"><div><b>Depósito do outro lado da rua</b><br><small>Galpão de estoque com empilhadeira: +${ANNEX_CAP} de espaço no estoque.</small></div>${S.annex?'<small class="ok">Comprado</small>':`<button class="btn sm" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button>`}</div>`}
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3>`;
   h+=FURN_ORDER.map(k=>{const F=FURN[k];return`<div class="rs bcat${BUILD.sel===k?' on':''}"><div><b>${F.n}</b> <small class="cnt">×${cnt(k)}</small><br><small>${F.d}</small></div><button class="btn sm${BUILD.sel===k||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${BUILD.sel===k?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('');
   return h;
@@ -65,6 +69,8 @@ document.addEventListener('click',e=>{
   else if(d.fmove){BUILD.sel=null;BUILD.move=BUILD.move===+d.fmove?null:+d.fmove;BUILD.rot=BUILD.move!=null?fRot(furnById(BUILD.move)):0;sfx('click');renderPane()}
   else if(d.fsell)sellFurn(+d.fsell);
   else if('bcancel' in d){buildReset();renderPane()}
+  else if('bdock' in d){const nd=nDocks(),c=DOCK_COST[nd];if(nd>=DOCKX.length||S.money<c)return;S.money-=c;S.docks=nd+1;relayout();sfx('ach');toast(`Doca ${nd+1} pronta! Agora ${nd+1} veículos carregam ao mesmo tempo.`);ui()}
+  else if('bannex' in d){if(S.annex||S.money<ANNEX_COST)return;S.money-=ANNEX_COST;S.annex=true;sfx('ach');toast(`Depósito comprado: +${ANNEX_CAP} de estoque. Ele fica do outro lado da rua (role a tela para baixo).`);ui()}
 });
 cv.addEventListener('pointermove',e=>{if(!BUILD.on||!S)return;const r=cv.getBoundingClientRect(),q=toIso(e.clientX-r.left,e.clientY-r.top),p=isoToWorld(q.X,q.Y,0);BUILD.hx=p.x;BUILD.hy=p.y});
 cv.addEventListener('contextmenu',e=>{if(!BUILD.on)return;e.preventDefault();if(ghostType()){buildReset();renderPane()}else{closeDrawer()}});
@@ -108,4 +114,29 @@ function rotateFurn(id){
   const x=Math.round((c.x-Z.w/2)/CELL)*CELL,y=Math.round((c.y-Z.h/2)/CELL)*CELL,ok=canPlace(f.t,x,y,f.id,r);
   if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase(),1);sfx('bad');return}
   f.x=x;f.y=y;f.r=r;relayout();sfx('pop');renderPane();
+}
+
+/* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
+const AX={x0:2,x1:15.4,y0:UH+9.2,y1:UH+14.2};
+function drawAnnex(t){
+  const{x0,x1,y0,y1}=AX;
+  floorQ(x0-1,y0-.9,x1-x0+2,y1-y0+1.8,'#9c9a94');for(let x=x0-1;x<x1+1;x+=1.6)floorQ(x,y0-.9,.03,y1-y0+1.8,'#8d8b85');
+  if(!S.annex){
+    for(let x=x0;x<=x1;x+=1.4){box(x-.04,y0-.04,0,.08,.08,.7,'#7a828d')}floorQ(x0,y0,x1-x0,.04,'#7a828d');
+    const[a,b]=P((x0+x1)/2,y0+.2,1.3);R(a-1.5,b-.42,3,.62,.12,'#fffdf7');txt('À VENDA',a,b-.14,.24,'#c85d1e','center',900);txt(`Depósito · ${fmt(ANNEX_COST)} no Construir`,a,b+.1,.15,'#1f2433','center',700);
+    return}
+  floorQ(x0,y0,x1-x0,y1-y0,'#b9b7b0');for(let x=x0+2;x<x1;x+=2)floorQ(x,y0,.03,y1-y0,'#a9a7a0');
+  // paredes do fundo baixas (cortadas), para não esconder a rua
+  box(x0,y0-.2,0,x1-x0,.2,.9,'#5d7a96','#3a3f47');for(let u=x0+.1;u<x1;u+=.25)faceY(u,y0,0,.05,.9,'#54708c');
+  box(x0-.2,y0-.2,0,.2,y1-y0+.2,.9,'#5d7a96','#3a3f47');
+  faceText('DEPÓSITO BYTE-MADE',(x0+x1)/2,y0,.55,.3,'#ffffffdd','Y',900);
+  // prateleiras finas (como a estante da oficina); caixas conforme o estoque guardado aqui
+  const over=Math.max(0,stockTotal()-(capacity()-ANNEX_CAP)),fill=Math.min(1,over/ANNEX_CAP),rows=[y0+.7,y0+2.3,y0+3.9],per=6,slots=rows.length*per*4;let shown=Math.round(fill*slots),k=0;
+  for(const ry of rows){for(let i=0;i<per;i++){const sx=x0+.7+i*2.1;
+    for(const dx of[0,1.78])for(const dy of[0,.52])box(sx+dx,ry+dy,0,.07,.07,1.35,'#2f5f9e');
+    for(const z of[.12,.72])box(sx,ry,z+.0,1.85,.6,.05,'#e8742c');
+    for(const z of[.17,.77])for(const bx of[.12,.95])if(k++<shown){box(sx+bx,ry+.1,z,.72,.42,.38,'#b89466','#c9a879')}}}
+  // empilhadeira passeando pelo corredor
+  {const tt=t/1000,ax=x0+1+((Math.sin(tt*.35)+1)/2)*(x1-x0-3),ay=y0+1.6+(Math.sin(tt*.13)>0?1.6:0);
+    box(ax,ay,0,.7,.45,.35,'#f2a541','#ffc061');box(ax+.12,ay+.05,.35,.36,.35,.35,'#1f2433');box(ax+.7,ay+.05,0,.05,.35,.9,'#3a3f47');box(ax+.75,ay+.07,.25+Math.abs(Math.sin(tt))*.3,.35,.3,.28,'#b89466','#c9a879')}
 }

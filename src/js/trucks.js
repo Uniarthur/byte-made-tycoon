@@ -25,26 +25,29 @@ function liveryOf(kind,client){
   const h=[...base].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7),col=STREAM_LIV[h%STREAM_LIV.length];
   return{key:base,model:'van',body:col,ink:col,name:base,sub:'ao vivo',mark:base[0]||'?'};
 }
-const LANE_IN=UH+2.8;
-/* o veículo encosta no meio-fio com a traseira ao lado da expedição;
-   a carga passa por uma esteira de roletes em L até a porta */
+/* geometria da rua (de cima para baixo):
+   via de carga UH+.25..2.45 (vaga encostada CURB e faixa de passagem THRU) · canteiro 2.45..2.85 ·
+   rua: faixa dos caminhões 2.85..4.55 · carros 4.55..6.25 e 6.25..7.95 */
+const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7;
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
-const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW-3.4,UW+.8];
+const GAP_IN=[-5.4,-1.2],GAP_OUT=[UW-1.2,UW+3];
+/* docas: x da traseira do veículo; a porta fica 1,3 à esquerda. A 1ª é a expedição. */
+const DOCKX=[2.6,6.6,10.6],DOCK_COST=[0,1800,3500],dockDoor=i=>DOCKX[i]-1.3,nDocks=()=>Math.min(DOCKX.length,(S&&S.docks)||1);
 /* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
 function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
-const REAR_X=2.6,CURB=UH+.95,vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
-const RAMP=[{x:REAR_X-.15,y:CURB},{x:1.3,y:CURB},{x:1.3,y:UH-.5}];
+const vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
+const RAMPS=DOCKX.map(r=>roundPath([{x:r-.15,y:CURB},{x:r-1.3,y:CURB},{x:r-1.3,y:UH-.5}],.6));
 function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
   const same=TRUCKS.find(v=>v.kind===kind&&v.client===client&&v.ph!=='out');
   if(same){same.n=Math.min(6,same.n+2);if(oid!=null)same.orders.push(oid);if(same.ph==='stop')same.wait=Math.max(same.wait,1.5);return}
-  {const back=TRUCKS.filter(v=>v.ph==='in').reduce((m,v)=>Math.min(m,v.s??0),1e9);TRUCKS.push({kind,client,orders:oid!=null?[oid]:[],n:3,ph:'in',wait:0,x:-34,y:LANE_IN,rot:Math.PI/2,s:Math.min(0,back-4.5),sp:5,liv:liveryOf(kind,client)})}
+  {const back=TRUCKS.filter(v=>v.ph==='in').reduce((m,v)=>Math.min(m,v.s??0),1e9);TRUCKS.push({kind,client,orders:oid!=null?[oid]:[],n:3,ph:'in',wait:0,x:-34,y:LANE_IN,rot:Math.PI/2,s:Math.min(0,back-4.5),sp:5,dockI:-1,liv:liveryOf(kind,client)})}
 }
-/* cada veículo anda por uma rota fixa (rua → curva → via de carga → vaga) medida em metros (v.s).
-   Ninguém passa do que está na frente: fica a uma distância segura atrás dele. */
-const WAIT_X=-.6;
-function routeIn(v){return[{x:-34,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB),{x:WAIT_X,y:CURB},{x:REAR_X+vLen(v)/2,y:CURB}]}
-function routeOut(v){return[{x:v.x,y:v.y},{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN),{x:UW+30,y:LANE_IN}]}
+/* rotas fixas medidas em metros (v.s). Quem ainda não tem doca espera na faixa de passagem, antes da 1ª doca. */
+const WAIT_X=.5;
+function routeIn(v){const base=[{x:-34,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,THRU),{x:WAIT_X,y:THRU}];
+  if(v.dockI<0)return base;const cx=DOCKX[v.dockI]+vLen(v)/2;return[...base,{x:cx-2.7,y:THRU},...sCurve(cx-2.7,THRU,cx,CURB)]}
+function routeOut(v){return[{x:v.x,y:v.y},...sCurve(v.x,CURB,v.x+2.7,THRU),{x:GAP_OUT[0]-.6,y:THRU},...sCurve(GAP_OUT[0]-.6,THRU,GAP_OUT[1]+.8,LANE_IN),{x:UW+30,y:LANE_IN}]}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 const headAt=(R,s)=>{const p=ptAt(R,Math.max(0,s)),q=ptAt(R,Math.max(0,s)+.3);return Math.atan2(q.x-p.x,q.y-p.y)};
 function placeOn(v,dt){
@@ -53,37 +56,34 @@ function placeOn(v,dt){
   const st=Math.max(-.6,Math.min(.6,angD(headAt(v.route,v.s+1.3),headAt(v.route,v.s))*1.5));v.steer=(v.steer||0)+(st-(v.steer||0))*Math.min(1,dt*5);
   if(Math.hypot(q.x-p.x,q.y-p.y)>.01){const want=Math.atan2(q.x-p.x,q.y-p.y);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*6)}
 }
+/* quanto o veículo ainda pode andar sem encostar em ninguém à frente dele (na mesma faixa) */
+function roomAhead(v){let m=1e9;const sx=Math.sin(v.rot),sy=Math.cos(v.rot);
+  for(const o of TRUCKS){if(o===v||o.gone||(o.s??0)<0&&o.ph==='in')continue;const dx=o.x-v.x,dy=o.y-v.y,f=dx*sx+dy*sy,lat=Math.abs(dx*sy-dy*sx);
+    if(f>0&&lat<.75)m=Math.min(m,f-(vLen(o)+vLen(v))/2-.6)}return m}
 function stepTrucks(t){
   const dt=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?Math.min(2,S.speed):0);truckT=t;
-  for(const v of TRUCKS){if(!v.route){v.route=routeIn(v);v.rl=pathLen(v.route);v.s=v.s??0}}
-  // o primeiro que chegou (e ainda não descarregou) fica com a vaga
-  if(!TRUCKS.some(v=>v.dock&&v.ph!=='out')){const nx=TRUCKS.find(v=>v.ph==='in');if(nx)nx.dock=true}
-  // fila: do mais adiantado para o mais atrasado
-  const line=TRUCKS.filter(v=>v.ph==='in'||v.ph==='stop').sort((a,b)=>(b.ph==='stop'?1e9:b.s)-(a.ph==='stop'?1e9:a.s));
-  let ahead=null;
-  for(const v of line){
-    if(v.ph==='stop'){ahead=v;continue}
-    const waitS=v.rl-(REAR_X+vLen(v)/2-WAIT_X);// ponto de espera na via, antes da vaga
-    let max=v.dock?v.rl:waitS;
-    if(ahead){const as=ahead.ph==='stop'?v.rl-(v.route[v.route.length-1].x-ahead.x):ahead.s;max=Math.min(max,as-(vLen(ahead)+vLen(v))/2-.7)}
-    const gap=max-v.s,sp=v.sp*Math.max(0,Math.min(1,gap/2.5));
-    v.s=Math.min(max,v.s+Math.max(gap>.05?.6:0,sp)*dt);placeOn(v,dt);
-    if(v.dock&&v.s>=v.rl-.01){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}
-    ahead=v;
-  }
+  // cada doca livre recebe o próximo da fila (ordem de chegada); vai para a doca livre mais perto
+  const busy=new Set(TRUCKS.filter(v=>v.dockI>=0&&v.ph!=='out').map(v=>v.dockI));
+  for(const v of TRUCKS){if(v.ph!=='in'||v.dockI>=0)continue;let fi=-1;for(let i=0;i<nDocks();i++)if(!busy.has(i)){fi=i;break}if(fi<0)break;
+    v.dockI=fi;busy.add(fi);v.route=null}
+  for(const v of TRUCKS){if(!v.route){v.route=routeIn(v);v.rl=pathLen(v.route)}}
   for(const v of TRUCKS){
-    if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
+    if(v.ph==='in'){
+      let max=v.rl;if(v.s>=0){max=Math.min(max,v.s+roomAhead(v))}
+      const gap=max-v.s,sp=v.sp*Math.max(0,Math.min(1,gap/2.5));
+      v.s=Math.min(Math.max(v.s,max),v.s+Math.max(gap>.05?.6:0,sp)*dt);placeOn(v,dt);
+      if(v.dockI>=0&&v.s>=v.rl-.01){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}
+    }else if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
       v.steer=(v.steer||0)*(1-Math.min(1,dt*4));
-      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.dock=false;v.route=routeOut(v);v.rl=pathLen(v.route);v.s=0}}
-    else if(v.ph==='out'){v.s+=v.sp*dt;placeOn(v,dt);if(v.s>=v.rl)v.gone=true}
+      if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.route=routeOut(v);v.rl=pathLen(v.route);v.s=0}}
+    else if(v.ph==='out'){const room=v.s>.3?roomAhead(v):1e9,gap=Math.min(room,v.rl-v.s),sp=v.sp*Math.max(0,Math.min(1,gap/2.5));v.s+=Math.max(gap>.05?.4:0,sp)*dt;placeOn(v,dt);if(v.s>=v.rl-.01)v.gone=true}
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
-const RAMP_R=roundPath(RAMP,.7);
 function drawRamp(v){
-  if(v.ct<=.2)return;
+  if(v.ct<=.2)return;const RAMP_R=RAMPS[Math.max(0,v.dockI)];
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;
   drawBeltBody(Rp,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);if(g<1){growTip(Rp,.25,.15,performance.now());return}
   const sup=v.kind==='supply',L=pathLen(RAMP_R);
@@ -102,7 +102,7 @@ function drawVehicle(v,t){
 }
 /* pilha na expedição: cresce quando o fornecedor descarrega, diminui quando a loja carrega */
 function drawDockPile(){
-  const v=TRUCKS.find(v=>v.ph==='stop');if(!v)return;
+  const v=TRUCKS.find(v=>v.ph==='stop'&&v.dockI===0);if(!v)return;
   const sup=v.kind==='supply';let n=0;for(let k=0;k<v.n;k++){const u=crateU(v,k);n+=sup?(u>=1?1:0):(u<=0?1:0)}
   for(let i=0;i<n;i++){const col=i%2,row=Math.floor(i/2);box(.45+col*.38,UH-1.0,row*.3,.34,.34,.28,'#b89466','#c9a879')}
 }

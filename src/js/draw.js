@@ -80,7 +80,7 @@ const HOME={a:P(4,4.6),b:P(14.6,4.6),T:80,t0:null,m:null};/* m = margens da últ
 const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
-function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(8,CAM.y))}
+function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(13,CAM.y))}
 function zoomAt(f,px,py){const a=toIso(px,py);CAM.z*=f;clampCam();const b=toIso(px,py);CAM.x+=a.X-b.X;CAM.y+=a.Y-b.Y;clampCam()}
 let pd=null;
 cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,cx:CAM.x,cy:CAM.y,moved:false,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
@@ -117,35 +117,35 @@ function drawGround(t,v){
   // pátio de asfalto e calçada
   floorQ(-1.6,-1.4,UW+3.2,UH+3,'#9c9a94');
   for(let x=-1.6;x<UW+1.6;x+=1.6)floorQ(x,-1.4,.03,UH+3,'#8d8b85');for(let y=-1.4;y<UH+1.6;y+=1.6)floorQ(-1.6,y,UW+3.2,.03,'#8d8b85');
-  // via de carga e descarga, separada da rua por um canteiro
-  // a via de carga só existe entre a entrada e a saída (mesmo asfalto da rua)
-  {const xs=GAP_IN[1]+.4,xe=GAP_OUT[0]-.6;floorQ(xs,UH+.25,xe-xs,1.3,'#3f4247');for(let x=xs+.4;x<xe-.6;x+=1.2)floorQ(x,UH+1.48,.6,.05,'#e8e6df')}
-  {const x0=REAR_X-.2,w=3.6;floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,'#e2b93b'));faceText('CARGA E DESCARGA',x0+w/2,UH+.9,0,.2,'#e2b93bcc','F',900)}
-  for(const x of [9.5,14]){const[a,b]=P(x,UH+.9,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,UH+.86,.75,.08,'#e8e6df99')}
-  // rua com três faixas: a de cima é dos caminhões (entra e sai da via de carga); as duas de baixo são dos carros, uma em cada sentido
-  // faixas de 1,7: caminhões 1,95–3,65 · carros 3,65–5,35 e 5,35–7,05
-  floorQ(-40,UH+1.95,UW+80,5.1,'#3f4247');floorQ(-40,UH+1.95,UW+80,.06,'#c9c5ba');floorQ(-40,UH+6.99,UW+80,.08,'#c9c5ba');
-  for(let x=-40;x<UW+40;x+=1.6)floorQ(x,UH+3.62,.8,.06,'#e8e6dfcc');
-  floorQ(-40,UH+5.28,UW+80,.05,'#d8c35a');floorQ(-40,UH+5.4,UW+80,.05,'#d8c35a');
-  for(let i=0;i<80;i++){const x=-6+hsh(i,3)*30,y=UH+2.05+hsh(i,7)*4.85;floorQ(x,y,.5,.05,'#36393d')}
+  // via de carga: faixa de encostar (docas) + faixa de passagem; só existe entre a entrada e a saída
+  {const xs=GAP_IN[1]+.4,xe=GAP_OUT[0]-.6;floorQ(xs,UH+.25,xe-xs,2.2,'#3f4247');for(let x=xs+.4;x<xe-.6;x+=1.2)floorQ(x,UH+1.4,.6,.05,'#e8e6df99');floorQ(xs,UH+2.36,xe-xs,.05,'#e8e6dfcc')}
+  for(let i=0;i<DOCKX.length;i++){const own=i<nDocks(),x0=DOCKX[i]-.2,w=3.6,c=own?'#e2b93b':'#e8e6df55';
+    if(own)floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,c));
+    faceText(own?(i?`DOCA ${i+1}`:'CARGA E DESCARGA'):'DOCA À VENDA',x0+w/2,UH+.9,0,.2,own?'#e2b93bcc':'#e8e6df66','F',900)}
+  for(const x of [3,8.5,13.5]){const[a,b]=P(x,THRU,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,THRU-.04,.75,.08,'#e8e6df99')}
+  // rua com três faixas de 1,7: caminhões, depois carros (um sentido em cada)
+  floorQ(-40,ROAD0,UW+80,5.1,'#3f4247');floorQ(-40,ROAD0,UW+80,.06,'#c9c5ba');floorQ(-40,ROAD0+5.04,UW+80,.08,'#c9c5ba');
+  for(let x=-40;x<UW+40;x+=1.6)floorQ(x,ROAD0+1.67,.8,.06,'#e8e6dfcc');
+  floorQ(-40,ROAD0+3.33,UW+80,.05,'#d8c35a');floorQ(-40,ROAD0+3.45,UW+80,.05,'#d8c35a');
+  for(let i=0;i<80;i++){const x=-6+hsh(i,3)*30,y=ROAD0+.1+hsh(i,7)*4.85;floorQ(x,y,.5,.05,'#36393d')}
   drawMedian();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
-function slipPath(k){return k==='in'?[{x:GAP_IN[0]-2.4,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,CURB,18),{x:GAP_IN[1]+2,y:CURB}]
-  :[{x:GAP_OUT[0]-2.2,y:CURB},{x:GAP_OUT[0]-.6,y:CURB},...sCurve(GAP_OUT[0]-.6,CURB,GAP_OUT[1]+.8,LANE_IN,18),{x:GAP_OUT[1]+2.4,y:LANE_IN}]}
+function slipPath(k){return k==='in'?[{x:GAP_IN[0]-2.4,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,THRU,18),{x:GAP_IN[1]+2,y:THRU}]
+  :[{x:GAP_OUT[0]-2.2,y:THRU},{x:GAP_OUT[0]-.6,y:THRU},...sCurve(GAP_OUT[0]-.6,THRU,GAP_OUT[1]+.8,LANE_IN,18),{x:GAP_OUT[1]+2.4,y:LANE_IN}]}
 function slipEdges(C,hw){const n=C.length,nv=C.map((p,i)=>{const a=C[Math.max(0,i-1)],b=C[Math.min(n-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:-(b.y-a.y)/l,y:(b.x-a.x)/l}});
   return[C.map((p,i)=>({x:p.x+nv[i].x*hw,y:p.y+nv[i].y*hw})),C.map((p,i)=>({x:p.x-nv[i].x*hw,y:p.y-nv[i].y*hw}))]}
 function crossX(E,y){for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i];if((y-a.y)*(y-b.y)<=0&&a.y!==b.y)return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y)}return NaN}
 let MEDIAN=null;
 function drawMedian(){
-  const y0=UH+1.55,y1=UH+1.95,ys=[0,.25,.5,.75,1].map(t=>y0+(y1-y0)*t);
+  const y0=ROAD0-.4,y1=ROAD0,ys=[0,.25,.5,.75,1].map(t=>y0+(y1-y0)*t);
   const cuts={};
   for(const k of['in','out']){const C=slipPath(k),[A,B]=slipEdges(C,.72);
     // asfalto da alça
     for(let i=1;i<C.length;i++)poly([P(A[i-1].x,A[i-1].y),P(A[i].x,A[i].y),P(B[i].x,B[i].y),P(B[i-1].x,B[i-1].y)],'#3f4247');
     // faixas laterais brancas
     // faixa branca só fora da rua (não risca a pista principal)
-    ctx.strokeStyle='#e8e6dfaa';ctx.lineWidth=.04;for(const E2 of[A,B]){ctx.beginPath();let on=false;E2.forEach(p=>{const[a,b]=P(p.x,p.y);if(p.y>UH+1.97){on=false;return}on?ctx.lineTo(a,b):ctx.moveTo(a,b);on=true});ctx.stroke()}
+    ctx.strokeStyle='#e8e6dfaa';ctx.lineWidth=.04;for(const E2 of[A,B]){ctx.beginPath();let on=false;E2.forEach(p=>{const[a,b]=P(p.x,p.y);if(p.y>ROAD0+.02){on=false;return}on?ctx.lineTo(a,b):ctx.moveTo(a,b);on=true});ctx.stroke()}
     // seta pintada no meio da curva
     {const m=C[Math.floor(C.length/2)],q=C[Math.floor(C.length/2)+2],ang=Math.atan2(q.y-m.y,q.x-m.x),[a,b]=P(m.x,m.y),[c,d]=P(m.x+Math.cos(ang)*.5,m.y+Math.sin(ang)*.5);
       ctx.strokeStyle='#e8e6dfcc';ctx.lineWidth=.07;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();const[e,f]=P(m.x+Math.cos(ang+2.6)*.2+Math.cos(ang)*.5,m.y+Math.sin(ang+2.6)*.2+Math.sin(ang)*.5),[g,h]=P(m.x+Math.cos(ang-2.6)*.2+Math.cos(ang)*.5,m.y+Math.sin(ang-2.6)*.2+Math.sin(ang)*.5);ctx.beginPath();ctx.moveTo(e,f);ctx.lineTo(c,d);ctx.lineTo(g,h);ctx.stroke()}
@@ -158,15 +158,15 @@ function drawMedian(){
     poly([P(lp[4].x,y1,0),P(rp[0].x,y1,0),P(rp[0].x,y1,.1),P(lp[4].x,y1,.1)],'#b9b5aa');
     for(let i=1;i<rp.length;i++)poly([P(rp[i-1].x,rp[i-1].y,0),P(rp[i].x,rp[i].y,0),P(rp[i].x,rp[i].y,.1),P(rp[i-1].x,rp[i-1].y,.1)],'#a8a498');
     poly([...lp,...rp].map(p=>P(p.x,p.y,.1)),'#7d9a62');
-    const a0=L(UH+1.75)+.35,a1=Rf(UH+1.75)-.45;for(let x=Math.ceil(a0);x<a1;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,UH+1.75,.1);E(a,b-.08,.2,.12,'#5d7d4a')}
+    const ym=ROAD0-.2,a0=L(ym)+.35,a1=Rf(ym)-.45;for(let x=Math.ceil(a0);x<a1;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,ym,.1);E(a,b-.08,.2,.12,'#5d7d4a')}
   }
 }
-function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=UH+4.5;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=UH+4.15;shadowQ(cx,y,1.7,.75,.3);
+function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=ROAD0+2.55;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=ROAD0+2.2;shadowQ(cx,y,1.7,.75,.3);
   box(cx,y,.15,1.7,.72,.32,'#7a1f24','#8f262c');box(cx+.35,y+.06,.47,.95,.6,.3,'#7a1f24','#5f171b');faceY(cx+.4,y+.66,.5,.85,.24,'#8fb6c9');faceX(cx+1.3,y+.1,.5,.52,.24,'#8fb6c9');
   [[cx+.35],[cx+1.35]].forEach(([wx])=>{const[a,b]=P(wx,y+.72,.15);E(a,b,.15,.16,'#141518');E(a,b,.07,.08,'#8d939b')});
   faceX(cx+1.7,y+.08,.25,.12,.08,'#fff3c4');faceX(cx+1.7,y+.52,.25,.12,.08,'#fff3c4')}
 /* carro no sentido contrário, na faixa de baixo */
-function drawCar2(t){if(!(G3.ok&&G3.car.length))return;const L=UW+70,n=Math.floor((t+40000)/(105*L)),cx=UW+35-(((t+40000)/105)%L),car=G3.car[(n+1)%G3.car.length],y=UH+6.2;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,-Math.PI/2)}
+function drawCar2(t){if(!(G3.ok&&G3.car.length))return;const L=UW+70,n=Math.floor((t+40000)/(105*L)),cx=UW+35-(((t+40000)/105)%L),car=G3.car[(n+1)%G3.car.length],y=ROAD0+4.25;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,-Math.PI/2)}
 function drawTruck2D(X,Y){
   const x=X-1.4,y=Y-.47;shadowQ(x,y,3.0,1.0,.32);
   box(x+.1,y+.12,.22,2.85,.72,.14,'#24272c');
@@ -187,7 +187,7 @@ function drawTruck2D(X,Y){
   box(cx+.5,y+.9,1.05,.05,.1,.2,'#14171c');
   for(const wx of [x+.32,x+.62,cx+.58]){const[a,b]=P(wx,y+.95,.22);E(a,b,.2,.22,'#141518');E(a,b,.1,.11,'#9aa0a8');E(a,b,.04,.04,'#55595f')}
 }
-const LAMPS=[-6.5,1.5,6.5,11.5,20.5];
+const LAMPS=[-6.5,1.5,6.5,11.5,22.5];
 function drawLamp(x,y,on){const[a,b]=P(x,y,0);R(a-.06,b-2.6,.12,2.6,.03,'#4a4f57');R(a-.06,b-2.64,.55,.09,.03,'#4a4f57');R(a+.32,b-2.62,.26,.1,.03,'#2e3238');E(a+.45,b-2.5,.12,.04,on?'#fff3c4':'#c9c5ba')}
 function drawFloor(t){
   const open=ZONES[S.zone].x1;
@@ -230,7 +230,7 @@ function drawWalls(t){
 }
 function drawFrontWalls(){
   const front=(x,w)=>{box(x,UH,0,w,.22,.55,'#4f6d8a','#3a3f47');for(let u=x+.1;u<x+w;u+=.2)faceY(u,UH+.22,0,.04,.55,'#45627e')};
-  front(2.35,UW-2.35);front(-.25,.6);
+  {let x=2.35;for(let i=1;i<nDocks();i++){const d=dockDoor(i);front(x,d-.45-x);x=d+.45;[[d-.5,UH+.1],[d+.5,UH+.1]].forEach(([bx,by])=>{box(bx-.07,by-.07,0,.14,.14,.6,'#e2b93b');faceY(bx-.07,by+.07,.35,.14,.08,'#1f2433')})}front(x,UW-x)}front(-.25,.6);
   box(UW,0,0,.22,UH+.22,.55,'#4f6d8a','#3a3f47');for(let u=.1;u<UH;u+=.2)faceX(UW+.22,u,0,.04,.55,'#45627e');
   [[.42,UH+.1],[2.22,UH+.1]].forEach(([x,y])=>{box(x-.07,y-.07,0,.14,.14,.6,'#e2b93b');faceY(x-.07,y+.07,.35,.14,.08,'#1f2433')});
 }
@@ -438,9 +438,9 @@ function draw(t){
   drawFrontWalls();
   // frente: caminhão, postes, árvores da frente, carro
   const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=h>=20||h<5?.45:h>=18.5||h<6.5?.22:0;if(off)night=Math.max(night,.3);
-  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:1.3+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+UH+1.75,f:()=>drawLamp(x,UH+1.75,night>0)});
+  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:dockDoor(Math.max(0,v.dockI))+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+ROAD0-.2,f:()=>drawLamp(x,ROAD0-.2,night>0)});
   TREES.filter(([x,y])=>!(y<0||x<0)).forEach(([x,y,k])=>front.push({k:x+y,f:()=>tree(x,y,k)}));
-  front.push({k:UH+3+60,f:()=>drawCar(t)});front.push({k:UH+6.2+60,f:()=>drawCar2(t)});
+  front.push({k:ROAD0+2.5+60,f:()=>drawCar(t)});front.push({k:ROAD0+4.2+60,f:()=>drawCar2(t)});if(S)front.push({k:UH+30,f:()=>drawAnnex(t)});
   front.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
   // luz
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -449,7 +449,7 @@ function draw(t){
   ctx.restore();
   if(night){ctx.globalCompositeOperation='lighter';
     const glow=(x,y,z,r,c)=>{const[a,b]=P(x,y,z);const g=ctx.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(a-r,b-r,r*2,r*2)};
-    for(const x of LAMPS)glow(x+.45,UH+1.75,2.5,2.4,`rgba(255,220,140,${night*.75})`);
+    for(const x of LAMPS)glow(x+.45,ROAD0-.2,2.5,2.4,`rgba(255,220,140,${night*.75})`);
     if(!off){S.workers.forEach(w=>{if(w.machine)return;const s=deskOf(w);glow(s.x-.6,s.y-.1,1.2,1.7,`rgba(255,200,120,${night*.75})`)});
       if(S.decor.has('rgb'))glow(9,0,2.2,6,`hsla(${(t/12)%360},90%,60%,${night*.35})`)}
     ctx.globalCompositeOperation='source-over'}
