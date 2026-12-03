@@ -54,6 +54,31 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     const makePerson=buildPeople(THREE);
     G3.makeWorker=w=>makePerson(w);
     G3.play=(a,name,ts=1)=>setMode(a,name,ts);
+    /* empilhadeira low-poly: rodas redondas, torre com carro que sobe/desce, palete + caixa e operador sentado */
+    G3.makeForklift=op=>{
+      const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true});
+      const Y=M('#f2b705'),Yd=M('#d99a00'),Gr=M('#5b616b'),Gd=M('#3a3f47'),K=M('#1f2124',.9),Hub=M('#8d939b'),Wd=M('#9a6b43'),Wl=M('#6e4a2c'),Lt=new THREE.MeshStandardMaterial({color:'#fff3b0',emissive:'#ffe27a',emissiveIntensity:.6});
+      const root=new THREE.Group(),bx=(w,h,d,m,x,y,z,p=root)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+      bx(.68,.3,1.0,Y,0,.32,-.02);bx(.7,.46,.3,Yd,0,.44,-.5);bx(.56,.18,.42,Gr,0,.56,-.28);// chassi, contrapeso, capô
+      bx(.6,.22,.14,Gr,0,.58,.3);bx(.3,.07,.3,Gd,0,.63,-.1);bx(.3,.32,.07,Gd,0,.78,-.26);// painel, banco
+      {const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.32,6),Gd);c.position.set(0,.78,.2);c.rotation.x=-.5;root.add(c);const v=new THREE.Mesh(new THREE.TorusGeometry(.08,.015,6,14),K);v.position.set(0,.93,.13);v.rotation.x=-1.1;root.add(v)}
+      bx(.05,.32,.05,Gd,.3,.6,-.55);// escapamento
+      for(const x of[-.3,.3])for(const z of[.24,-.4])bx(.05,1.1,.05,Gr,x,1.04,z);// colunas da proteção
+      bx(.66,.05,.7,Gr,0,1.6,-.08);for(const z of[-.25,-.08,.09])bx(.6,.04,.04,Gd,0,1.63,z);// teto em grade
+      const wheels=[];for(const[x,z,r]of[[-.36,.3,.18],[.36,.3,.18],[-.36,-.38,.15],[.36,-.38,.15]]){const g=new THREE.Group();g.position.set(x,r,z);root.add(g);
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.15,18),K);t.rotation.z=Math.PI/2;g.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,.16,10),Hub);h.rotation.z=Math.PI/2;g.add(h);
+        for(let i=0;i<4;i++){const n=new THREE.Mesh(new THREE.BoxGeometry(.165,.03,r*1.9),K);n.rotation.x=i*Math.PI/4;g.add(n)}/* garras do pneu (mostram o giro) */wheels.push(g)}
+      for(const x of[-.22,.22])bx(.07,1.7,.08,Y,x,.87,.5);bx(.5,.07,.08,Y,0,1.71,.5);// torre
+      bx(.05,.08,.05,Lt,-.28,.98,.25);bx(.05,.08,.05,Lt,.28,.98,.25);// faróis
+      const car=new THREE.Group();car.position.set(0,.05,0);root.add(car);
+      bx(.52,.32,.04,Gd,0,.17,.57,car);for(const x of[-.2,0,.2])bx(.03,.36,.03,Gr,x,.5,.57,car);bx(.52,.03,.03,Gr,0,.68,.57,car);// carro e grade de apoio
+      for(const x of[-.15,.15]){bx(.07,.035,.62,Gr,x,.02,.88,car)}
+      const load=new THREE.Group();car.add(load);bx(.5,.07,.5,Wl,0,.07,.88,load);for(const x of[-.18,0,.18])bx(.08,.05,.5,Wd,x,.02,.88,load);
+      bx(.42,.4,.42,Wd,0,.31,.88,load);bx(.43,.04,.43,Wl,0,.5,.88,load);{const d1=bx(.44,.04,.02,Wl,0,.31,1.1,load);d1.rotation.z=.75}
+      let A=null;if(op){A=makePerson(op);A.o.position.set(0,.14,-.12);A.o.scale.setScalar(.82);root.add(A.o);setMode(A,'Sit',1)}
+      root.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
+      return{o:root,wheels,car,load,op:A};
+    };
     G3.prop=(name,target,axis)=>{const g=G3.models[name];if(!g)return null;const o=g.scene.clone(true);o.traverse(m=>{if(m.isMesh)m.frustumCulled=false});const wrap=new THREE.Group();wrap.userData.k=name;wrap.add(o);fit(o,target,axis);return wrap};
     G3.truck=G3.prop('delivery_van',3.2,'len')||G3.prop('truck',3.1,'len');
     try{G3.truck.traverse(m=>{if(m.isMesh&&m.material&&m.material.map&&!m.material._rec){const cv2=texCanvas(m.material.map),c2=cv2.getContext('2d');const im=c2.getImageData(0,0,cv2.width,cv2.height),d=im.data;

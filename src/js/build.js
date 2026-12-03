@@ -118,40 +118,45 @@ function rotateFurn(id){
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
 const AX={x0:2,x1:15.4,y0:UH+10.6,y1:UH+15.6};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
-const FORK={x:ANX_DOOR-.4,y:UH+10.6,ph:'idle',wp:[],carry:false,dir:0};
+const FORK={x:ANX_DOOR-.4,y:UH+11.8,rot:Math.PI,lift:.05,want:.05,ph:'idle',path:null,ps:0,carry:false,wait:0,spin:0,lvl:.12};
+/* rota suave (quinas arredondadas) entre pontos */
+function forkGo(pts){FORK.path=roundPath([{x:FORK.x,y:FORK.y},...pts],.55);FORK.pl=pathLen(FORK.path);FORK.ps=0}
 function stepFork(dt){
-  const{x0,y0}=AX,F=FORK,door={x:ANX_DOOR,y:y0+.45},aisles=[y0+1.55,y0+3.15];
-  if(!F.wp.length){
-    if(F.ph==='toShelf'){F.carry=false;F.ph='back';F.wp=[{x:F.x,y:F.y},{x:ANX_DOOR,y:F.y},{x:ANX_DOOR,y:y0+1.0}]}
-    else if(F.ph==='toPile'){if(ANXPILE>0){ANXPILE--;F.carry=true;const ay=aisles[Math.floor(Math.random()*2)],sx=x0+.7+[0,1,2,4,5][Math.floor(Math.random()*5)]*2.1+.9;F.ph='toShelf';F.wp=[{x:ANX_DOOR,y:ay},{x:sx,y:ay}]}else{F.ph='idle'}}
-    else if(ANXPILE>0){F.ph='toPile';F.wp=[{x:ANX_DOOR,y:F.y},door]}
-    else F.ph='idle';
+  const{x0,y0}=AX,F=FORK,aisles=[y0+1.8,y0+3.4],doorP={x:ANX_DOOR,y:y0+1.45};
+  // garfos: sobem/descem suavemente até a altura pedida
+  F.lift+=(F.want-F.lift)*Math.min(1,dt*2.2);const liftOk=Math.abs(F.want-F.lift)<.02;
+  if(F.path){const sp=1.5*dt;F.ps=Math.min(F.pl,F.ps+sp);const p=ptAt(F.path,F.ps),q=ptAt(F.path,Math.min(F.pl,F.ps+.25));
+    const mv=Math.hypot(p.x-F.x,p.y-F.y);F.spin+=mv/.17*(F.rev?-1:1);F.x=p.x;F.y=p.y;
+    if(Math.hypot(q.x-p.x,q.y-p.y)>.01){let want=Math.atan2(q.x-p.x,q.y-p.y);if(F.rev)want+=Math.PI;let d=want-F.rot;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;F.rot+=d*Math.min(1,dt*6)}
+    if(F.ps>=F.pl-.001){F.path=null;F.rev=false}return}
+  if(F.wait>0){F.wait-=dt;return}
+  switch(F.ph){
+    case'idle':if(ANXPILE>0){F.ph='toPile';F.want=.05;forkGo([{x:ANX_DOOR,y:aisles[0]},doorP])}break;
+    case'toPile':// garfos no chão, encaixa no palete e levanta um pouco
+      F.ph='pick';F.want=.02;F.wait=.4;break;
+    case'pick':if(!liftOk)break;if(ANXPILE>0){ANXPILE--;F.carry=true}F.want=.22;F.ph='lifted';F.wait=.35;break;
+    case'lifted':if(!liftOk)break;F.ph='backout';F.rev=true;forkGo([{x:ANX_DOOR,y:y0+2.6}]);break;
+    case'backout':{const row=Math.floor(Math.random()*2),ay=aisles[row],side=Math.random()<.5?-1:1,slot=[0,1,2,4,5][Math.floor(Math.random()*5)],sx=x0+.7+slot*2.1+.92;
+      F.lvl=Math.random()<.5?.15:.75;F.face=side;F.ph='toShelf';forkGo([{x:ANX_DOOR,y:ay},{x:sx,y:ay}]);break}
+    case'toShelf':{// vira devagar para a prateleira
+      const goal=F.face<0?Math.PI:0;let d=goal-F.rot;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;F.rot+=d*Math.min(1,dt*3);F.spin+=Math.sign(d)*dt*2;
+      if(Math.abs(d)<.03){F.rot=goal;F.want=F.lvl+.1;F.ph='raise'}break}
+    case'raise':if(!liftOk)break;F.ph='place';F.want=F.lvl;F.wait=.3;break;
+    case'place':if(!liftOk)break;F.carry=false;F.ph='lower';F.want=.05;F.wait=.25;break;
+    case'lower':if(!liftOk)break;F.ph='back';forkGo([{x:F.x+(F.x>ANX_DOOR?-.3:.3),y:F.y},{x:ANX_DOOR,y:F.y},{x:ANX_DOOR,y:y0+2.6}]);break;
+    case'back':F.ph='idle';break;
   }
-  let d=1.8*dt;while(d>0&&F.wp.length){const p=F.wp[0],dx=p.x-F.x,dy=p.y-F.y,L=Math.hypot(dx,dy);if(L>.01)F.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);if(L<=d){F.x=p.x;F.y=p.y;F.wp.shift();d-=L}else{F.x+=dx/L*d;F.y+=dy/L*d;d=0}}
+}
+let FORK3=null;
+function drawFork(t){
+  const F=FORK;if(!(G3.ok&&G3.makeForklift))return;
+  if(!FORK3)FORK3=G3.makeForklift(FORK_OP);
+  FORK3.car.position.y=F.lift;FORK3.load.visible=F.carry;for(const w of FORK3.wheels)w.rotation.x=F.spin;
+  if(FORK3.op){setMode(FORK3.op,'Sit',1);animatePerson(FORK3.op,FRAME_DT)}
+  shadowQ(F.x-.45,F.y-.5,.9,1,.25);g3Draw(FORK3.o,F.x,F.y,0,1.3,1.7,F.rot);
 }
 /* operador da empilhadeira: igual aos funcionários, mas de capacete */
 const FORK_OP={id:'fork-op',name:'Operador',fem:false,hs:'curto',skin:'#c98d68',hair:'#2b1d16',vest:true,helmet:true};
-/* empilhadeira desenhada virada para +x e girada para a direção em que anda */
-function drawFork(t){
-  const F=FORK,r=F.dir,c={x:F.x,y:F.y},lift=F.carry?.22+.05*Math.sin(t/300):.04;
-  const Y='#f2b705',Yt='#ffd23f',K='#24272c',G='#6b7280';
-  const body=()=>{
-    for(const[wx,wy]of[[-.42,-.34],[-.42,.26],[.22,-.34],[.22,.26]])box(c.x+wx,c.y+wy,0,.24,.08,.24,K);
-    box(c.x-.5,c.y-.28,.1,.92,.56,.3,Y,Yt);// chassi
-    box(c.x-.56,c.y-.28,.1,.2,.56,.5,'#d99a00','#f2b705');// contrapeso
-    box(c.x-.3,c.y-.15,.4,.24,.3,.08,K);box(c.x-.36,c.y-.15,.4,.07,.3,.32,K);// banco
-    box(c.x+.1,c.y-.1,.4,.08,.2,.22,K);// painel
-  };
-  const op=()=>{if(!(G3.ok&&G3.makeWorker))return;const A=g3Actor(FORK_OP);A.carry=false;G3.play(A,'Sit',1);
-    const R0=ROT,p=R0?rotAbout(R0.c,R0.r,{x:c.x-.18,y:c.y}):{x:c.x-.18,y:c.y},d=R0?rotN(1,0):{x:1,y:0};turnTo(A,Math.atan2(d.x,d.y));ROT=null;g3Draw(A.o,p.x,p.y,.18,.85,1.0,A.rot);ROT=R0};
-  const roof=()=>{for(const[px,py]of[[-.42,-.26],[-.42,.22],[.16,-.26],[.16,.22]])box(c.x+px,c.y+py,.4,.05,.05,.88,K);box(c.x-.45,c.y-.28,1.26,.66,.56,.05,'#2f3339')};
-  const mast=()=>{for(const my of[-.22,.17])box(c.x+.42,c.y+my,.05,.07,.05,1.35,G);box(c.x+.44,c.y-.24,lift+.05,.06,.48,.22,'#3a3f47');
-    for(const fy of[-.17,.11])box(c.x+.5,c.y+fy,lift,.42,.06,.04,'#9aa3ad');
-    if(F.carry){box(c.x+.52,c.y-.2,lift+.04,.4,.4,.3,'#b89466','#c9a879');faceY(c.x+.62,c.y+.2,lift+.14,.2,.1,'#9a7a50')}};
-  ROT={c,r};
-  try{const front=r===0||r===1;/* virada para a câmera: frente por último */
-    if(front){body();op();roof();mast()}else{mast();body();op();roof()}}finally{ROT=null}
-}
 
 function drawAnnex(t){
   const{x0,x1,y0,y1}=AX;
@@ -169,11 +174,12 @@ function drawAnnex(t){
   faceText('DEPÓSITO BYTE-MADE',(x0+ANX_DOOR-.5)/2,y0,.55,.3,'#ffffffdd','Y',900);
   // prateleiras finas (como a estante da oficina); caixas conforme o estoque guardado aqui
   const over=Math.max(0,stockTotal()-(capacity()-ANNEX_CAP)),fill=Math.min(1,over/ANNEX_CAP),rows=[y0+.7,y0+2.3,y0+3.9],per=6,slots=rows.length*(per-1)*4;let shown=Math.round(fill*slots),k=0;
-  for(const ry of rows){for(let i=0;i<per;i++){if(i===3)continue;/* corredor da porta */const sx=x0+.7+i*2.1;
+  let forkDone=false;const dt0=Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0);stepFork(dt0);
+  for(const ry of rows){if(!forkDone&&FORK.y<ry+.3){drawFork(t);forkDone=true}for(let i=0;i<per;i++){if(i===3)continue;/* corredor da porta */const sx=x0+.7+i*2.1;
     for(const dx of[0,1.78])for(const dy of[0,.52])box(sx+dx,ry+dy,0,.07,.07,1.35,'#2f5f9e');
     for(const z of[.12,.72])box(sx,ry,z+.0,1.85,.6,.05,'#e8742c');
     for(const z of[.17,.77])for(const bx of[.12,.95])if(k++<shown){box(sx+bx,ry+.1,z,.72,.42,.38,'#b89466','#c9a879')}}}
   // caixas que o caminhão deixou na porta, esperando a empilhadeira
   for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
-  stepFork(Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0));drawFork(t);
+  if(!forkDone)drawFork(t);
 }
