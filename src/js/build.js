@@ -116,7 +116,7 @@ function rotateFurn(id){
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
-const AX={x0:2,x1:15.4,y0:UH+10.3,y1:UH+15.3};
+const AX={x0:2,x1:15.4,y0:UH+10.6,y1:UH+15.6};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
 const FORK={x:ANX_DOOR-.4,y:UH+10.6,ph:'idle',wp:[],carry:false,dir:0};
 function stepFork(dt){
@@ -129,10 +129,29 @@ function stepFork(dt){
   }
   let d=1.8*dt;while(d>0&&F.wp.length){const p=F.wp[0],dx=p.x-F.x,dy=p.y-F.y,L=Math.hypot(dx,dy);if(L>.01)F.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);if(L<=d){F.x=p.x;F.y=p.y;F.wp.shift();d-=L}else{F.x+=dx/L*d;F.y+=dy/L*d;d=0}}
 }
-function drawFork(){const F=FORK,hz=F.dir%2===0,w=hz?.75:.5,h=hz?.5:.75;
-  box(F.x-w/2,F.y-h/2,0,w,h,.35,'#f2a541','#ffc061');box(F.x-.18,F.y-.18,.35,.36,.36,.38,'#1f2433');
-  const fx=F.x+[.42,0,-.42,0][F.dir],fy=F.y+[0,.42,0,-.42][F.dir];box(fx-.04,fy-.04,0,.08,.08,.95,'#3a3f47');
-  if(F.carry)box(fx-.18,fy-.18,.25,.36,.36,.3,'#b89466','#c9a879')}
+/* operador da empilhadeira: igual aos funcionários, mas de capacete */
+const FORK_OP={id:'fork-op',name:'Operador',fem:false,hs:'curto',skin:'#c98d68',hair:'#2b1d16',vest:true,helmet:true};
+/* empilhadeira desenhada virada para +x e girada para a direção em que anda */
+function drawFork(t){
+  const F=FORK,r=F.dir,c={x:F.x,y:F.y},lift=F.carry?.22+.05*Math.sin(t/300):.04;
+  const Y='#f2b705',Yt='#ffd23f',K='#24272c',G='#6b7280';
+  const body=()=>{
+    for(const[wx,wy]of[[-.42,-.34],[-.42,.26],[.22,-.34],[.22,.26]])box(c.x+wx,c.y+wy,0,.24,.08,.24,K);
+    box(c.x-.5,c.y-.28,.1,.92,.56,.3,Y,Yt);// chassi
+    box(c.x-.56,c.y-.28,.1,.2,.56,.5,'#d99a00','#f2b705');// contrapeso
+    box(c.x-.3,c.y-.15,.4,.24,.3,.08,K);box(c.x-.36,c.y-.15,.4,.07,.3,.32,K);// banco
+    box(c.x+.1,c.y-.1,.4,.08,.2,.22,K);// painel
+  };
+  const op=()=>{if(!(G3.ok&&G3.makeWorker))return;const A=g3Actor(FORK_OP);A.carry=false;G3.play(A,'Sit',1);
+    const R0=ROT,p=R0?rotAbout(R0.c,R0.r,{x:c.x-.18,y:c.y}):{x:c.x-.18,y:c.y},d=R0?rotN(1,0):{x:1,y:0};turnTo(A,Math.atan2(d.x,d.y));ROT=null;g3Draw(A.o,p.x,p.y,.18,.85,1.0,A.rot);ROT=R0};
+  const roof=()=>{for(const[px,py]of[[-.42,-.26],[-.42,.22],[.16,-.26],[.16,.22]])box(c.x+px,c.y+py,.4,.05,.05,.88,K);box(c.x-.45,c.y-.28,1.26,.66,.56,.05,'#2f3339')};
+  const mast=()=>{for(const my of[-.22,.17])box(c.x+.42,c.y+my,.05,.07,.05,1.35,G);box(c.x+.44,c.y-.24,lift+.05,.06,.48,.22,'#3a3f47');
+    for(const fy of[-.17,.11])box(c.x+.5,c.y+fy,lift,.42,.06,.04,'#9aa3ad');
+    if(F.carry){box(c.x+.52,c.y-.2,lift+.04,.4,.4,.3,'#b89466','#c9a879');faceY(c.x+.62,c.y+.2,lift+.14,.2,.1,'#9a7a50')}};
+  ROT={c,r};
+  try{const front=r===0||r===1;/* virada para a câmera: frente por último */
+    if(front){body();op();roof();mast()}else{mast();body();op();roof()}}finally{ROT=null}
+}
 
 function drawAnnex(t){
   const{x0,x1,y0,y1}=AX;
@@ -158,5 +177,5 @@ function drawAnnex(t){
     for(const z of[.17,.77])for(const bx of[.12,.95])if(k++<shown){box(sx+bx,ry+.1,z,.72,.42,.38,'#b89466','#c9a879')}}}
   // caixas que o caminhão deixou na porta, esperando a empilhadeira
   for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
-  stepFork(Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0));drawFork();
+  stepFork(Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0));drawFork(t);
 }

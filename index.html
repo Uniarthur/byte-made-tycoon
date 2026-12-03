@@ -1848,6 +1848,8 @@ function buildPeople(THREE){
     head.add(B(.1,.02,.01,mat('#8a4a3c'),0,.11,.195));
     if(fem){head.add(B(.06,.035,.01,mat('#e89a8a'),-.13,.17,.192));head.add(B(.06,.035,.01,mat('#e89a8a'),.13,.17,.192))}
     hair(head,w.hs,w.hair,fem);
+    if(w.helmet){// capacete de segurança amarelo com aba e faixa refletiva
+      const Y=mat('#f2c230'),Yd=mat('#d9a514');head.add(B(.46,.17,.44,Y,0,.47,0));head.add(B(.38,.08,.36,Y,0,.58,0));head.add(B(.5,.03,.5,Yd,0,.39,.03));head.add(B(.08,.2,.46,Yd,0,.5,0));head.add(B(.47,.035,.45,mat('#e8ecef'),0,.43,0))}
     // braços
     const arm=(s)=>{const sh=G(torso,s*shx,.46,0);sh.add(B(.13,.27,.14,uni,0,-.12,0));const el=G(sh,0,-.25,0);el.add(B(.12,.2,.13,uni,0,-.09,0));el.add(B(.125,.045,.135,navy,0,-.19,0));el.add(B(.1,.1,.11,sk,0,-.25,0));return{sh,el}};
     const L=arm(-1),Rr=arm(1);rig.shL=L.sh;rig.elL=L.el;rig.shR=Rr.sh;rig.elR=Rr.el;
@@ -2152,10 +2154,10 @@ function drawGround(t,v){
   floorQ(-40,ROAD0+3.33,UW+80,.05,'#d8c35a');floorQ(-40,ROAD0+3.45,UW+80,.05,'#d8c35a');
   for(let i=0;i<80;i++){const x=-6+hsh(i,3)*30,y=ROAD0+.1+hsh(i,7)*4.85;floorQ(x,y,.5,.05,'#36393d')}
   // recuo de asfalto do outro lado da rua, para o caminhão encostar na doca do depósito
-  {const yA=ROAD0+5.0,yB=ROAD0+6.45,a0=ANX_REAR-6.2,a1=ANX_REAR+3.6,b0=ANX_REAR-4.6,b1=ANX_REAR+1.9;
+  {const yA=ROAD0+5.0,yB=ROAD0+6.75,a0=ANX_REAR-6.2,a1=ANX_REAR+3.6,b0=ANX_REAR-4.6,b1=ANX_REAR+1.9;
     poly([P(a0,yA),P(a1,yA),P(b1,yB),P(b0,yB)],'#3f4247');
     ctx.strokeStyle='#c9c5ba';ctx.lineWidth=.06;ctx.beginPath();[[a0,ROAD0+5.08],[b0,yB],[b1,yB],[a1,ROAD0+5.08]].forEach(([x,y],i)=>{const[p,q]=P(x,y);i?ctx.lineTo(p,q):ctx.moveTo(p,q)});ctx.stroke();
-    box(b0,yB,0,b1-b0,.12,.08,'#b9b5aa','#d6d2c6')}
+    box(b0,yB,0,b1-b0,.12,.08,'#b9b5aa','#d6d2c6');for(let x=a0+.6;x<a1-.6;x+=.8)floorQ(x,ROAD0+5.06,.45,.06,'#e8e6dfcc')/* borda da rua continua tracejada na boca do recuo */}
   drawMedian();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
@@ -2583,7 +2585,7 @@ function liveryOf(kind,client){
 /* geometria da rua (de cima para baixo):
    via de carga UH+.25..2.45 (vaga encostada CURB e faixa de passagem THRU) · canteiro 2.45..2.85 ·
    rua: faixa dos caminhões 2.85..4.55 · carros 4.55..6.25 e 6.25..7.95 */
-const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAYY=ROAD0+5.75;
+const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAYY=ROAD0+6.05;
 /* doca do depósito (do outro lado da rua): o caminhão da casa para virado para a esquerda; a traseira fica à direita */
 const ANX_DOOR=9.9,ANX_REAR=ANX_DOOR-1.3;let ANXPILE=0,shuttleT=30;
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
@@ -2651,7 +2653,7 @@ function stepTrucks(t){
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
-const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:UH+10.65}],.6);
+const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:UH+10.95}],.6);
 function drawRamp(v){
   if(v.ct<=.2)return;const an=v.ph==='astop',RAMP_R=an?ARAMP:RAMPS[Math.max(0,v.dockI)];
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;
@@ -2794,7 +2796,7 @@ function rotateFurn(id){
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
-const AX={x0:2,x1:15.4,y0:UH+10.3,y1:UH+15.3};
+const AX={x0:2,x1:15.4,y0:UH+10.6,y1:UH+15.6};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
 const FORK={x:ANX_DOOR-.4,y:UH+10.6,ph:'idle',wp:[],carry:false,dir:0};
 function stepFork(dt){
@@ -2807,10 +2809,29 @@ function stepFork(dt){
   }
   let d=1.8*dt;while(d>0&&F.wp.length){const p=F.wp[0],dx=p.x-F.x,dy=p.y-F.y,L=Math.hypot(dx,dy);if(L>.01)F.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);if(L<=d){F.x=p.x;F.y=p.y;F.wp.shift();d-=L}else{F.x+=dx/L*d;F.y+=dy/L*d;d=0}}
 }
-function drawFork(){const F=FORK,hz=F.dir%2===0,w=hz?.75:.5,h=hz?.5:.75;
-  box(F.x-w/2,F.y-h/2,0,w,h,.35,'#f2a541','#ffc061');box(F.x-.18,F.y-.18,.35,.36,.36,.38,'#1f2433');
-  const fx=F.x+[.42,0,-.42,0][F.dir],fy=F.y+[0,.42,0,-.42][F.dir];box(fx-.04,fy-.04,0,.08,.08,.95,'#3a3f47');
-  if(F.carry)box(fx-.18,fy-.18,.25,.36,.36,.3,'#b89466','#c9a879')}
+/* operador da empilhadeira: igual aos funcionários, mas de capacete */
+const FORK_OP={id:'fork-op',name:'Operador',fem:false,hs:'curto',skin:'#c98d68',hair:'#2b1d16',vest:true,helmet:true};
+/* empilhadeira desenhada virada para +x e girada para a direção em que anda */
+function drawFork(t){
+  const F=FORK,r=F.dir,c={x:F.x,y:F.y},lift=F.carry?.22+.05*Math.sin(t/300):.04;
+  const Y='#f2b705',Yt='#ffd23f',K='#24272c',G='#6b7280';
+  const body=()=>{
+    for(const[wx,wy]of[[-.42,-.34],[-.42,.26],[.22,-.34],[.22,.26]])box(c.x+wx,c.y+wy,0,.24,.08,.24,K);
+    box(c.x-.5,c.y-.28,.1,.92,.56,.3,Y,Yt);// chassi
+    box(c.x-.56,c.y-.28,.1,.2,.56,.5,'#d99a00','#f2b705');// contrapeso
+    box(c.x-.3,c.y-.15,.4,.24,.3,.08,K);box(c.x-.36,c.y-.15,.4,.07,.3,.32,K);// banco
+    box(c.x+.1,c.y-.1,.4,.08,.2,.22,K);// painel
+  };
+  const op=()=>{if(!(G3.ok&&G3.makeWorker))return;const A=g3Actor(FORK_OP);A.carry=false;G3.play(A,'Sit',1);
+    const R0=ROT,p=R0?rotAbout(R0.c,R0.r,{x:c.x-.18,y:c.y}):{x:c.x-.18,y:c.y},d=R0?rotN(1,0):{x:1,y:0};turnTo(A,Math.atan2(d.x,d.y));ROT=null;g3Draw(A.o,p.x,p.y,.18,.85,1.0,A.rot);ROT=R0};
+  const roof=()=>{for(const[px,py]of[[-.42,-.26],[-.42,.22],[.16,-.26],[.16,.22]])box(c.x+px,c.y+py,.4,.05,.05,.88,K);box(c.x-.45,c.y-.28,1.26,.66,.56,.05,'#2f3339')};
+  const mast=()=>{for(const my of[-.22,.17])box(c.x+.42,c.y+my,.05,.07,.05,1.35,G);box(c.x+.44,c.y-.24,lift+.05,.06,.48,.22,'#3a3f47');
+    for(const fy of[-.17,.11])box(c.x+.5,c.y+fy,lift,.42,.06,.04,'#9aa3ad');
+    if(F.carry){box(c.x+.52,c.y-.2,lift+.04,.4,.4,.3,'#b89466','#c9a879');faceY(c.x+.62,c.y+.2,lift+.14,.2,.1,'#9a7a50')}};
+  ROT={c,r};
+  try{const front=r===0||r===1;/* virada para a câmera: frente por último */
+    if(front){body();op();roof();mast()}else{mast();body();op();roof()}}finally{ROT=null}
+}
 
 function drawAnnex(t){
   const{x0,x1,y0,y1}=AX;
@@ -2836,7 +2857,7 @@ function drawAnnex(t){
     for(const z of[.17,.77])for(const bx of[.12,.95])if(k++<shown){box(sx+bx,ry+.1,z,.72,.42,.38,'#b89466','#c9a879')}}}
   // caixas que o caminhão deixou na porta, esperando a empilhadeira
   for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
-  stepFork(Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0));drawFork();
+  stepFork(Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0));drawFork(t);
 }
 
 /* ---------- som e música ---------- */

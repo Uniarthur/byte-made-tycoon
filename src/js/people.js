@@ -48,6 +48,8 @@ function buildPeople(THREE){
     head.add(B(.1,.02,.01,mat('#8a4a3c'),0,.11,.195));
     if(fem){head.add(B(.06,.035,.01,mat('#e89a8a'),-.13,.17,.192));head.add(B(.06,.035,.01,mat('#e89a8a'),.13,.17,.192))}
     hair(head,w.hs,w.hair,fem);
+    if(w.helmet){// capacete de segurança amarelo com aba e faixa refletiva
+      const Y=mat('#f2c230'),Yd=mat('#d9a514');head.add(B(.46,.17,.44,Y,0,.47,0));head.add(B(.38,.08,.36,Y,0,.58,0));head.add(B(.5,.03,.5,Yd,0,.39,.03));head.add(B(.08,.2,.46,Yd,0,.5,0));head.add(B(.47,.035,.45,mat('#e8ecef'),0,.43,0))}
     // braços
     const arm=(s)=>{const sh=G(torso,s*shx,.46,0);sh.add(B(.13,.27,.14,uni,0,-.12,0));const el=G(sh,0,-.25,0);el.add(B(.12,.2,.13,uni,0,-.09,0));el.add(B(.125,.045,.135,navy,0,-.19,0));el.add(B(.1,.1,.11,sk,0,-.25,0));return{sh,el}};
     const L=arm(-1),Rr=arm(1);rig.shL=L.sh;rig.elL=L.el;rig.shR=Rr.sh;rig.elR=Rr.el;
