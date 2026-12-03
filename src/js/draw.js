@@ -122,7 +122,7 @@ function drawGround(t,v){
   for(let i=0;i<DOCKX.length;i++){const own=i<nDocks(),x0=DOCKX[i]-.2,w=3.6,c=own?'#e2b93b':'#e8e6df55';
     if(own)floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,c));
     faceText(own?(i?`DOCA ${i+1}`:'CARGA E DESCARGA'):'EXPANDA PARA ABRIR',x0+w/2,UH+.9,0,.2,own?'#e2b93bcc':'#e8e6df66','F',900)}
-  for(const x of [1.2,(DOCKX[0]+DOCKX[1])/2+1.5,(DOCKX[1]+DOCKX[2])/2+1.5]){const[a,b]=P(x,THRU,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,THRU-.04,.75,.08,'#e8e6df99')}
+  for(const x of [-4.5,1.2,(DOCKX[0]+DOCKX[1])/2+1.5,(DOCKX[1]+DOCKX[2])/2+1.5]){const[a,b]=P(x,THRU,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,THRU-.04,.75,.08,'#e8e6df99')}
   // rua com três faixas de 1,7: caminhões, depois carros (um sentido em cada)
   floorQ(-40,ROAD0,UW+80,5.1,'#3f4247');floorQ(-40,ROAD0,UW+80,.06,'#c9c5ba');floorQ(-40,ROAD0+5.04,UW+80,.08,'#c9c5ba');
   for(let x=-40;x<UW+40;x+=1.6)floorQ(x,ROAD0+1.67,.8,.06,'#e8e6dfcc');
@@ -195,7 +195,7 @@ function drawTruck2D(X,Y){
   box(cx+.5,y+.9,1.05,.05,.1,.2,'#14171c');
   for(const wx of [x+.32,x+.62,cx+.58]){const[a,b]=P(wx,y+.95,.22);E(a,b,.2,.22,'#141518');E(a,b,.1,.11,'#9aa0a8');E(a,b,.04,.04,'#55595f')}
 }
-const LAMPS=[-6.5,1.5,6.5,11.5,16.5,26.5];
+const LAMPS=[-14.5,-4.5,1.5,6.5,11.5,16.5,26.5];
 function drawLamp(x,y,on){const[a,b]=P(x,y,0);R(a-.06,b-2.6,.12,2.6,.03,'#4a4f57');R(a-.06,b-2.64,.55,.09,.03,'#4a4f57');R(a+.32,b-2.62,.26,.1,.03,'#2e3238');E(a+.45,b-2.5,.12,.04,on?'#fff3c4':'#c9c5ba')}
 function drawFloor(t){
   const open=ZONES[S.zone].x1;
