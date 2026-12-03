@@ -438,7 +438,7 @@ function draw(t){
   drawFrontWalls();
   // frente: caminhão, postes, árvores da frente, carro
   const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=h>=20||h<5?.45:h>=18.5||h<6.5?.22:0;if(off)night=Math.max(night,.3);
-  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:dockDoor(Math.max(0,v.dockI))+UH,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+ROAD0-.2,f:()=>drawLamp(x,ROAD0-.2,night>0)});
+  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.x+v.y+.8,f:()=>drawVehicle(v,t)});if(v.ph==='stop')front.push({k:dockDoor(Math.max(0,v.dockI))+UH,f:()=>drawRamp(v)});if(v.ph==='astop')front.push({k:ANX_DOOR+UH+9,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+ROAD0-.2,f:()=>drawLamp(x,ROAD0-.2,night>0)});
   TREES.filter(([x,y])=>!(y<0||x<0)).forEach(([x,y,k])=>front.push({k:x+y,f:()=>tree(x,y,k)}));
   front.push({k:ROAD0+2.5+60,f:()=>drawCar(t)});front.push({k:ROAD0+4.2+60,f:()=>drawCar2(t)});if(S)front.push({k:UH+30,f:()=>drawAnnex(t)});
   front.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
