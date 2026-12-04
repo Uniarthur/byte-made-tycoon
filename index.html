@@ -408,7 +408,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   .hud.tc{top:auto;bottom:104px;z-index:5}
   #app:has(.drawer.open) .hud.tc{display:none}
   .drawer{top:88px;bottom:100px}
-  #app:has(#evbar:not(:empty)) .drawer{top:124px}
+  #app:has(#evbar:not(:empty)) .drawer:not(.mini):not([data-tab="build"]){top:124px}/* o Construir e a tira de colocar móveis ficam presos embaixo: não descem junto com a barra de avisos */
   .toasts{bottom:178px}
   .ev .evd{display:none}
 }
