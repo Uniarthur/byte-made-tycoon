@@ -128,7 +128,7 @@ function demoState(){G3.actors.clear();fig.classList.add('demo');/* #app.demo es
   const put=(t,x,y)=>canPlace(t,x,y).ok?newFurn(t,x,y):null;   // se algum ponto não couber, só pula
   for(const[t,x,y]of DEMO_LAYOUT)put(t,x,y);
   DEMO_DESKS.forEach(([x,y,task,who],i)=>{const d=put('desk',x,y);if(!d)return;
-    const w=addWorker(d.id,who===2);w.task=task;w.lvl=who===2?0:i%3;
+    const w=addWorker(d.id,who===2);w.task=task;w.auto=false;w.lvl=who===2?0:i%3;
     if(who)w.belt={tier:who,acc:Array(BELTS[who].slots).fill(null),jam:false,in:[],out:[],ph:Math.random()*4}});
   demoUpkeep();relayout();
 }

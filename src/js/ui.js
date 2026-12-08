@@ -55,7 +55,7 @@ function closeDrawer(){drawerOpen=false;exitBuild();$('drawer').classList.remove
 function ui(){header();renderOrders();if(drawerOpen)renderPane();refresh()}
 function hourly(){header();renderOrders();if(drawerOpen&&S.tab==='est')renderPane();refresh()}
 function teamHTML(){
-  const opts=w=>`<option value="">${w.machine?'Desligada':'Nada (folga)'}</option>`+[...S.un].map(k=>`<option value="${k}" ${w.task===k?'selected':''}>${ITEMS[k].n} (${Object.keys(RECIPES[k].in).map(i=>ITEMS[i].n).join(' + ')})</option>`).join('');
+  const opts=w=>`<option value="auto" ${w.auto?'selected':''}>Automático (segue os pedidos)</option><option value="" ${!w.auto&&!w.task?'selected':''}>${w.machine?'Desligada':'Nada (folga)'}</option>`+[...S.un].map(k=>`<option value="${k}" ${!w.auto&&w.task===k?'selected':''}>${ITEMS[k].n} (${Object.keys(RECIPES[k].in).map(i=>ITEMS[i].n).join(' + ')})</option>`).join('');
   const html=S.workers.map(w=>{const nx=LV[w.lvl+1],T=TRAITS[w.trait];
     return`<div class="card${S.sel===w.id?' sel':''}${w.machine?' mach':''}" data-w="${w.id}">
     <div class="who">${w.machine?'<div class="av robo"><i></i></div>':`<div class="av" style="background:${w.skin}"><i style="background:${w.hair}"></i></div>`}
@@ -74,11 +74,11 @@ function renderTeam(){if(drawerOpen&&S.tab==='team')renderPane()}
 function renderSide(){renderOrders();if(drawerOpen)renderPane()}
 /* pedidos numa lista só: em produção em cima (prontos primeiro), novos embaixo; cada seção recolhe */
 function renderOrders(){
-  const ready=S.active.filter(o=>countQ(o.item,o.minQ)>=o.qty).length,col=S.ocol||(S.ocol={});
+  const al=allot(),ready=S.active.filter(o=>(al.get(o.id)||0)>=o.qty).length,col=S.ocol||(S.ocol={});
   $('otabs').innerHTML=`<button data-ojump="act" title="Ir para Em produção">Em produção <em>${S.active.length}</em>${ready?`<em class="ok" title="${ready} pronto${ready>1?'s':''} para entregar">✓ ${ready}</em>`:''}</button><button data-ojump="new">Novos ${S.offers.length?`<em>${S.offers.length}</em>`:'0'}</button>`;
   const Rv=S.rival||{rep:0},ahead=Rv.rep>S.rep+.05;
   const rival=S.demo?'':`<div class="rival sm${ahead?' bad':''}" title="${ahead?'Eles estão na frente e roubam pedidos. Entregue no prazo!':'Você está na frente: os clientes preferem você.'}"><span><b>TechNova</b> ★${Rv.rep.toFixed(1)}</span><span class="vs">${ahead?'na frente':'atrás'}</span><span><b>Você</b> ★${S.rep.toFixed(1)}</span></div>`;
-  const act=[...S.active].sort((a,b)=>{const ra=countQ(a.item,a.minQ)>=a.qty,rb=countQ(b.item,b.minQ)>=b.qty;return rb-ra||a.left-b.left});
+  const act=[...S.active].sort((a,b)=>{const ra=(al.get(a.id)||0)>=a.qty,rb=(al.get(b.id)||0)>=b.qty;return rb-ra||a.left-b.left});
   const ctr=(S.contracts||[]).map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>Contrato: ${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join('');
   const sec=(k,t,n,body)=>`<div class="osec${col[k]?' shut':''}" id="osec-${k}"><button class="osh" data-ocol="${k}"><span>${t}</span><em>${n}</em><i>${col[k]?'▸':'▾'}</i></button>${col[k]?'':body}</div>`;
   $('ordersBody').innerHTML=rival
@@ -87,7 +87,7 @@ function renderOrders(){
 }
 /* cartão compacto de pedido aceito: barra de progresso, prazo e Entregar */
 function activeCard(o){
-  const have=countQ(o.item,o.minQ),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
+  const have=haveOf(o),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
   const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   return`<div class="tk act${ok?' ready':''}${o.contra?' dark':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}<span class="cl">${esc(o.client)}</span><span class="dl ${o.left<8?'late':''}">${o.left}h</span></div>
     <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
@@ -108,7 +108,7 @@ function accCard(a,btns=''){const A=ACC[a.type];
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
   const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
-  const meta=active?`Tem <b data-have="${o.id}">${countQ(o.item,o.minQ)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
+  const meta=active?`Tem <b data-have="${o.id}">${haveOf(o)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
     :`<b>${o.qty} un</b> · prazo <b>${o.dl}h</b> · paga <b>${fmt(o.pay)}</b> · some em ${o.exp}h`;
   const btns=active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`;
   return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
@@ -165,8 +165,9 @@ function refresh(){
     c.querySelector('[data-belt]').innerHTML=w.belt?`Esteira <b style="color:${BELTS[w.belt.tier].c}">${BELTS[w.belt.tier].n}</b> ${w.belt.acc.map(a=>`<i class="sl" style="background:${a?RAR[a.rar].c:'transparent'}"></i>`).join('')}`:'Sem esteira';
     const fx=c.querySelector('.fix'),need=(w.belt&&w.belt.jam)||w.broken;fx.style.display=need?'':'none';fx.textContent=w.broken?`Consertar · ${fmt(MACH.fix)}`:'Consertar · $20';
     const tb=c.querySelector('[data-train]');if(tb)tb.disabled=S.money<LV[w.lvl+1].cost}
-  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv),ok=o&&countQ(o.item,o.minQ)>=o.qty;b.disabled=!ok;const t=ok?'Entregar':'Produzindo…';if(b.textContent!==t)b.textContent=t;const c=b.closest('.tk');if(c&&o){c.classList.toggle('ready',!!ok);const i=c.querySelector('.hbar i');if(i)i.style.width=Math.min(100,Math.round(countQ(o.item,o.minQ)/o.qty*100))+'%'}});
-  document.querySelectorAll('[data-have]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.have);if(o)b.textContent=countQ(o.item,o.minQ)});
+  const al=S.active.length?allot():new Map(),hv=o=>al.get(o.id)||0;
+  document.querySelectorAll('[data-dlv]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.dlv),ok=o&&hv(o)>=o.qty;b.disabled=!ok;const t=ok?'Entregar':'Produzindo…';if(b.textContent!==t)b.textContent=t;const c=b.closest('.tk');if(c&&o){c.classList.toggle('ready',!!ok);const i=c.querySelector('.hbar i');if(i)i.style.width=Math.min(100,Math.round(hv(o)/o.qty*100))+'%'}});
+  document.querySelectorAll('[data-have]').forEach(b=>{const o=S.active.find(o=>o.id===+b.dataset.have);if(o)b.textContent=hv(o)});
   document.querySelectorAll('[data-cnt]').forEach(b=>b.textContent=S.st[b.dataset.cnt]);
   document.querySelectorAll('[data-val]').forEach(b=>b.textContent=fmt(stockValue(b.dataset.val)));
   document.querySelectorAll('[data-res]').forEach(b=>b.disabled=S.money<RECIPES[b.dataset.res].res);
@@ -184,7 +185,7 @@ function refresh(){
 function hire(slot){
   if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.',1);openDrawer('build');return}
   if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
-  S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Escolha a tarefa.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
+  S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Começa no Automático, montando o que os pedidos precisam.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 const W=id=>S.workers.find(w=>w.id===+id);
 document.addEventListener('click',e=>{
@@ -230,7 +231,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;if(!S)return;
-  if(t.dataset.task){const w=W(t.dataset.task);if(w){setTask(w,t.value);S.sel=w.id;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',+c.dataset.w===w.id));refresh();sfx('click')}}
+  if(t.dataset.task){const w=W(t.dataset.task);if(w){if(t.value==='auto'){w.auto=true;autoPlan()}else{w.auto=false;setTask(w,t.value)}S.sel=w.id;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',+c.dataset.w===w.id));refresh();sfx('click')}}
   if(t.dataset.slot){const[wid,i]=t.dataset.slot.split(':');equip(W(wid),+i,+t.value||null)}
   if(t.dataset.auto){S.auto[t.dataset.auto]=t.checked}
 });
@@ -250,14 +251,14 @@ function clickWorld(x,y){
    to = seletores em ordem de preferência (usa o primeiro que estiver visível na tela)
    at = um ponto da oficina (no desenho), quando o alvo não é um botão */
 const TUT=[
-  {t:w=>`Este é ${w}. Ele vai até o estoque, pega Silício e monta Wafers na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
+  {t:w=>`Este é ${w}. Ele trabalha no Automático: quando você aceita um pedido, ele busca a matéria-prima no estoque e monta as peças na mesa. Cada pessoa tem um traço de personalidade e uma barra de energia.`,ok:1,
     at:()=>{const w=S.workers[0];if(!w)return null;const h=headOf(w);return worldBox(h.x,h.y,h.z*.55,1.7,2.3)}},
   {t:()=>'A matéria-prima chega sozinha: quando o estoque fica abaixo do mínimo, o fornecedor manda uma van. Na aba Estoque você muda o mínimo de cada uma.',to:['[data-tool="est"]'],ok:1},
   {t:()=>'Clientes mandam pedidos. No painel da esquerda, em Novos pedidos, clique em Aceitar em um deles.',to:['[data-acc]','[data-ojump="new"]','#ordToggle'],orders:1,c:()=>S.active.length>0},
-  {t:()=>'O pedido aceito sobe para Em produção. Quando a barra enche, o botão Entregar acende: clique nele para receber.',to:['[data-dlv]','[data-ojump="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
+  {t:()=>'O pedido aceito sobe para Em produção e a equipe começa a montar. Quando a barra enche, ele é entregue sozinho e o dinheiro entra no caixa.',to:['#ordersBody .tk.act','[data-ojump="act"]','#ordToggle'],orders:1,c:()=>S.stats.del>0,skip:1},
   {t:()=>'Contrate mais alguém: compre outra bancada no Construir e clique nela (ou no botão Contratar).',
     to:()=>freeSlot()>=0?['#hire','[data-hireslot]']:['[data-place="desk"]','[data-tool="build"]'],c:()=>S.workers.length>=2},
-  {t:()=>'Escolha a tarefa do novo funcionário no card dele. Que tal Placa de circuito?',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],c:()=>S.workers.slice(1).some(w=>w.task)},
+  {t:()=>'Quem entra começa no Automático: monta sozinho o que os pedidos aceitos precisam, até as peças do meio. No card dá para fixar uma tarefa, se você preferir.',to:['.drawer.open .card:last-of-type select','[data-tool="team"]'],ok:1},
   {t:()=>'Cansados, eles vão tomar café na copa. Decoração e a Máquina de café ajudam.',ok:1,
     at:()=>{const f=furnOf('copa')[0];if(!f)return null;const c=fCenter(f);return worldBox(c.x,c.y,.5,1.9,1.9)}},
   {t:()=>'Na Pesquisa você libera peças melhores, esteiras e máquinas. Fique de olho em eventos e pedidos misteriosos… Bom jogo!',to:['[data-tool="pes"]'],ok:1,end:1}];

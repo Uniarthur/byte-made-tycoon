@@ -126,7 +126,7 @@ function addWorker(slot,machine){
   const name=machine?`Robô ${String(n).padStart(2,'0')}`:pick(NAMES.filter(n=>!used.has(n)))||'Novato';
   const f=furnById(slot),s=f?deskSeat(f):{x:4,y:4};
   const w={id:uid++,name,slot,lvl:0,task:null,state:'idle',x:s.x,y:s.y,path:[],carry:null,hold:null,next:null,ct:0,wait:null,face:1,energy:100,
-    trait:machine?null:pick(Object.keys(TRAITS)),machine:!!machine,broken:false,
+    trait:machine?null:pick(Object.keys(TRAITS)),machine:!!machine,broken:false,auto:true,
     skin:pick(SKINS),hair:pick(HAIRS),shirt:pick(SHIRTS),fem:FEM_NAMES.has(name),hs:null,vest:Math.random()<.3,pants:pick(['#2e3a52','#3b3f47','#5d5546','#2f3d33']),ph:Math.random()*6};
   w.hs=pick(w.fem?HAIR_F:HAIR_M);
   S.workers.push(w);return w;
@@ -247,6 +247,70 @@ function setTask(w,task){
   refund(w);w.task=task||null;w.ct=0;w.wait=null;
   if(['work','seat','idle'].includes(w.state)){if(!w.task)w.state='idle';else if(beltOK(w)||w.machine)w.state='seat';else{w.state='go';w.path=pathTo(w)}}
 }
+/* ---------- Automático: monta o que os pedidos aceitos precisam ----------
+   Os pedidos vão em ordem de prazo. O que falta de cada um vira trabalho, incluindo as peças do meio
+   (Processador pede Wafer). Só entra na conta o que dá para começar agora (as peças do meio já estão
+   no estoque). Quem está no meio de um lote termina antes de trocar, e quem já está numa tarefa que
+   ainda falta continua nela. Sem pedido para montar, adianta umas peças básicas e depois descansa. */
+const AUTO_BUF=6;
+const busyW=w=>!!(w.hold||w.next||w.carry||(w.belt&&w.belt.in.length));
+function autoNeeds(){
+  const virt={};for(const k of PRODS)virt[k]=countQ(k,0);
+  const fut=p=>{if(p&&virt[p.task]!=null)virt[p.task]+=p.qs.length+Math.max(0,p.sets-p.made)};
+  for(const w of S.workers){fut(w.hold);fut(w.next);if(w.carry)virt[w.carry.k]+=w.carry.qs.length;
+    if(w.belt){w.belt.in.forEach(fut);w.belt.out.forEach(o=>virt[o.k]+=o.qs.length)}}
+  const all={...virt},need={},order=[];
+  const addNeed=(k,n)=>{if(n<=0)return;if(!need[k]){need[k]=0;order.push(k)}need[k]+=n;
+    for(const[i,m]of Object.entries(RECIPES[k].in))if(RECIPES[i])use(i,m*n)};
+  const use=(k,n)=>{const u=Math.min(Math.max(0,virt[k]),n);virt[k]-=u;addNeed(k,n-u)};
+  for(const o of[...S.active].sort((a,b)=>a.left-b.left)){
+    if(o.minQ){const hq=Math.min(o.qty,countQ(o.item,o.minQ));virt[o.item]-=Math.min(Math.max(0,virt[o.item]),hq);addNeed(o.item,o.qty-hq)}
+    else use(o.item,o.qty)}
+  return{need,order,all};
+}
+function autoPlan(){
+  if(!S||S.setup||S.demo)return;
+  const A=S.workers.filter(w=>w.auto&&!w.broken);if(!A.length)return;
+  const{need,order,all}=autoNeeds();
+  const startable=k=>Object.entries(RECIPES[k].in).every(([i,m])=>!RECIPES[i]||S.st[i]>=m);
+  const jobs=order.filter(k=>S.un.has(k)&&startable(k));
+  // divide as pessoas pelo trabalho que falta (unidades x tempo de cada uma); no máximo uma pessoa por unidade
+  const cnt={};jobs.forEach(k=>cnt[k]=0);let n=A.length;
+  for(const k of jobs){if(!n)break;cnt[k]=1;n--}// uma pessoa por trabalho, do pedido que vence primeiro
+  for(;n>0;n--){let best=null,bv=0;
+    for(const k of jobs){if(cnt[k]>=need[k])continue;const v=need[k]*RECIPES[k].t/(cnt[k]+1);if(v>bv){bv=v;best=k}}
+    if(!best)break;cnt[best]++}
+  // quem está no meio de um lote não troca; depois, quem já está na tarefa certa fica nela
+  const free=[];
+  for(const w of A)if(busyW(w)&&w.task){if(cnt[w.task])cnt[w.task]--}
+  for(const w of A){if(busyW(w)&&w.task)continue;if(w.task&&cnt[w.task]>0)cnt[w.task]--;else free.push(w)}
+  const open=jobs.flatMap(k=>Array(cnt[k]).fill(k));
+  const base=PRODS.filter(k=>S.un.has(k)&&Object.entries(RECIPES[k].in).every(([i,m])=>!RECIPES[i]&&S.st[i]-m>=(S.min[i]||6)));
+  const room=stockRoom()>12;
+  for(const w of free){
+    const k=open.shift();if(k){setTask(w,k);continue}
+    // sem pedido para montar: adianta peças básicas até AUTO_BUF de cada, depois descansa
+    if(w.task&&room&&base.includes(w.task)&&all[w.task]<AUTO_BUF)continue;
+    const b=room&&base.filter(k=>all[k]<AUTO_BUF).sort((a,c)=>all[a]-all[c])[0];
+    if(b){setTask(w,b);all[b]+=2}else setTask(w,null);
+  }
+}
+/* quanto do estoque é de cada pedido: o que vence primeiro pega primeiro, como na entrega de verdade
+   (entre as peças na qualidade pedida, as mais simples saem antes) */
+function allot(){
+  const q={},m=new Map();
+  for(const o of[...S.active].sort((a,b)=>a.left-b.left)){
+    const a=q[o.item]||(q[o.item]=[...S.q[o.item]]);let need=o.qty,got=0;
+    for(let i=o.minQ||0;i<3&&need;i++){const t=Math.min(need,a[i]);a[i]-=t;need-=t;got+=t}
+    m.set(o.id,got)}
+  return m;
+}
+const haveOf=o=>allot().get(o.id)||0;
+/* pedido pronto é entregue sozinho */
+function autoDeliver(){
+  if(!S||S.demo||!S.active.length)return;
+  const m=allot();for(const o of[...S.active].sort((a,b)=>a.left-b.left))if(m.get(o.id)>=o.qty)deliver(o.id);
+}
 function walk(w,dt){
   let d=walkSpd(w)*dt;
   while(d>0&&w.path.length){const p=w.path[0],dx=p.x-w.x,dy=p.y-w.y,L=Math.hypot(dx,dy);
@@ -352,7 +416,7 @@ function statusOf(w){
     if(w.broken)return['Quebrada! Clique em Consertar.',true];
     if(hasEv('apagao'))return['Sem energia: queda de luz.',true];
     if(w.belt&&w.belt.jam)return['Esteira travada.',true];
-    if(!w.task)return['Desligada. Escolha uma tarefa.',true];
+    if(!w.task)return w.auto?['Automático: nenhum pedido para montar agora.',false]:['Desligada. Escolha uma tarefa.',true];
     if(w.belt&&w.belt.full)return['Estoque cheio: a esteira parou',true];
     if(w.state==='seat'&&w.wait)return[`Esperando ${ITEMS[w.wait].n} no estoque`,true];
     if(w.state==='work')return[`Montando ${ITEMS[w.hold.task].n} (${w.hold.made+1} de ${w.hold.sets})`,false];
@@ -361,7 +425,7 @@ function statusOf(w){
   if(w.state==='tobreak')return['Indo tomar um café',false];
   if(w.state==='break')return['No intervalo do café',false];
   if(w.belt&&w.belt.jam)return['Esteira travada! Voltou a andar.',true];
-  if(!w.task&&(w.state==='idle'||w.state==='seat'))return['Sem tarefa. Escolha o que montar.',true];
+  if(!w.task&&(w.state==='idle'||w.state==='seat'))return w.auto?['Automático: nenhum pedido para montar agora. Descansando.',false]:['Sem tarefa. Escolha o que montar.',true];
   if(w.state==='shelf'&&w.full)return['Estoque cheio! Esperando espaço',true];
   if((w.state==='shelf'||w.state==='seat')&&w.wait)return[`Esperando ${ITEMS[w.wait].n} no estoque`,true];
   if(w.state==='work')return[`Montando ${ITEMS[w.hold.task].n} (${w.hold.made+1} de ${w.hold.sets})`,false];
@@ -405,7 +469,7 @@ function fix(w){
 function installMachine(slot){
   if(!S.tech.has('maq')||S.money<MACH.cost)return;const s=slot??freeSlot();if(s<0){toast('Não há bancada livre. Compre uma no modo Construir.',1);return}
   S.money-=MACH.cost;const w=addWorker(s,true);w.belt={tier:0,acc:[null],jam:false,in:[],out:[],ph:0};S.sel=w.id;
-  toast(`${w.name} instalado! Já vem com uma esteira Comum. Escolha a tarefa.`);sfx('pop');ui();
+  toast(`${w.name} instalado! Já vem com uma esteira Comum e no Automático.`);sfx('pop');ui();
 }
 
 /* ---------- eventos ---------- */
@@ -460,10 +524,12 @@ function showAch(A){
 }
 
 /* ---------- tempo ---------- */
+let autoT=0;
 function step(dt){
   if(S.setup)return;
   if(S.demo){S.dk=(S.dk||0)+dt;if(S.dk>1.5){S.dk=0;demoUpkeep()}}
   S.workers.forEach(w=>stepWorker(w,dt));
+  autoT+=dt;if(autoT>=.5){autoT=0;autoDeliver();autoPlan()}
   S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }
 function hourTick(){
@@ -471,7 +537,9 @@ function hourTick(){
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
   supplyHour();
-  for(const o of S.active){o.left--;if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
+  for(const o of S.active){o.left--;
+    if(o.left===4){const h=haveOf(o);if(h<o.qty){toast(`Faltam 4 horas para o pedido de ${o.client} (${h} de ${o.qty} ${ITEMS[o.item].n}).`);sfx('alert')}}
+    if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
   if(!S.demo)eventsHour();marketHour();
   S.hour++;if(S.hour>=24){S.hour=0;S.day++;midnight();if(CFG.auto&&!S.over)save()}
