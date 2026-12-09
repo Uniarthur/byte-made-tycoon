@@ -95,7 +95,7 @@ function stepTrucks(t){
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
   // caminhão da casa leva caixas da oficina para o depósito de tempos em tempos
-  if(S&&S.annex&&!S.demo&&!S.setup){shuttleT+=dt;if(shuttleT>40&&!TRUCKS.some(v=>v.kind==='shuttle')){shuttleT=0;spawnTruck('shuttle','Byte-Made')}}
+  if(S&&S.annex&&(S.anxRacks||0)>0&&!S.demo&&!S.setup){shuttleT+=dt;if(shuttleT>40&&!TRUCKS.some(v=>v.kind==='shuttle')){shuttleT=0;spawnTruck('shuttle','Byte-Made')}}
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}

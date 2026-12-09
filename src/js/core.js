@@ -115,7 +115,7 @@ function fresh(o={}){
      auto:{sil:true,cobre:true,plast:true,alu:true},min:{sil:12,cobre:6,plast:6,alu:6},supply:[],restock2:1,un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
-     contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,
+     contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,anxRacks:0,
      stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
   Object.assign(S.st,{sil:10,cobre:4,plast:4,alu:2});S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
   newOffer();newOffer();

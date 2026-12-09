@@ -80,7 +80,17 @@ const HOME={a:P(4,4.6),b:P(14.6,4.6),T:80,t0:null,m:null};/* m = margens da últ
 const isHome=()=>S&&S.demo&&$('menu').classList.contains('show')&&$('menu').classList.contains('home');
 function toIso(px,py){const v=view();return{X:(px*DPR-v.ox)/v.s,Y:(py*DPR-v.oy)/v.s}}
 const isoToWorld=(X,Y,z=0)=>({x:(X+2*(Y+z))/2,y:(2*(Y+z)-X)/2});
-function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-14,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(13,CAM.y))}
+/* câmera desliza até deixar o ponto (x,y) no meio da área livre da tela; arrastar cancela */
+let CAMGO=null,SHAKE=0;
+function camGlide(x,y,z){CAMGO={x,y,z:z||CAM.z,t:0}}
+function freeMid(){const r=fig.getBoundingClientRect();let L=0,Rr=r.width,T=0,B=r.height;
+  const hl=document.querySelector('.hud.tl'),tb=$('toolbar'),hb=hl&&hl.getBoundingClientRect(),bb=tb&&tb.getBoundingClientRect();
+  if(isMob()){if(hb)T=hb.bottom-r.top;if(bb)B=bb.top-r.top}else{if(hb)L=hb.right-r.left;if(bb)Rr=bb.left-r.left}
+  return[(L+Rr)/2,(T+B)/2]}
+function camGlideStep(dt){const G=CAMGO;G.t+=dt;const k=1-Math.exp(-dt*3.2);CAM.z+=(G.z-CAM.z)*k;
+  const[mx,my]=freeMid(),c=toIso(mx,my),[tx,ty]=P(G.x,G.y,0),dx=tx-c.X,dy=ty-c.Y;G.d=Math.hypot(dx,dy);CAM.x+=dx*k;CAM.y+=dy*k;clampCam();
+  if((Math.hypot(dx,dy)<.03&&Math.abs(G.z-CAM.z)<.01)||G.t>4||pd)CAMGO=null}
+function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-18,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(15,CAM.y))}
 function zoomAt(f,px,py){const a=toIso(px,py);CAM.z*=f;clampCam();const b=toIso(px,py);CAM.x+=a.X-b.X;CAM.y+=a.Y-b.Y;clampCam()}
 let pd=null;
 cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,cx:CAM.x,cy:CAM.y,moved:false,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
@@ -475,9 +485,10 @@ function loop(t){
     CAM.x=ax+(bx-ax)*u-4.6;CAM.y=ay+(by-ay)*u-5.7;CAM.z=(isMob()?2:1.45)+(rm?0:Math.sin(z/9)*.03)}
   /* simulação: avança o jogo (e a fábrica de vitrine) em passos de no máximo 0,05 s */
   if(!S.over&&S.speed){let left=dt*S.speed;while(left>0){const d=Math.min(.05,left);step(d);left-=d;if(S.over)break}}
-  FRAME_DT=dt;
+  FRAME_DT=dt;if(CAMGO&&S&&!S.demo)camGlideStep(dt);
   if(G3.ok){G3.actors.forEach((a,id)=>{if(!S.workers.some(w=>w.id===id)){G3.actors.delete(id);return}const walking=a.mode==='Walk'||a.mode==='Run';animatePerson(a,walking&&!S.speed?0:dt)});if(S.cheer>0)S.cheer-=dt*(S.speed||1)}
-  draw(t);rt+=dt;if(rt>.2){rt=0;refresh()}
+  let shx=0,shy=0;if(SHAKE>.002){shx=(Math.random()-.5)*SHAKE;shy=(Math.random()-.5)*SHAKE*.7;SHAKE*=Math.exp(-dt*10)}else SHAKE=0;
+  CAM.x+=shx;CAM.y+=shy;draw(t);CAM.x-=shx;CAM.y-=shy;rt+=dt;if(rt>.2){rt=0;refresh()}
   tutSpot();
   requestAnimationFrame(loop);
 }

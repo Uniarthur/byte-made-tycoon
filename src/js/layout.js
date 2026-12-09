@@ -35,8 +35,10 @@ function seat(w){const f=furnById(w.slot);return f?deskSeat(f):{x:w.x,y:w.y}}
 const near=(list,acc,p)=>list.reduce((b,f)=>{const a=acc(f),d=Math.hypot(a.x-p.x,a.y-p.y);return!b||d<b.d?{f,d}:b},null)?.f;
 const shelfFor=p=>near(furnOf('shelf'),shelfAccess,p);
 const shelfPt=w=>{const f=shelfFor(w);return f?shelfAccess(f):{x:1.75,y:1.25}};
-const ANNEX_CAP=180,ANNEX_COST=7500;
-const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP+(S.annex?ANNEX_CAP:0);
+/* depósito do outro lado da rua: o prédio vem vazio; cada prateleira comprada guarda mais um pouco */
+const ANX_RACKS=15,ANX_RACK_CAP=12,ANX_RACK_COST=100,ANNEX_CAP=ANX_RACKS*ANX_RACK_CAP,ANNEX_COST=6000;
+const annexCap=()=>S.annex?Math.min(ANX_RACKS,S.anxRacks||0)*ANX_RACK_CAP:0;
+const capacity=()=>Math.max(1,furnOf('shelf').length)*SHELF_CAP+annexCap();
 const stockTotal=()=>Object.values(S.st).reduce((a,b)=>a+b,0);
 const stockRoom=()=>capacity()-stockTotal();
 function newFurn(t,x,y,r=0){const f={id:uid++,t,x,y,r};S.furn.push(f);S.lv=(S.lv||0)+1;return f}

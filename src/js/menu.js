@@ -25,8 +25,23 @@ const SFX={
   alert:()=>{tone(660,.16,'triangle',.18);tone(880,.22,'triangle',.18,.15)},
   crate:r=>{[523,659,784,1047,1319].slice(0,2+r).forEach((f,i)=>tone(f,.28,'triangle',.16,i*.09));if(r>=2)tone(r===3?2093:1568,.7,'sine',.12,.45)},
   ach:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.32,'square',.07,i*.08)),
+  thud:()=>{tone(150,.16,'sine',.25,0,.5);nz(0,.08,700,.2)},
+  build:()=>{// mesmo roteiro do desenho da obra (BT em build.js)
+    tone(700,.1,'sine',.22,0,.4);nz(.08,.2,1100,.25);                                         // placa afunda
+    tone(320,.45,'sine',.07,.18,3.2);for(let i=0;i<6;i++)tone(1046+i*130,.09,'triangle',.05,.2+i*.065);// planta azul
+    for(let i=0;i<10;i++)tone(620+i*45,.035,'square',.035,.62+i*.05);                         // piso em onda
+    for(let i=0;i<9;i++){const w=1.1+i*.085;tone(95,.2,'sine',.4,w,.55);nz(w,.07,2600,.22);tone(1750+i%3*120,.07,'square',.04,w+.01)}// colunas
+    for(let i=0;i<8;i++)tone(180,.28,'sawtooth',.035,1.82+i*.07,2.6);                         // paredes sobem
+    for(let i=0;i<6;i++)tone(2400+i*160,.14,'sine',.05,2.15+i*.08);                           // janelas
+    tone(140,.32,'sawtooth',.05,2.62,2.2);nz(2.62,.3,900,.15);                                // porta enrola
+    for(let i=0;i<17;i++)tone(880+i*35,.035,'triangle',.045,2.92+i*.025);                     // letreiro
+    nz(3.6,.55,380,.5,'lowpass');tone(70,.45,'sine',.45,3.6,.5);nz(3.62,.25,5000,.18,'highpass');// estouro
+    [523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'square',.07,3.66+i*.07))},
   siren:()=>{for(let i=0;i<3;i++){tone(620,.24,'sawtooth',.07,i*.5,1.5);tone(930,.24,'sawtooth',.07,i*.5+.25,.66)}}
 };
+/* ruído curto para batidas e poeira (vai para o volume dos efeitos, não da música) */
+function nz(when,dur,f,vol,type='bandpass'){const c=AU.ctx;if(!c)return;const t=c.currentTime+when,s=c.createBufferSource(),g=c.createGain(),fl=c.createBiquadFilter();
+  s.buffer=AU.noise;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(AU.fx);s.start(t);s.stop(t+dur+.05)}
 function sfx(n,a){if(!AU.ctx||CFG.sfx<=0||!inGame)return;try{SFX[n](a)}catch(e){}}
 const CH=[[48,60,64,67,71],[45,57,60,64,67],[50,62,65,69,72],[43,55,59,62,65]];
 const PENT=[72,74,76,79,81,84];
@@ -97,7 +112,7 @@ function deserialize(j){
   if(!o.supply){o.supply=[];o.min={sil:10,cobre:10,plast:10,alu:10}}
   if(!o.restock2){o.restock2=1;o.auto={sil:true,cobre:true,plast:true,alu:true}}/* reposição automática virou padrão para todos */
   o.supply.forEach(s=>{if(s.sent){s.sent=false;s.eta=1}});o.min=o.min||{sil:10,cobre:10,plast:10,alu:10};
-  if(o.docks>1){o.money+=[0,0,1800,5300][Math.min(3,o.docks)];}/* docas viraram parte da expansão: devolve o que foi pago */delete o.docks;o.annex=!!o.annex;
+  if(o.docks>1){o.money+=[0,0,1800,5300][Math.min(3,o.docks)];}/* docas viraram parte da expansão: devolve o que foi pago */delete o.docks;o.annex=!!o.annex;if(o.annex&&o.anxRacks==null)o.anxRacks=ANX_RACKS;
   o.setup=!!o.setup;o.kit=o.kit||{};o.contracts=o.contracts||[];o.rival=o.rival||{rep:2.6,steal:0};o.fr=o.fr||0;o.city=o.city||0;
   o.drop=null;o.over=false;o.demo=false;o.speed=CFG.speed;o.diff=o.diff??1;return o;
 }
