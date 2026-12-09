@@ -107,7 +107,7 @@ function drawRamp(v){
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;
   drawBeltBody(Rp,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);if(g<1){growTip(Rp,.25,.15,performance.now());return}
   const sup=v.kind==='supply'||an,L=pathLen(RAMP_R);
-  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
+  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);crate(q.x-.17,q.y-.17,.15,.34,.34,.28,k+(an?50:20))}
 }
 function drawVehicle(v,t){
   const sup=v.kind==='supply',big=v.liv.model==='delivery_van',along=Math.abs(Math.sin(v.rot))>.7,len=vLen(v),stop=v.ph==='stop';
@@ -124,5 +124,5 @@ function drawVehicle(v,t){
 function drawDockPile(){
   const v=TRUCKS.find(v=>v.ph==='stop'&&v.dockI===0);if(!v)return;
   const sup=v.kind==='supply';let n=0;for(let k=0;k<v.n;k++){const u=crateU(v,k);n+=sup?(u>=1?1:0):(u<=0?1:0)}
-  for(let i=0;i<n;i++){const col=i%2,row=Math.floor(i/2);box(.45+col*.38,UH-1.0,row*.3,.34,.34,.28,'#b89466','#c9a879')}
+  for(let i=0;i<n;i++){const col=i%2,row=Math.floor(i/2);crate(.45+col*.38,UH-1.0,row*.3,.34,.34,.28,70+i)}
 }

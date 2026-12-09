@@ -74,7 +74,9 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
       bx(.52,.32,.04,Gd,0,.17,.57,car);for(const x of[-.2,0,.2])bx(.03,.36,.03,Gr,x,.5,.57,car);bx(.52,.03,.03,Gr,0,.68,.57,car);// carro e grade de apoio
       for(const x of[-.15,.15]){bx(.07,.035,.62,Gr,x,.02,.88,car)}
       const load=new THREE.Group();car.add(load);bx(.5,.07,.5,Wl,0,.07,.88,load);for(const x of[-.18,0,.18])bx(.08,.05,.5,Wd,x,.02,.88,load);
-      bx(.42,.4,.42,Wd,0,.31,.88,load);bx(.43,.04,.43,Wl,0,.5,.88,load);{const d1=bx(.44,.04,.02,Wl,0,.31,1.1,load);d1.rotation.z=.75}
+      {const Cb=M('#c8925a',.9),Ct=M('#e6c88e',.6),Wh=M('#f6f2e8',.6),Or=M('#ff6b4a',.6),Ik=M('#2a2a2a',.6);// caixa de papelão igual às do depósito
+        bx(.42,.38,.42,Cb,0,.3,.88,load);bx(.425,.006,.09,Ct,0,.492,.88,load);for(const x of[-.2135,.2135])bx(.006,.16,.09,Ct,x,.41,.88,load);
+        for(const z of[.88-.2135,.88+.2135]){bx(.16,.12,.006,Wh,-.08,.27,z,load);bx(.161,.03,.007,Or,-.08,.318,z,load);for(const x of[-.13,-.1,-.08,-.05,-.03])bx(.012,.05,.008,Ik,x,.25,z,load);bx(.07,.07,.007,Or,.11,.27,z,load)}}
       let A=null;if(op){A=makePerson(op);A.o.position.set(0,.14,-.12);A.o.scale.setScalar(.82);root.add(A.o);setMode(A,'Sit',1)}
       root.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
       return{o:root,wheels,car,load,op:A};

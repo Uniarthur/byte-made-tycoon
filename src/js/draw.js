@@ -20,6 +20,31 @@ function box(x,y,z,w,d,h,c,top){
   if(ROT){const a=rotAbout(ROT.c,ROT.r,{x,y}),b=rotAbout(ROT.c,ROT.r,{x:x+w,y:y+d}),R0=ROT;ROT=null;box(Math.min(a.x,b.x),Math.min(a.y,b.y),z,Math.abs(b.x-a.x),Math.abs(b.y-a.y),h,c,top);ROT=R0;return}
   faceX(x+w,y,z,d,h,shade(c,.7));faceY(x,y+d,z,w,h,shade(c,.86));floorQ(x,y,w,d,top||c,z+h);
 }
+/* caixa de papelão da Byte-Made: três tons e contorno escuro, fita na tampa descendo pela lateral, etiqueta com
+   faixa colorida e código de barras, selo laranja e setinhas de "este lado para cima". seed varia tom, fita e etiqueta. */
+const CRATE_T=['#c8925a','#bd8650','#cf9d64','#c48b52'];
+function crate(x,y,z,w,d,h,seed=0){
+  const base=CRATE_T[Math.floor(hsh(seed,3.7)*4)%4],ink='#5e3b1c',tr=hsh(seed,9.1),tape=tr<.12?'#d9412b':tr<.2?'#ff6b4a':'#e6c88e',
+    X1=x+w,Y1=y+d,Z1=z+h,big=w>=.5;
+  faceX(X1,y,z,d,h,shade(base,.74));faceY(x,Y1,z,w,h,base);floorQ(x,y,w,d,shade(base,1.13),Z1);
+  faceY(x,Y1,Z1-h*.06,w,h*.06,shade(base,.9));                                     // aba da tampa
+  const tw=Math.min(.1,d*.26),ty=y+d/2-tw/2;
+  floorQ(x,ty,w,tw,tape,Z1);floorQ(x,ty+tw*.12,w,tw*.22,'rgba(255,255,255,.35)',Z1);faceX(X1,ty,Z1-h*.42,tw,h*.42,tape);
+  if(big){const lx=x+w*.08,lw=w*.36,lz=z+h*.2,lh=h*.52,ICs=Object.values(ITEMS);
+    faceY(lx,Y1,lz,lw,lh,'#f6f2e8');faceY(lx,Y1,lz+lh*.74,lw,lh*.26,ICs[Math.floor(hsh(seed,5.3)*ICs.length)%ICs.length].c);
+    for(let i=0,bx=lx+lw*.1;bx<lx+lw*.88;i++){const bw=lw*(hsh(seed+i,2.2)<.5?.03:.06);faceY(bx,Y1,lz+lh*.12,bw,lh*.48,'#2a2a2a');bx+=bw+lw*.035}
+    const ss=Math.min(w*.17,h*.44),sx=x+w*.6;faceY(sx,Y1,z+h*.28,ss,ss,'#ff6b4a');faceText('B',sx+ss/2,Y1+.002,z+h*.28+ss/2,ss*.78,'#ffffff','Y',900);
+    if(tr<.12)faceText('FRÁGIL',x+w*.5,y+d/2,Z1,Math.min(.07,tw*.62),'#ffffff','F',900);
+    for(const k of[.3,.66]){const ay=y+d*k,az=z+h*.22;poly([P(X1,ay,az+h*.36),P(X1,ay-d*.08,az+h*.2),P(X1,ay+d*.08,az+h*.2)],ink);faceX(X1,ay-d*.025,az,d*.05,h*.22,ink)}}
+  else{const ss=Math.min(w,h)*.32;faceY(x+w*.56,Y1,z+h*.28,ss,ss,'#ff6b4a')}
+  ctx.save();ctx.strokeStyle=ink;ctx.lineWidth=.022;ctx.lineJoin='round';
+  for(const q of[[P(x,y,Z1),P(X1,y,Z1),P(X1,Y1,Z1),P(x,Y1,Z1)],[P(x,Y1,z),P(X1,Y1,z),P(X1,Y1,Z1),P(x,Y1,Z1)],[P(X1,y,z),P(X1,Y1,z),P(X1,Y1,Z1),P(X1,y,Z1)]]){
+    ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke()}
+  ctx.restore();
+}
+/* palete de madeira (vai embaixo das caixas guardadas e da pilha) */
+function pallet(x,y,z,w,d){const h=.06;box(x,y,z,w,d,h,'#a87a4b','#c3955f');
+  for(let u=x+w*.16;u<x+w-.06;u+=w*.3)faceY(u,y+d+.001,z+.006,w*.12,h*.55,'#5e4026');for(const k of[.2,.62])faceX(x+w+.001,y+d*k,z+.006,d*.18,h*.55,'#5e4026')}
 function shadowQ(x,y,w,d,a=.18){floorQ(x+.1,y+.12,w,d,`rgba(40,25,10,${a})`)}
 function R(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fillStyle=c;ctx.fill()}
 function C(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()}

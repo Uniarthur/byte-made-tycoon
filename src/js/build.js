@@ -177,8 +177,15 @@ function drawFork(t){
   if(!FORK3)FORK3=G3.makeForklift(FORK_OP);
   FORK3.car.position.y=F.lift;FORK3.load.visible=F.carry;for(const w of FORK3.wheels)w.rotation.x=F.spin;
   if(FORK3.op){setMode(FORK3.op,'Sit',1);animatePerson(FORK3.op,FRAME_DT)}
-  shadowQ(F.x-.45,F.y-.5,.9,1,.25);g3Draw(FORK3.o,F.x,F.y,0,1.3,1.7,F.rot);
+  forkShadow(F);g3Draw(FORK3.o,F.x,F.y,0,1.3,1.7,F.rot);
 }
+/* sombra de contato da empilhadeira: acompanha o giro (mesmo eixo do modelo 3D: frente = (sen rot, cos rot)),
+   borda suave em camadas, mancha escura embaixo de cada roda e sombra leve do garfo quando está carregando */
+function forkShadow(F){const c=Math.cos(F.rot),s=Math.sin(F.rot),W=(lx,lz)=>P(F.x+lx*c+lz*s,F.y-lx*s+lz*c,0);
+  const quad=(x0,x1,z0,z1,k,col)=>{const mx=(x0+x1)/2,mz=(z0+z1)/2,hx=(x1-x0)/2*k,hz=(z1-z0)/2*k;poly([W(mx-hx,mz-hz),W(mx+hx,mz-hz),W(mx+hx,mz+hz),W(mx-hx,mz+hz)],col)};
+  for(const[k,a]of[[1.22,.05],[1.1,.07],[1,.12]])quad(-.38,.38,-.62,.56,k,`rgba(30,24,18,${a})`);
+  quad(-.3,.3,.58,.72+(F.carry?.45:.3),1,`rgba(30,24,18,${F.carry?.1:.06})`);
+  for(const[lx,lz,r]of[[-.36,.3,.17],[.36,.3,.17],[-.36,-.38,.14],[.36,-.38,.14]]){const[a,b]=W(lx,lz);E(a,b,r*.95,r*.5,'rgba(20,16,12,.32)')}}
 /* operador da empilhadeira: igual aos funcionários, mas de capacete */
 const FORK_OP={id:'fork-op',name:'Operador',fem:false,hs:'curto',skin:'#c98d68',hair:'#2b1d16',vest:true,helmet:true};
 
@@ -382,14 +389,17 @@ function drawAnnex(t){
   const done=!ANXB,n=done?Math.min(ANX_RACKS,S.anxRacks||0):0,BX=new Set(done?anxBoxes():[]);
   const rows=[y0+.7,y0+2.3,y0+3.9],SL=[0,1,2,4,5];
   let forkDone=false;const dt0=Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0);stepFork(dt0);
+  // pilha que o caminhão deixou na porta: fica atrás de tudo (encostada na parede), antes das fileiras e da empilhadeira
+  if(done&&ANXPILE>0){pallet(ANX_DOOR+.08,y0+.2,0,.84,.46);for(let i=0;i<Math.min(ANXPILE,6);i++)crate(ANX_DOOR+.13+(i%2)*.38,y0+.25,.06+Math.floor(i/2)*.3,.34,.34,.28,100+i)}
+  // cada prateleira de trás para a frente: postes do fundo, tábua de baixo, caixas de baixo, tábua de cima, caixas de cima, postes da frente
   rows.forEach((ry,r)=>{if(!forkDone&&FORK.y<ry+.3){if(done||e>=BT.boom)drawFork(t);forkDone=true}
     for(let j=0;j<5;j++){const i=r*5+j;if(i>=n)continue;const sx=x0+.7+SL[j]*2.1;
       if(ANXR[i]===null){ANXR[i]=t;anxPuff(sx+.9,ry+.3,0,false);anxPuff(sx+.9,ry+.3,.3,false);anxStar(sx+.9,ry+.3,1.3)}
       const g=ANXR[i]!=null?easeBack((t-ANXR[i])/1000/.45):1;if(g<=.01)continue;
-      for(const dx of[0,1.78])for(const dy of[0,.52])box(sx+dx,ry+dy,0,.07,.07,1.35*g,'#2f5f9e');
-      for(const z of[.12,.72])box(sx,ry,z*g,1.85,.6,.05,'#e8742c');
-      for(let lv=0;lv<2;lv++)for(let ps=0;ps<2;ps++)if(BX.has(i*4+lv*2+ps))box(sx+[.12,.95][ps],ry+.1,[.17,.77][lv]*g,.72,.42,.38,'#b89466','#c9a879')}});
-  if(done)for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
+      for(const dx of[0,1.78])box(sx+dx,ry,0,.07,.07,1.35*g,'#2f5f9e');
+      for(let lv=0;lv<2;lv++){const zb=[.12,.72][lv]*g;box(sx,ry,zb,1.85,.6,.05,'#e8742c');
+        for(let ps=0;ps<2;ps++)if(BX.has(i*4+lv*2+ps)){const bx=sx+[.12,.95][ps],zc=zb+.05;pallet(bx-.01,ry+.08,zc,.74,.46);crate(bx,ry+.1,zc+.06,.72,.42,.36,i*4+lv*2+ps+1)}}
+      for(const dx of[0,1.78])box(sx+dx,ry+.52,0,.07,.07,1.35*g,'#2f5f9e')}});
   if(!forkDone&&(done||e>=BT.boom))drawFork(t);
   // ---- muretas da frente por cima de tudo ----
   DEP.front.filter(f=>f.p==='Y').forEach(f=>depFront(f,e));DEP.front.filter(f=>f.p==='X').forEach(f=>depFront(f,e));

@@ -2043,7 +2043,9 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
       bx(.52,.32,.04,Gd,0,.17,.57,car);for(const x of[-.2,0,.2])bx(.03,.36,.03,Gr,x,.5,.57,car);bx(.52,.03,.03,Gr,0,.68,.57,car);// carro e grade de apoio
       for(const x of[-.15,.15]){bx(.07,.035,.62,Gr,x,.02,.88,car)}
       const load=new THREE.Group();car.add(load);bx(.5,.07,.5,Wl,0,.07,.88,load);for(const x of[-.18,0,.18])bx(.08,.05,.5,Wd,x,.02,.88,load);
-      bx(.42,.4,.42,Wd,0,.31,.88,load);bx(.43,.04,.43,Wl,0,.5,.88,load);{const d1=bx(.44,.04,.02,Wl,0,.31,1.1,load);d1.rotation.z=.75}
+      {const Cb=M('#c8925a',.9),Ct=M('#e6c88e',.6),Wh=M('#f6f2e8',.6),Or=M('#ff6b4a',.6),Ik=M('#2a2a2a',.6);// caixa de papelão igual às do depósito
+        bx(.42,.38,.42,Cb,0,.3,.88,load);bx(.425,.006,.09,Ct,0,.492,.88,load);for(const x of[-.2135,.2135])bx(.006,.16,.09,Ct,x,.41,.88,load);
+        for(const z of[.88-.2135,.88+.2135]){bx(.16,.12,.006,Wh,-.08,.27,z,load);bx(.161,.03,.007,Or,-.08,.318,z,load);for(const x of[-.13,-.1,-.08,-.05,-.03])bx(.012,.05,.008,Ik,x,.25,z,load);bx(.07,.07,.007,Or,.11,.27,z,load)}}
       let A=null;if(op){A=makePerson(op);A.o.position.set(0,.14,-.12);A.o.scale.setScalar(.82);root.add(A.o);setMode(A,'Sit',1)}
       root.traverse(m=>{if(m.isMesh)m.frustumCulled=false});
       return{o:root,wheels,car,load,op:A};
@@ -2141,6 +2143,31 @@ function box(x,y,z,w,d,h,c,top){
   if(ROT){const a=rotAbout(ROT.c,ROT.r,{x,y}),b=rotAbout(ROT.c,ROT.r,{x:x+w,y:y+d}),R0=ROT;ROT=null;box(Math.min(a.x,b.x),Math.min(a.y,b.y),z,Math.abs(b.x-a.x),Math.abs(b.y-a.y),h,c,top);ROT=R0;return}
   faceX(x+w,y,z,d,h,shade(c,.7));faceY(x,y+d,z,w,h,shade(c,.86));floorQ(x,y,w,d,top||c,z+h);
 }
+/* caixa de papelão da Byte-Made: três tons e contorno escuro, fita na tampa descendo pela lateral, etiqueta com
+   faixa colorida e código de barras, selo laranja e setinhas de "este lado para cima". seed varia tom, fita e etiqueta. */
+const CRATE_T=['#c8925a','#bd8650','#cf9d64','#c48b52'];
+function crate(x,y,z,w,d,h,seed=0){
+  const base=CRATE_T[Math.floor(hsh(seed,3.7)*4)%4],ink='#5e3b1c',tr=hsh(seed,9.1),tape=tr<.12?'#d9412b':tr<.2?'#ff6b4a':'#e6c88e',
+    X1=x+w,Y1=y+d,Z1=z+h,big=w>=.5;
+  faceX(X1,y,z,d,h,shade(base,.74));faceY(x,Y1,z,w,h,base);floorQ(x,y,w,d,shade(base,1.13),Z1);
+  faceY(x,Y1,Z1-h*.06,w,h*.06,shade(base,.9));                                     // aba da tampa
+  const tw=Math.min(.1,d*.26),ty=y+d/2-tw/2;
+  floorQ(x,ty,w,tw,tape,Z1);floorQ(x,ty+tw*.12,w,tw*.22,'rgba(255,255,255,.35)',Z1);faceX(X1,ty,Z1-h*.42,tw,h*.42,tape);
+  if(big){const lx=x+w*.08,lw=w*.36,lz=z+h*.2,lh=h*.52,ICs=Object.values(ITEMS);
+    faceY(lx,Y1,lz,lw,lh,'#f6f2e8');faceY(lx,Y1,lz+lh*.74,lw,lh*.26,ICs[Math.floor(hsh(seed,5.3)*ICs.length)%ICs.length].c);
+    for(let i=0,bx=lx+lw*.1;bx<lx+lw*.88;i++){const bw=lw*(hsh(seed+i,2.2)<.5?.03:.06);faceY(bx,Y1,lz+lh*.12,bw,lh*.48,'#2a2a2a');bx+=bw+lw*.035}
+    const ss=Math.min(w*.17,h*.44),sx=x+w*.6;faceY(sx,Y1,z+h*.28,ss,ss,'#ff6b4a');faceText('B',sx+ss/2,Y1+.002,z+h*.28+ss/2,ss*.78,'#ffffff','Y',900);
+    if(tr<.12)faceText('FRÁGIL',x+w*.5,y+d/2,Z1,Math.min(.07,tw*.62),'#ffffff','F',900);
+    for(const k of[.3,.66]){const ay=y+d*k,az=z+h*.22;poly([P(X1,ay,az+h*.36),P(X1,ay-d*.08,az+h*.2),P(X1,ay+d*.08,az+h*.2)],ink);faceX(X1,ay-d*.025,az,d*.05,h*.22,ink)}}
+  else{const ss=Math.min(w,h)*.32;faceY(x+w*.56,Y1,z+h*.28,ss,ss,'#ff6b4a')}
+  ctx.save();ctx.strokeStyle=ink;ctx.lineWidth=.022;ctx.lineJoin='round';
+  for(const q of[[P(x,y,Z1),P(X1,y,Z1),P(X1,Y1,Z1),P(x,Y1,Z1)],[P(x,Y1,z),P(X1,Y1,z),P(X1,Y1,Z1),P(x,Y1,Z1)],[P(X1,y,z),P(X1,Y1,z),P(X1,Y1,Z1),P(X1,y,Z1)]]){
+    ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke()}
+  ctx.restore();
+}
+/* palete de madeira (vai embaixo das caixas guardadas e da pilha) */
+function pallet(x,y,z,w,d){const h=.06;box(x,y,z,w,d,h,'#a87a4b','#c3955f');
+  for(let u=x+w*.16;u<x+w-.06;u+=w*.3)faceY(u,y+d+.001,z+.006,w*.12,h*.55,'#5e4026');for(const k of[.2,.62])faceX(x+w+.001,y+d*k,z+.006,d*.18,h*.55,'#5e4026')}
 function shadowQ(x,y,w,d,a=.18){floorQ(x+.1,y+.12,w,d,`rgba(40,25,10,${a})`)}
 function R(x,y,w,h,r,c){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fillStyle=c;ctx.fill()}
 function C(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill()}
@@ -2772,7 +2799,7 @@ function drawRamp(v){
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;
   drawBeltBody(Rp,.25,.15,'#5c6370','#7a828d','#3f444c',null,0,.16);if(g<1){growTip(Rp,.25,.15,performance.now());return}
   const sup=v.kind==='supply'||an,L=pathLen(RAMP_R);
-  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);box(q.x-.17,q.y-.17,.15,.34,.34,.28,'#b89466','#c9a879');faceY(q.x-.05,q.y+.17,.24,.1,.1,'#9a7a50')}
+  for(let k=0;k<v.n;k++){const u=crateU(v,k);if(u<=0||u>=1)continue;const q=ptAt(RAMP_R,(sup?u:1-u)*L);crate(q.x-.17,q.y-.17,.15,.34,.34,.28,k+(an?50:20))}
 }
 function drawVehicle(v,t){
   const sup=v.kind==='supply',big=v.liv.model==='delivery_van',along=Math.abs(Math.sin(v.rot))>.7,len=vLen(v),stop=v.ph==='stop';
@@ -2789,7 +2816,7 @@ function drawVehicle(v,t){
 function drawDockPile(){
   const v=TRUCKS.find(v=>v.ph==='stop'&&v.dockI===0);if(!v)return;
   const sup=v.kind==='supply';let n=0;for(let k=0;k<v.n;k++){const u=crateU(v,k);n+=sup?(u>=1?1:0):(u<=0?1:0)}
-  for(let i=0;i<n;i++){const col=i%2,row=Math.floor(i/2);box(.45+col*.38,UH-1.0,row*.3,.34,.34,.28,'#b89466','#c9a879')}
+  for(let i=0;i<n;i++){const col=i%2,row=Math.floor(i/2);crate(.45+col*.38,UH-1.0,row*.3,.34,.34,.28,70+i)}
 }
 /* ---------- modo Construir: comprar, mover e vender móveis ---------- */
 const BUILD={on:false,sel:null,move:null,pick:null,hx:null,hy:null,rot:0};
@@ -2970,8 +2997,15 @@ function drawFork(t){
   if(!FORK3)FORK3=G3.makeForklift(FORK_OP);
   FORK3.car.position.y=F.lift;FORK3.load.visible=F.carry;for(const w of FORK3.wheels)w.rotation.x=F.spin;
   if(FORK3.op){setMode(FORK3.op,'Sit',1);animatePerson(FORK3.op,FRAME_DT)}
-  shadowQ(F.x-.45,F.y-.5,.9,1,.25);g3Draw(FORK3.o,F.x,F.y,0,1.3,1.7,F.rot);
+  forkShadow(F);g3Draw(FORK3.o,F.x,F.y,0,1.3,1.7,F.rot);
 }
+/* sombra de contato da empilhadeira: acompanha o giro (mesmo eixo do modelo 3D: frente = (sen rot, cos rot)),
+   borda suave em camadas, mancha escura embaixo de cada roda e sombra leve do garfo quando está carregando */
+function forkShadow(F){const c=Math.cos(F.rot),s=Math.sin(F.rot),W=(lx,lz)=>P(F.x+lx*c+lz*s,F.y-lx*s+lz*c,0);
+  const quad=(x0,x1,z0,z1,k,col)=>{const mx=(x0+x1)/2,mz=(z0+z1)/2,hx=(x1-x0)/2*k,hz=(z1-z0)/2*k;poly([W(mx-hx,mz-hz),W(mx+hx,mz-hz),W(mx+hx,mz+hz),W(mx-hx,mz+hz)],col)};
+  for(const[k,a]of[[1.22,.05],[1.1,.07],[1,.12]])quad(-.38,.38,-.62,.56,k,`rgba(30,24,18,${a})`);
+  quad(-.3,.3,.58,.72+(F.carry?.45:.3),1,`rgba(30,24,18,${F.carry?.1:.06})`);
+  for(const[lx,lz,r]of[[-.36,.3,.17],[.36,.3,.17],[-.36,-.38,.14],[.36,-.38,.14]]){const[a,b]=W(lx,lz);E(a,b,r*.95,r*.5,'rgba(20,16,12,.32)')}}
 /* operador da empilhadeira: igual aos funcionários, mas de capacete */
 const FORK_OP={id:'fork-op',name:'Operador',fem:false,hs:'curto',skin:'#c98d68',hair:'#2b1d16',vest:true,helmet:true};
 
@@ -3175,14 +3209,17 @@ function drawAnnex(t){
   const done=!ANXB,n=done?Math.min(ANX_RACKS,S.anxRacks||0):0,BX=new Set(done?anxBoxes():[]);
   const rows=[y0+.7,y0+2.3,y0+3.9],SL=[0,1,2,4,5];
   let forkDone=false;const dt0=Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0);stepFork(dt0);
+  // pilha que o caminhão deixou na porta: fica atrás de tudo (encostada na parede), antes das fileiras e da empilhadeira
+  if(done&&ANXPILE>0){pallet(ANX_DOOR+.08,y0+.2,0,.84,.46);for(let i=0;i<Math.min(ANXPILE,6);i++)crate(ANX_DOOR+.13+(i%2)*.38,y0+.25,.06+Math.floor(i/2)*.3,.34,.34,.28,100+i)}
+  // cada prateleira de trás para a frente: postes do fundo, tábua de baixo, caixas de baixo, tábua de cima, caixas de cima, postes da frente
   rows.forEach((ry,r)=>{if(!forkDone&&FORK.y<ry+.3){if(done||e>=BT.boom)drawFork(t);forkDone=true}
     for(let j=0;j<5;j++){const i=r*5+j;if(i>=n)continue;const sx=x0+.7+SL[j]*2.1;
       if(ANXR[i]===null){ANXR[i]=t;anxPuff(sx+.9,ry+.3,0,false);anxPuff(sx+.9,ry+.3,.3,false);anxStar(sx+.9,ry+.3,1.3)}
       const g=ANXR[i]!=null?easeBack((t-ANXR[i])/1000/.45):1;if(g<=.01)continue;
-      for(const dx of[0,1.78])for(const dy of[0,.52])box(sx+dx,ry+dy,0,.07,.07,1.35*g,'#2f5f9e');
-      for(const z of[.12,.72])box(sx,ry,z*g,1.85,.6,.05,'#e8742c');
-      for(let lv=0;lv<2;lv++)for(let ps=0;ps<2;ps++)if(BX.has(i*4+lv*2+ps))box(sx+[.12,.95][ps],ry+.1,[.17,.77][lv]*g,.72,.42,.38,'#b89466','#c9a879')}});
-  if(done)for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
+      for(const dx of[0,1.78])box(sx+dx,ry,0,.07,.07,1.35*g,'#2f5f9e');
+      for(let lv=0;lv<2;lv++){const zb=[.12,.72][lv]*g;box(sx,ry,zb,1.85,.6,.05,'#e8742c');
+        for(let ps=0;ps<2;ps++)if(BX.has(i*4+lv*2+ps)){const bx=sx+[.12,.95][ps],zc=zb+.05;pallet(bx-.01,ry+.08,zc,.74,.46);crate(bx,ry+.1,zc+.06,.72,.42,.36,i*4+lv*2+ps+1)}}
+      for(const dx of[0,1.78])box(sx+dx,ry+.52,0,.07,.07,1.35*g,'#2f5f9e')}});
   if(!forkDone&&(done||e>=BT.boom))drawFork(t);
   // ---- muretas da frente por cima de tudo ----
   DEP.front.filter(f=>f.p==='Y').forEach(f=>depFront(f,e));DEP.front.filter(f=>f.p==='X').forEach(f=>depFront(f,e));
