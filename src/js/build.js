@@ -70,7 +70,7 @@ document.addEventListener('click',e=>{
   else if(d.fmove){BUILD.sel=null;BUILD.move=BUILD.move===+d.fmove?null:+d.fmove;BUILD.rot=BUILD.move!=null?fRot(furnById(BUILD.move)):0;sfx('click');renderPane()}
   else if(d.fsell)sellFurn(+d.fsell);
   else if('bcancel' in d){buildReset();renderPane()}
-  else if('bannex' in d){if(S.annex||S.money<ANNEX_COST)return;S.money-=ANNEX_COST;S.annex=true;S.anxRacks=0;
+  else if('bannex' in d){if(S.annex||S.money<ANNEX_COST)return;S.money-=ANNEX_COST;S.annex=true;S.anxRacks=0;S.anxBox=[];ANXPILE=0;
     ANXB={t0:null};ANXFX.length=0;sfx('coin');closeDrawer();camGlide((AX.x0+AX.x1)/2,(AX.y0+AX.y1)/2+.4,isMob()?1.45:.95);ui()}
   else if('brack' in d){if(!S.annex||ANXB||S.money<ANX_RACK_COST||(S.anxRacks||0)>=ANX_RACKS)return;S.money-=ANX_RACK_COST;const i=S.anxRacks=(S.anxRacks||0)+1;
     ANXR[i-1]=null;sfx('pop');sfx('thud');toast(`Prateleira ${i} de ${ANX_RACKS} no depósito: +${ANX_RACK_CAP} de estoque.`);ui()}
@@ -123,6 +123,16 @@ function rotateFurn(id){
 const AX={x0:2,x1:15.4,y0:UH+10.6,y1:UH+15.6};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
 const FORK={x:ANX_DOOR-.4,y:UH+11.8,rot:Math.PI,lift:.05,want:.05,ph:'idle',path:null,ps:0,carry:false,wait:0,spin:0,lvl:.12};
+/* caixas do depósito: só existe na prateleira a caixa que a empilhadeira guardou (S.anxBox = posições, na ordem em
+   que foram guardadas). Cada caixa vale ANX_BOX peças; anxTarget() diz quantas deveriam estar lá agora, que é o
+   estoque que passa do que cabe na oficina. O caminhão da casa traz só as que faltam; se sobrar, a empilhadeira devolve. */
+const ANX_BOX=ANX_RACK_CAP/4;
+function anxTarget(){const n=Math.min(ANX_RACKS,S.anxRacks||0);if(!S.annex||!n)return 0;return Math.min(n*4,Math.ceil(Math.max(0,stockTotal()-(capacity()-annexCap()))/ANX_BOX))}
+function anxBoxes(){if(!S.anxBox){S.anxBox=[];for(let s=0,t=anxTarget();s<t;s++)S.anxBox.push(s)}return S.anxBox}// save antigo: já começa guardado
+/* posição s: prateleira i (fileira r, coluna j), andar lv (0 embaixo) e lado ps */
+function anxSlot(s){const i=Math.floor(s/4),lv=Math.floor(s%4/2),ps=s%2,r=Math.floor(i/5),SL=[0,1,2,4,5],sx=AX.x0+.7+SL[i%5]*2.1;
+  return{i,r,lv,ps,z:[.17,.77][lv],cx:sx+[.12,.95][ps]+.36}}
+const anxAisle=r=>r===0?[0,-1]:r===2?[1,1]:(Math.random()<.5?[0,1]:[1,-1]);// [corredor, lado] para chegar à fileira r
 /* rota suave (quinas arredondadas) entre pontos */
 function forkGo(pts){FORK.path=roundPath([{x:FORK.x,y:FORK.y},...pts],.55);FORK.pl=pathLen(FORK.path);FORK.ps=0}
 function stepFork(dt){
@@ -135,22 +145,30 @@ function stepFork(dt){
     if(F.ps>=F.pl-.001){F.path=null;F.rev=false}return}
   if(F.wait>0){F.wait-=dt;return}
   switch(F.ph){
-    case'idle':if(ANXPILE>0&&(S.anxRacks||0)>0&&!ANXB){F.ph='toPile';F.want=.05;forkGo([{x:ANX_DOOR,y:aisles[0]},doorP])}break;
+    case'idle':{if(ANXB||!S.annex)break;const B=anxBoxes(),n=Math.min(ANX_RACKS,S.anxRacks||0);
+      if(ANXPILE>0&&B.length<n*4){F.job='put';F.ph='toPile';F.want=.05;forkGo([{x:ANX_DOOR,y:aisles[0]},doorP])}
+      else if(B.length>anxTarget()+1){// estoque baixou: busca a última caixa guardada e leva até a porta
+        const s=B[B.length-1],p=anxSlot(s),[row,side]=anxAisle(p.r);F.job='get';F.slot=s;F.lvl=p.z-.02;F.face=side;F.ph='toShelf';forkGo([{x:ANX_DOOR,y:aisles[row]},{x:p.cx,y:aisles[row]}])}
+      break}
     case'toPile':// garfos no chão, encaixa no palete e levanta um pouco
       F.ph='pick';F.want=.02;F.wait=.4;break;
     case'pick':if(!liftOk)break;if(ANXPILE>0){ANXPILE--;F.carry=true}F.want=.22;F.ph='lifted';F.wait=.35;break;
     case'lifted':if(!liftOk)break;F.ph='backout';F.rev=true;forkGo([{x:ANX_DOOR,y:y0+2.6}]);break;
-    case'backout':{// uma prateleira comprada ao acaso: fileira 0 pelo 1º corredor, 2 pelo 2º, a do meio por qualquer um
-      const n=Math.max(1,Math.min(ANX_RACKS,S.anxRacks||0)),i=Math.floor(Math.random()*n),r=Math.floor(i/5),slot=[0,1,2,4,5][i%5],
-        [row,side]=r===0?[0,-1]:r===2?[1,1]:(Math.random()<.5?[0,1]:[1,-1]),ay=aisles[row],sx=x0+.7+slot*2.1+.92;
-      F.lvl=Math.random()<.5?.15:.75;F.face=side;F.ph='toShelf';forkGo([{x:ANX_DOOR,y:ay},{x:sx,y:ay}]);break}
+    case'backout':{// leva a caixa a uma posição vazia de uma prateleira comprada
+      const B=new Set(anxBoxes()),n=Math.min(ANX_RACKS,S.anxRacks||0),free=[];for(let s=0;s<n*4;s++)if(!B.has(s))free.push(s);
+      if(!free.length){F.carry=false;ANXPILE++;F.job=null;F.ph='back';forkGo([{x:ANX_DOOR,y:y0+2.6}]);break}
+      const s=pick(free),p=anxSlot(s),[row,side]=anxAisle(p.r);F.slot=s;F.lvl=p.z-.02;F.face=side;F.ph='toShelf';forkGo([{x:ANX_DOOR,y:aisles[row]},{x:p.cx,y:aisles[row]}]);break}
     case'toShelf':{// vira devagar para a prateleira
       const goal=F.face<0?Math.PI:0;let d=goal-F.rot;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;F.rot+=d*Math.min(1,dt*3);F.spin+=Math.sign(d)*dt*2;
-      if(Math.abs(d)<.03){F.rot=goal;F.want=F.lvl+.1;F.ph='raise'}break}
-    case'raise':if(!liftOk)break;F.ph='place';F.want=F.lvl;F.wait=.3;break;
-    case'place':if(!liftOk)break;F.carry=false;F.ph='lower';F.want=.05;F.wait=.25;break;
-    case'lower':if(!liftOk)break;F.ph='back';forkGo([{x:F.x+(F.x>ANX_DOOR?-.3:.3),y:F.y},{x:ANX_DOOR,y:F.y},{x:ANX_DOOR,y:y0+2.6}]);break;
-    case'back':F.ph='idle';break;
+      if(Math.abs(d)<.03){F.rot=goal;F.want=F.job==='get'?F.lvl-.06:F.lvl+.1;F.ph='raise'}break}
+    case'raise':if(!liftOk)break;if(F.job==='get'){F.ph='grab';F.want=F.lvl+.06;F.wait=.15}else{F.ph='place';F.want=F.lvl;F.wait=.3}break;
+    case'grab':{if(!liftOk)break;const B=anxBoxes(),k=B.indexOf(F.slot);if(k>=0)B.splice(k,1);F.carry=true;F.ph='lower';F.want=.22;F.wait=.25;break}
+    case'place':{if(!liftOk)break;F.carry=false;const B=anxBoxes();if(!B.includes(F.slot))B.push(F.slot);F.ph='lower';F.want=.05;F.wait=.25;break}
+    case'lower':if(!liftOk)break;{const away={x:F.x+(F.x>ANX_DOOR?-.3:.3),y:F.y};
+      if(F.job==='get'){F.ph='toDoor';forkGo([away,{x:ANX_DOOR,y:F.y},doorP])}else{F.ph='back';forkGo([away,{x:ANX_DOOR,y:F.y},{x:ANX_DOOR,y:y0+2.6}])}}break;
+    case'toDoor':F.ph='drop';F.want=.02;F.wait=.3;break;
+    case'drop':if(!liftOk)break;F.carry=false;anxPuff(ANX_DOOR,y0+.6,0,0);F.ph='back';F.rev=true;forkGo([{x:ANX_DOOR,y:y0+2.6}]);break;// a caixa volta para a oficina
+    case'back':F.ph='idle';F.job=null;break;
   }
 }
 let FORK3=null;
@@ -361,7 +379,7 @@ function drawAnnex(t){
   if(e>=DEP.bays[4].ti+.3){box(ANX_DOOR-1.32,y0+.02,.32*ZK,.14,.1,.3*ZK,'#d9412b','#e8584a');faceY(ANX_DOOR-1.34,y0+.12,.68*ZK,.18,.12*ZK,'#2fb67c')}// extintor e placa verde
   DEP.cols.forEach(c=>depCol(c,e));depJambs(e);depLogo(e);
   // ---- dentro: prateleiras compradas e empilhadeira (só com o prédio pronto) ----
-  const done=!ANXB,n=done?Math.min(ANX_RACKS,S.anxRacks||0):0,over=Math.max(0,stockTotal()-(capacity()-annexCap())),fill=n?Math.min(1,over/annexCap()):0;let shown=Math.round(fill*n*4),k=0;
+  const done=!ANXB,n=done?Math.min(ANX_RACKS,S.anxRacks||0):0,BX=new Set(done?anxBoxes():[]);
   const rows=[y0+.7,y0+2.3,y0+3.9],SL=[0,1,2,4,5];
   let forkDone=false;const dt0=Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0);stepFork(dt0);
   rows.forEach((ry,r)=>{if(!forkDone&&FORK.y<ry+.3){if(done||e>=BT.boom)drawFork(t);forkDone=true}
@@ -370,7 +388,7 @@ function drawAnnex(t){
       const g=ANXR[i]!=null?easeBack((t-ANXR[i])/1000/.45):1;if(g<=.01)continue;
       for(const dx of[0,1.78])for(const dy of[0,.52])box(sx+dx,ry+dy,0,.07,.07,1.35*g,'#2f5f9e');
       for(const z of[.12,.72])box(sx,ry,z*g,1.85,.6,.05,'#e8742c');
-      for(const z of[.17,.77])for(const bx of[.12,.95])if(k++<shown){box(sx+bx,ry+.1,z*g,.72,.42,.38,'#b89466','#c9a879')}}});
+      for(let lv=0;lv<2;lv++)for(let ps=0;ps<2;ps++)if(BX.has(i*4+lv*2+ps))box(sx+[.12,.95][ps],ry+.1,[.17,.77][lv]*g,.72,.42,.38,'#b89466','#c9a879')}});
   if(done)for(let i=0;i<Math.min(ANXPILE,6);i++)box(ANX_DOOR+.15+(i%2)*.38,y0+.25+Math.floor(i/2)*0,.0+Math.floor(i/2)*.3,.34,.34,.28,'#b89466','#c9a879');
   if(!forkDone&&(done||e>=BT.boom))drawFork(t);
   // ---- muretas da frente por cima de tudo ----

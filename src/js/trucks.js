@@ -94,8 +94,10 @@ function stepTrucks(t){
       if(v.wait<=0){v.ph='aout';v.route=[{x:v.x,y:v.y},...sCurve(v.x,BAYY,v.x-2.7,LANE_B),{x:-34,y:LANE_B}];v.rl=pathLen(v.route);v.s=0}}
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
-  // caminhão da casa leva caixas da oficina para o depósito de tempos em tempos
-  if(S&&S.annex&&(S.anxRacks||0)>0&&!S.demo&&!S.setup){shuttleT+=dt;if(shuttleT>40&&!TRUCKS.some(v=>v.kind==='shuttle')){shuttleT=0;spawnTruck('shuttle','Byte-Made')}}
+  // caminhão da casa: leva para o depósito só as caixas que faltam lá (estoque acima do que cabe na oficina)
+  if(S&&S.annex&&(S.anxRacks||0)>0&&!S.demo&&!S.setup&&!ANXB){shuttleT+=dt;
+    if(shuttleT>10&&!TRUCKS.some(v=>v.kind==='shuttle')){const need=anxTarget()-anxBoxes().length-ANXPILE-(FORK.carry&&FORK.job!=='get'?1:0);
+      if(need>0){shuttleT=0;spawnTruck('shuttle','Byte-Made');const v=TRUCKS[TRUCKS.length-1];if(v&&v.kind==='shuttle')v.n=Math.min(6,need)}}}
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
