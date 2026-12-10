@@ -315,7 +315,7 @@ function tutSpot(){
     if(isMob()&&co.bottom!=='auto'){co.top='70px';co.bottom='auto'}
     else{co.top='auto';co.bottom=(isMob()?178:isShort()?100:24)+'px'}}
   const pe=tg&&tg.e||null;if(TS.pulsed!==pe){if(TS.pulsed)TS.pulsed.classList.remove('pulse');if(pe)pe.classList.add('pulse');TS.pulsed=pe}
-  const hole=(r,p,rad)=>{const x=Math.max(-p,r.left-p),y=Math.max(-p,r.top-p);return`<rect x="${x}" y="${y}" width="${Math.min(innerWidth+p,r.right+p)-x}" height="${Math.min(innerHeight+p,r.bottom+p)-y}" rx="${rad}" fill="#000"/>`};
+  const hole=(r,p,rad)=>{const x=Math.max(-p,r.left-p),y=Math.max(-p,r.top-p);return`<rect x="${x}" y="${y}" width="${Math.max(0,Math.min(innerWidth+p,r.right+p)-x)}" height="${Math.max(0,Math.min(innerHeight+p,r.bottom+p)-y)}" rx="${rad}" fill="#000"/>`};
   const R=tg&&{left:tg.r.left,top:tg.r.top,right:tg.r.left+tg.r.width,bottom:tg.r.top+tg.r.height};
   $('tutHoles').innerHTML=hole($('coach').getBoundingClientRect(),6,18)+(R?hole(R,8,14):'');
   const ring=$('tutRing');

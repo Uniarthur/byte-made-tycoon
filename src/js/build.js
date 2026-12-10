@@ -53,13 +53,13 @@ function buildHTML(){
   if(f){const F=FURN[f.t],why=sellBlock(f),w=f.t==='desk'&&S.workers.find(w=>w.slot===f.id);
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
-  {const nd=nDocks();
-    h+=`<h3>Área externa</h3>`
-     +artRow('x:dock',`<b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><small class="d">${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small>`)
-     +(S.annex?artRow('x:rack',`<b>Prateleiras do depósito</b> <small class="cnt">${S.anxRacks||0}/${ANX_RACKS}</small><small class="d">Cada uma guarda +${ANX_RACK_CAP} no depósito do outro lado da rua. A empilhadeira leva as caixas até elas.</small>`,(S.anxRacks||0)>=ANX_RACKS?'<small class="ok">Cheio</small>':`<button class="btn sm main" data-brack ${S.money<ANX_RACK_COST||ANXB?'disabled':''}>${fmt(ANX_RACK_COST)}</button>`)
-       :artRow('x:annex',`<b>Depósito do outro lado da rua</b><small class="d">Galpão vazio com empilhadeira e pátio para o caminhão. Depois de pronto, compre prateleiras para guardar até +${ANNEX_CAP}.</small>`,`<button class="btn sm main" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button>`))}
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3><div class="shopg">`;
   h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k);return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
+  {let x='';const nd=nDocks();
+    x+=`<h3>Área externa</h3>`
+     +artRow('x:dock',`<b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><small class="d">${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small>`)
+     +(S.annex?artRow('x:rack',`<b>Prateleiras do depósito</b> <small class="cnt">${S.anxRacks||0}/${ANX_RACKS}</small><small class="d">Cada uma guarda +${ANX_RACK_CAP} no depósito do outro lado da rua. A empilhadeira leva as caixas até elas.</small>`,(S.anxRacks||0)>=ANX_RACKS?'<small class="ok">Cheio</small>':`<button class="btn sm main" data-brack ${S.money<ANX_RACK_COST||ANXB?'disabled':''}>${fmt(ANX_RACK_COST)}</button>`)
+       :artRow('x:annex',`<b>Depósito do outro lado da rua</b><small class="d">Galpão vazio com empilhadeira e pátio para o caminhão. Depois de pronto, compre prateleiras para guardar até +${ANNEX_CAP}.</small>`,`<button class="btn sm main" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button>`));h+=x}
   return h;
 }
 document.addEventListener('click',e=>{
@@ -388,7 +388,7 @@ function drawAnnex(t){
   // ---- dentro: prateleiras compradas e empilhadeira (só com o prédio pronto) ----
   const done=!ANXB,n=done?Math.min(ANX_RACKS,S.anxRacks||0):0,BX=new Set(done?anxBoxes():[]);
   const rows=[y0+.7,y0+2.3,y0+3.9],SL=[0,1,2,4,5];
-  let forkDone=false;const dt0=Math.min(.1,FRAME_DT)*(S.speed?Math.min(2,S.speed):0);stepFork(dt0);
+  let forkDone=false;{let left=Math.min(.1,FRAME_DT)*(S.speed||0);do{const d=Math.min(.1,left);stepFork(d);left-=d}while(left>1e-6)}
   // pilha que o caminhão deixou na porta: fica atrás de tudo (encostada na parede), antes das fileiras e da empilhadeira
   if(done&&ANXPILE>0){pallet(ANX_DOOR+.08,y0+.2,0,.84,.46);for(let i=0;i<Math.min(ANXPILE,6);i++)crate(ANX_DOOR+.13+(i%2)*.38,y0+.25,.06+Math.floor(i/2)*.3,.34,.34,.28,100+i)}
   // cada prateleira de trás para a frente: postes do fundo, tábua de baixo, caixas de baixo, tábua de cima, caixas de cima, postes da frente

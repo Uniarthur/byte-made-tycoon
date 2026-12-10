@@ -67,8 +67,12 @@ function placeOn(v,dt){
 function roomAhead(v){let m=1e9;const sx=Math.sin(v.rot),sy=Math.cos(v.rot);
   for(const o of TRUCKS){if(o===v||o.gone||(o.s??0)<0&&o.ph==='in')continue;const dx=o.x-v.x,dy=o.y-v.y,f=dx*sx+dy*sy,lat=Math.abs(dx*sy-dy*sx);
     if(f>0&&lat<.75)m=Math.min(m,f-(vLen(o)+vLen(v))/2-.6)}return m}
+/* os veículos andam na mesma velocidade do jogo (antes paravam em 2x e a van atrasava em 4x); passos de no máximo 0,1 s */
 function stepTrucks(t){
-  const dt=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?Math.min(2,S.speed):0);truckT=t;
+  let left=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?S.speed:0);truckT=t;
+  do{const d=Math.min(.1,left);stepTrucksDt(d);left-=d}while(left>1e-6);
+}
+function stepTrucksDt(dt){
   // cada doca livre recebe o próximo da fila (ordem de chegada); vai para a doca livre mais perto
   const busy=new Set(TRUCKS.filter(v=>v.dockI>=0&&v.ph!=='out').map(v=>v.dockI));
   for(const v of TRUCKS){if(v.ph!=='in'||v.dockI>=0)continue;let fi=-1;for(let i=0;i<nDocks();i++)if(!busy.has(i)){fi=i;break}if(fi<0)break;
