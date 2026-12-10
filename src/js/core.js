@@ -97,7 +97,7 @@ const SKINS=['#f1c8a0','#dba57a','#b57a52','#8a5636','#5e3b25','#f5d6b8'],HAIRS=
 const CLIENTS=['Loja Vitrine','PixelHouse','Lan House Turbo','Startup Nuvem','GameZone','Escola Aprender','TechMania','Data Center Sul','Clã dos Gamers','Montadora Byte','Fone Já'];
 const STREAMERS=['GaméoTV','Lu Plays','Kaká Speedrun','NerdoMax','Bia Clutch'];
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),fig=$('app');
+const cv=$('cv'),fig=$('app');let ctx=cv.getContext('2d');// let: as figuras dos painéis desenham numa tela escondida (art.js)
 /* tamanhos de tela (iguais aos @media do styles.css):
    celular/tablet em pé = até 900px de largura; tela baixa = computador com até 640px de altura (barra vai para baixo) */
 const isMob=()=>fig.clientWidth<=900,isShort=()=>!isMob()&&fig.clientHeight<=640;

@@ -29,9 +29,11 @@ function liveryOf(kind,client){
 /* geometria da rua (de cima para baixo):
    via de carga UH+.25..2.45 (vaga encostada CURB e faixa de passagem THRU) · canteiro 2.45..2.85 ·
    rua: faixa dos caminhões 2.85..4.55 · carros 4.55..6.25 e 6.25..7.95 */
-const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAYY=ROAD0+6.05;
+const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAYY=ROAD0+7.65;
 /* doca do depósito (do outro lado da rua): o caminhão da casa para virado para a esquerda; a traseira fica à direita */
-const ANX_DOOR=9.9,ANX_REAR=ANX_DOOR-1.3;let ANXPILE=0,shuttleT=30;
+const ANX_DOOR=9.9,ANX_REAR=ANX_DOOR-1.3;
+/* frente do depósito e o pátio na frente dele: o caminhão entra pela direita (YARD_IN), para na porta e sai pela esquerda (YARD_OUT) */
+const ANX_Y0=UH+13.4,YARD_IN=18.0,YARD_OUT=3.0;let ANXPILE=0,shuttleT=30;
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
 const GAP_IN=[-11.4,-7.2],GAP_OUT=[UW+1.6,UW+5.6];
 /* docas: x da traseira do veículo; a porta fica 1,3 à esquerda. A 1ª é a expedição. */
@@ -86,12 +88,12 @@ function stepTrucks(t){
     else if(v.ph==='out'||v.ph==='cross'||v.ph==='aout'){const room=v.s>.3?roomAhead(v):1e9,gap=Math.min(room,v.rl-v.s),sp=v.sp*Math.max(0,Math.min(1,gap/2.5));v.s+=Math.max(gap>.05?.4:0,sp)*dt;placeOn(v,dt);
       if(v.s>=v.rl-.01){
         if(v.ph==='out'&&v.kind==='shuttle'){// dá a volta e vem pela faixa de baixo até o depósito
-          const cx=ANX_REAR-vLen(v)/2;v.ph='cross';v.x=UW+30;v.y=LANE_B;v.rot=-Math.PI/2;v.route=[{x:UW+30,y:LANE_B},{x:cx+2.7,y:LANE_B},...sCurve(cx+2.7,LANE_B,cx,BAYY)];v.rl=pathLen(v.route);v.s=0}
+          const cx=ANX_REAR-vLen(v)/2;v.ph='cross';v.x=UW+30;v.y=LANE_B;v.rot=-Math.PI/2;v.route=[{x:UW+30,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-3,BAYY,16),{x:cx,y:BAYY}];v.rl=pathLen(v.route);v.s=0}
         else if(v.ph==='cross'){v.ph='astop';v.ct=0;v.wait=2.4+v.n*.7;v.got=0}
         else v.gone=true}}
     else if(v.ph==='astop'){v.wait-=dt;v.ct+=dt;v.rot+=(-Math.PI/2-v.rot)*Math.min(1,dt*4);v.steer=(v.steer||0)*(1-Math.min(1,dt*4));
       let got=0;for(let k=0;k<v.n;k++)if(crateU(v,k)>=1)got++;if(got>v.got){ANXPILE+=got-v.got;v.got=got}
-      if(v.wait<=0){v.ph='aout';v.route=[{x:v.x,y:v.y},...sCurve(v.x,BAYY,v.x-2.7,LANE_B),{x:-34,y:LANE_B}];v.rl=pathLen(v.route);v.s=0}}
+      if(v.wait<=0){v.ph='aout';v.route=[{x:v.x,y:v.y},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-3,LANE_B,16),{x:-34,y:LANE_B}];v.rl=pathLen(v.route);v.s=0}}
   }
   TRUCKS=TRUCKS.filter(v=>!v.gone);
   // caminhão da casa: leva para o depósito só as caixas que faltam lá (estoque acima do que cabe na oficina)
@@ -101,7 +103,7 @@ function stepTrucks(t){
 }
 /* posição da k-ésima caixa na esteira (0 = traseira do caminhão, 1 = dentro da porta) */
 function crateU(v,k){return Math.min(1,Math.max(0,(v.ct-.85)*.8-k*.5))}
-const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:UH+10.95}],.6);
+const ARAMP=roundPath([{x:ANX_REAR+.15,y:BAYY},{x:ANX_DOOR,y:BAYY},{x:ANX_DOOR,y:ANX_Y0+.35}],.6);
 function drawRamp(v){
   if(v.ct<=.2)return;const an=v.ph==='astop',RAMP_R=an?ARAMP:RAMPS[Math.max(0,v.dockI)];
   const g=Math.max(0,Math.min(1,(v.ct-.2)/.55,v.wait/.45)),Rp=g<1?slicePath(RAMP_R,pathLen(RAMP_R)*(1-Math.pow(1-g,3))):RAMP_R;

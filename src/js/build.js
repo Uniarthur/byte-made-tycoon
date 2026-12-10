@@ -55,11 +55,11 @@ function buildHTML(){
   const cnt=t=>furnOf(t).length;
   {const nd=nDocks();
     h+=`<h3>Área externa</h3>`
-     +`<div class="rs"><div><b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><br><small>${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small></div></div>`
-     +(S.annex?`<div class="rs"><div><b>Prateleiras do depósito</b> <small class="cnt">${S.anxRacks||0}/${ANX_RACKS}</small><br><small>Cada uma guarda +${ANX_RACK_CAP} no depósito do outro lado da rua. A empilhadeira leva as caixas até elas.</small></div>${(S.anxRacks||0)>=ANX_RACKS?'<small class="ok">Cheio</small>':`<button class="btn sm" data-brack ${S.money<ANX_RACK_COST||ANXB?'disabled':''}>${fmt(ANX_RACK_COST)}</button>`}</div>`
-       :`<div class="rs"><div><b>Depósito do outro lado da rua</b><br><small>Galpão vazio com empilhadeira. Depois de pronto, compre prateleiras para guardar até +${ANNEX_CAP}.</small></div><button class="btn sm" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button></div>`)}
-  h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3>`;
-  h+=FURN_ORDER.map(k=>{const F=FURN[k];return`<div class="rs bcat${BUILD.sel===k?' on':''}"><div><b>${F.n}</b> <small class="cnt">×${cnt(k)}</small><br><small>${F.d}</small></div><button class="btn sm${BUILD.sel===k||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${BUILD.sel===k?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('');
+     +artRow('x:dock',`<b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><small class="d">${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small>`)
+     +(S.annex?artRow('x:rack',`<b>Prateleiras do depósito</b> <small class="cnt">${S.anxRacks||0}/${ANX_RACKS}</small><small class="d">Cada uma guarda +${ANX_RACK_CAP} no depósito do outro lado da rua. A empilhadeira leva as caixas até elas.</small>`,(S.anxRacks||0)>=ANX_RACKS?'<small class="ok">Cheio</small>':`<button class="btn sm main" data-brack ${S.money<ANX_RACK_COST||ANXB?'disabled':''}>${fmt(ANX_RACK_COST)}</button>`)
+       :artRow('x:annex',`<b>Depósito do outro lado da rua</b><small class="d">Galpão vazio com empilhadeira e pátio para o caminhão. Depois de pronto, compre prateleiras para guardar até +${ANNEX_CAP}.</small>`,`<button class="btn sm main" data-bannex ${S.money<ANNEX_COST?'disabled':''}>${fmt(ANNEX_COST)}</button>`))}
+  h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3><div class="shopg">`;
+  h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k);return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
   return h;
 }
 document.addEventListener('click',e=>{
@@ -120,9 +120,9 @@ function rotateFurn(id){
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
-const AX={x0:2,x1:15.4,y0:UH+10.6,y1:UH+15.6};
+const AX={x0:2,x1:15.4,y0:ANX_Y0,y1:ANX_Y0+5};
 /* empilhadeira: pega uma caixa por vez na porta do depósito e leva até uma prateleira */
-const FORK={x:ANX_DOOR-.4,y:UH+11.8,rot:Math.PI,lift:.05,want:.05,ph:'idle',path:null,ps:0,carry:false,wait:0,spin:0,lvl:.12};
+const FORK={x:ANX_DOOR-.4,y:ANX_Y0+1.2,rot:Math.PI,lift:.05,want:.05,ph:'idle',path:null,ps:0,carry:false,wait:0,spin:0,lvl:.12};
 /* caixas do depósito: só existe na prateleira a caixa que a empilhadeira guardou (S.anxBox = posições, na ordem em
    que foram guardadas). Cada caixa vale ANX_BOX peças; anxTarget() diz quantas deveriam estar lá agora, que é o
    estoque que passa do que cabe na oficina. O caminhão da casa traz só as que faltam; se sobrar, a empilhadeira devolve. */

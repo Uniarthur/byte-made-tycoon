@@ -28,14 +28,15 @@ function buildPeople(THREE){
     }
   }
   function make(w){
-    const fem=w.fem,sk=mat(w.skin),skD=mat(shadeHex(w.skin,.86)),uni=mat(UNI),uniD=mat(UNI_D),navy=mat(NAVY),boot=mat(BOOT);
+    const civ=!!w.shirt,fem=w.fem,sk=mat(w.skin),skD=mat(shadeHex(w.skin,.86)),uni=mat(w.shirt||UNI),uniD=mat(civ?shadeHex(w.shirt,.8):UNI_D),navy=mat(civ?(w.pants||'#2f3a55'):NAVY),boot=mat(civ?(w.shoes||'#e8e6df'):BOOT);
+    const legA=civ?mat(w.pants||'#2f3a55'):uni,legB=civ?mat(shadeHex(w.pants||'#2f3a55',.85)):uniD;// pedestre: camiseta, calça e tênis
     const root=new THREE.Group(),hips=G(root,0,.68,0),torso=G(hips),rig={root,hips,torso};
     const sw=fem?.4:.46,shx=fem?.255:.29;
     // tronco (macacão), cinto, gola, crachá e costas
-    torso.add(B(sw,.5,.26,uni,0,.26,0));torso.add(B(sw+.01,.07,.27,navy,0,.04,0));torso.add(B(sw-.08,.06,.27,navy,0,.5,0));
+    torso.add(B(sw,.5,.26,uni,0,.26,0));torso.add(B(sw+.01,.07,.27,navy,0,.04,0));torso.add(B(sw-.08,.06,.27,civ?uniD:navy,0,.5,0));
     torso.add(B(.02,.34,.005,uniD,0,.27,.131));
-    const bd=new THREE.Mesh(new THREE.PlaneGeometry(.1,.1),badge);bd.position.set(fem?.09:.11,.37,.132);torso.add(bd);
-    const bk=new THREE.Mesh(new THREE.PlaneGeometry(.38,.095),back);bk.position.set(0,.36,-.132);bk.rotation.y=Math.PI;torso.add(bk);
+    if(!civ){const bd=new THREE.Mesh(new THREE.PlaneGeometry(.1,.1),badge);bd.position.set(fem?.09:.11,.37,.132);torso.add(bd);
+      const bk=new THREE.Mesh(new THREE.PlaneGeometry(.38,.095),back);bk.position.set(0,.36,-.132);bk.rotation.y=Math.PI;torso.add(bk)}
     if(w.vest){const v=mat('#c6e03a'),s=mat('#e8ecef');torso.add(B(sw+.03,.3,.285,v,0,.3,0));torso.add(B(sw+.035,.035,.29,s,0,.33,0));torso.add(B(sw+.035,.035,.29,s,0,.22,0))}
     // cabeça
     const neck=B(.13,.07,.13,sk,0,.53,0);torso.add(neck);
@@ -51,10 +52,10 @@ function buildPeople(THREE){
     if(w.helmet){// capacete de segurança amarelo com aba e faixa refletiva
       const Y=mat('#f2c230'),Yd=mat('#d9a514');head.add(B(.46,.17,.44,Y,0,.47,0));head.add(B(.38,.08,.36,Y,0,.58,0));head.add(B(.5,.03,.5,Yd,0,.39,.03));head.add(B(.08,.2,.46,Yd,0,.5,0));head.add(B(.47,.035,.45,mat('#e8ecef'),0,.43,0))}
     // braços
-    const arm=(s)=>{const sh=G(torso,s*shx,.46,0);sh.add(B(.13,.27,.14,uni,0,-.12,0));const el=G(sh,0,-.25,0);el.add(B(.12,.2,.13,uni,0,-.09,0));el.add(B(.125,.045,.135,navy,0,-.19,0));el.add(B(.1,.1,.11,sk,0,-.25,0));return{sh,el}};
+    const arm=(s)=>{const sh=G(torso,s*shx,.46,0);sh.add(B(.13,.27,.14,uni,0,-.12,0));const el=G(sh,0,-.25,0);el.add(B(.12,.2,.13,uni,0,-.09,0));el.add(B(.125,.045,.135,civ?uniD:navy,0,-.19,0));el.add(B(.1,.1,.11,sk,0,-.25,0));return{sh,el}};
     const L=arm(-1),Rr=arm(1);rig.shL=L.sh;rig.elL=L.el;rig.shR=Rr.sh;rig.elR=Rr.el;
     // pernas
-    const leg=(s)=>{const th=G(hips,s*(fem?.1:.11),0,0);th.add(B(.15,.32,.17,uni,0,-.15,0));const kn=G(th,0,-.3,0);kn.add(B(.14,.28,.16,uniD,0,-.13,0));kn.add(B(.15,.09,.24,boot,0,-.32,.035));return{th,kn}};
+    const leg=(s)=>{const th=G(hips,s*(fem?.1:.11),0,0);th.add(B(.15,.32,.17,legA,0,-.15,0));const kn=G(th,0,-.3,0);kn.add(B(.14,.28,.16,legB,0,-.13,0));kn.add(B(.15,.09,.24,boot,0,-.32,.035));return{th,kn}};
     const LL=leg(-1),RL=leg(1);rig.thL=LL.th;rig.knL=LL.kn;rig.thR=RL.th;rig.knR=RL.kn;
     // caixa para carregar
     const box=G(torso,0,.2,.32),kraft=mat('#b48c5a'),tape=mat('#d9c49a');box.add(B(.44,.3,.34,kraft));box.add(B(.08,.01,.35,tape,0,.155,0));box.visible=false;

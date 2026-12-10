@@ -53,6 +53,15 @@ const G3={ok:false,models:{},cache:new Map(),actors:new Map(),scale:0};
     };
     const makePerson=buildPeople(THREE);
     G3.makeWorker=w=>makePerson(w);
+    G3.makeDog=(fur,spot)=>{const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85,flatShading:true}),F=M(fur),Sp=M(spot||fur),K=M('#1d1a18'),Pk=M('#e86a7a'),Cl=M('#d9412b');
+      const root=new THREE.Group(),bx=(w,h,d,m,x,y,z,p=root)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o};
+      const body=new THREE.Group();root.add(body);bx(.2,.18,.46,F,0,.32,0,body);bx(.21,.1,.22,Sp,0,.38,-.05,body);bx(.215,.05,.06,Cl,0,.37,.2,body);// corpo, mancha e coleira
+      const head=new THREE.Group();head.position.set(0,.45,.28);body.add(head);
+      bx(.18,.17,.18,F,0,.02,0,head);bx(.1,.08,.11,F,0,-.02,.12,head);bx(.05,.04,.03,K,0,.01,.185,head);bx(.05,.11,.04,Sp,-.075,.11,-.03,head);bx(.05,.11,.04,Sp,.075,.11,-.03,head);
+      for(const s of[-.045,.045])bx(.03,.03,.01,K,s,.05,.091,head);bx(.05,.015,.06,Pk,0,-.065,.15,head);
+      const tail=new THREE.Group();tail.position.set(0,.38,-.23);body.add(tail);{const t=bx(.04,.04,.2,F,0,.06,-.07,tail);t.rotation.x=.75}
+      const legs=[];for(const[x,z]of[[-.06,.16],[.06,.16],[-.06,-.16],[.06,-.16]]){const g=new THREE.Group();g.position.set(x,.24,z);root.add(g);bx(.06,.24,.06,F,0,-.12,0,g);legs.push(g)}
+      root.traverse(m=>{if(m.isMesh)m.frustumCulled=false});return{o:root,body,legs,tail,head,ph:0}};
     G3.play=(a,name,ts=1)=>setMode(a,name,ts);
     /* empilhadeira low-poly: rodas redondas, torre com carro que sobe/desce, palete + caixa e operador sentado */
     G3.makeForklift=op=>{
