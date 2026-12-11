@@ -17,7 +17,7 @@
 
   <section class="hud tl" id="hudL">
     <div class="cash">
-      <div class="lcd"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
+      <div class="lcd" data-fin="1" role="button" tabindex="0" title="Ver finanças"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
       <button class="iconbtn" id="ordToggle" aria-label="Mostrar ou esconder pedidos"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div class="evbar" id="evbar"></div>
@@ -55,6 +55,9 @@
   <div class="coach" id="coach" hidden></div>
   <svg class="tutdim" id="tutDim" aria-hidden="true"><defs><mask id="tutMask"><rect width="100%" height="100%" fill="#fff"/><g id="tutHoles"></g></mask></defs><rect width="100%" height="100%" fill="rgba(8,10,22,.62)" mask="url(#tutMask)"/><rect id="tutRing" rx="16" fill="none" stroke="#ff8466" stroke-width="3"/></svg>
   <div class="tutarrow" id="tutArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9h11V3.5l9 8.5-9 8.5V15H2z"/></svg></div>
+  <div class="daycard" id="daycard" aria-live="polite"></div>
+  <div class="ov ch" id="ch" role="dialog" aria-modal="true"><div class="chcard"><small id="chK"></small><h3 id="chT"></h3><p id="chP"></p><div class="ovbtns" id="chB"></div></div></div>
+  <div class="ov fin" id="fin" role="dialog" aria-modal="true" aria-label="Finanças"><div class="fincard"><header><h3>Finanças</h3><button class="iconbtn" data-finx="1" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="finBody"></div></div></div>
   <div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><div class="ovbtns"><button class="btn" id="ovB">Recomeçar</button><button class="btn main" id="ovB2" hidden></button></div></div></div>
 </div>
 <div class="menu" id="menu" role="dialog" aria-label="Menu do jogo">

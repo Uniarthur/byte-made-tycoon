@@ -9,11 +9,11 @@
    "front" do draw() com chave x+y, e o que fica do outro lado da rua ganha +100 para ficar na frente dos carros. */
 let ENV=null,ENV_T=0;
 const SIDE_Y0=ROAD0+5.12,SIDE_Y1=ROAD0+6.35,SIDE_Y=ROAD0+5.55;
-const POND={x:24.8,y:22.1,rx:3.1,ry:2.15};
+const POND={x:24.8,y:22.1+SVC_W,rx:3.1,ry:2.15};
 const pondK=a=>1+.1*Math.sin(3*a+1.3)+.06*Math.sin(5*a+.4);   // borda irregular do lago
 function inPond(x,y,m=0){const dx=(x-POND.x)/(POND.rx+m),dy=(y-POND.y)/(POND.ry+m);return Math.hypot(dx,dy)<pondK(Math.atan2(dy,dx))}
 function pondPoly(k,z=0){const o=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=pondK(a)*k;o.push(P(POND.x+Math.cos(a)*POND.rx*r,POND.y+Math.sin(a)*POND.ry*r,z))}return o}
-const LOTX=[Math.min(YARD_OUT-3.6,AX.x0-1.2),Math.max(YARD_IN+.6,AX.x1+1.2)];// pátio, entradas e depósito
+const LOTX=[Math.min(YARD_OUT-YARD_LEN-.8,AX.x0-1.2),Math.max(YARD_IN+.6,AX.x1+1.2)];// pátio, entradas e depósito
 /* chão livre para enfeite (fora de pátio, ruas, recuo, depósito e lago) */
 function envFree(x,y,pad=0){
   if(x>-1.6-pad&&x<UW+1.6+pad&&y>-1.4-pad&&y<UH+1.6+pad)return false;                    // pátio da fábrica
@@ -159,9 +159,9 @@ function envClouds(){const s=ENV_T/1000*.32;ctx.save();ctx.fillStyle='rgba(28,44
   ctx.fill();ctx.restore()}
 
 /* ---------- objetos com altura ---------- */
-const LAMPS_S=[-11.5,-5.5,24.4,33];
+const LAMPS_S=[-13.5,-8.2,24.4,33];
 /* banco e ponto de ônibus ficam fora da calçada, numa pracinha de cimento na grama; só o hidrante fica na beira da calçada */
-const SPOTS=[{k:'bench',x:-3.6},{k:'hydrant',x:-7.4},{k:'bench',x:20.4},{k:'stop',x:29.6}];
+const SPOTS=[{k:'bench',x:-5.4},{k:'hydrant',x:-10.6},{k:'bench',x:20.4},{k:'stop',x:29.6}];
 const PADS=SPOTS.filter(s=>s.k!=='hydrant').map(s=>s.k==='bench'?[s.x-.9,s.x+1.5,SIDE_Y1+.95]:[s.x-1.35,s.x+2.0,SIDE_Y1+1.05]);
 function envBehind(){if(!ENV)return;const L=[];
   for(const[x,y,k]of TREES)if((y<0||x<0)&&y<ROAD0-1)L.push({k:x+y,f:()=>tree(x,y,k)});
@@ -178,7 +178,7 @@ function envFront(front,night){if(!ENV)return;const isF=(x,y)=>!((y<0||x<0)&&y<R
     if(k==='bench'){const yb=SIDE_Y1+.22,yl=SIDE_Y1+.45;front.push({k:envKey(x,yb+.2),f:()=>benchAt(x,yb)});front.push({k:envKey(x+1.1,yl),f:()=>binAt(x+1.1,yl)})}
     else if(k==='stop'){const ys=SIDE_Y1+.32,yl=SIDE_Y1+.4;front.push({k:envKey(x,ys),f:()=>busStopAt(x,ys)});front.push({k:envKey(x+1.65,yl),f:()=>binAt(x+1.65,yl)})}
     else{const yh=SIDE_Y1-.13;front.push({k:envKey(x,yh),f:()=>hydrantAt(x,yh)})}}
-  for(const x of LAMPS_S)front.push({k:envKey(x,SIDE_Y1-.15),f:()=>drawLamp(x,SIDE_Y1-.15,night>.05)});
+  for(const x of LAMPS_S)front.push({k:envKey(x,SIDE_Y1-.15),f:()=>drawLamp(x,SIDE_Y1-.15,lampOn(x+50,night,ENV_T)>.5)});
   yardFront(front,night);
   npcFront(front)}
 
@@ -202,9 +202,9 @@ function npcFront(front){if(!(G3.ok&&G3.makeWorker&&G3.makeDog))return;const dt=
     /* mão de cada sentido: quem vai para a direita anda junto do meio-fio, quem volta anda do lado dos bancos; quem corre usa o meio para ultrapassar */
     const y=SIDE_Y+(n.mode==='Run'?-.05:n.dir>0?-.25:.15),x=n.x,rot=n.dir>0?Math.PI/2:-Math.PI/2,A=n.A;
     if(hold)G3.play(A,'Idle',1);else G3.play(A,n.mode,n.sp*(n.mode==='Run'?1.1:1.6));animatePerson(A,dt);A.rot=rot;
-    if(onScr(x,y))front.push({k:envKey(x,y),f:()=>{const[a,b]=P(x,y,0);E(a,b,.3,.13,'rgba(25,20,15,.3)');g3Draw(A.o,x,y,0,1.0,1.2,rot)}});
-    if(n.D){const D=n.D,dx=x+n.dir*.95,dy=y+.07;if(!hold)D.ph+=dt*n.sp*11;D.legs.forEach((g,i)=>g.rotation.x=Math.sin(D.ph+(i===0||i===3?0:Math.PI))*.65);
-      D.tail.rotation.y=Math.sin(ENV_T/85)*.6;D.body.position.y=Math.abs(Math.sin(D.ph))*.02;D.head.rotation.x=Math.sin(D.ph*.5)*.08;
+    if(onScr(x,y))front.push({k:envKey(x,y),f:()=>{const[a,b]=P(x,y,0);E(a,b,.3,.13,'rgba(25,20,15,.3)');g3Draw(A.o,x,y,0,1.0,1.2,rot);umbrella(n,x,y)}});
+    if(n.D){const D=n.D,dx=x+n.dir*.95,dy=y+.07;if(!hold)D.ph+=dt*n.sp*11;/* parado: as pernas voltam para o lugar */const lg=D.lg=(D.lg==null?1:D.lg)+((hold?0:1)-(D.lg==null?1:D.lg))*Math.min(1,dt*8);D.legs.forEach((g,i)=>g.rotation.x=Math.sin(D.ph+(i===0||i===3?0:Math.PI))*.65*lg);
+      D.tail.rotation.y=Math.sin(ENV_T/85)*.6;D.body.position.y=Math.abs(Math.sin(D.ph))*.02*lg;D.head.rotation.x=Math.sin(D.ph*.5)*.08;
       const kD=envKey(dx,dy);if(onScr(dx,dy))front.push({k:kD,f:()=>{const[a,b]=P(dx,dy,0);E(a,b,.26,.1,'rgba(25,20,15,.28)');g3Draw(D.o,dx,dy,0,.7,.6,rot)}});
       front.push({k:Math.max(kD,envKey(x,y))+.01,f:()=>{const[a,b]=P(x+n.dir*.18,y+.14,.62),[c,d]=P(dx-n.dir*.02,dy,.4);ctx.save();ctx.strokeStyle='#d9412b';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(a,b);ctx.quadraticCurveTo((a+c)/2,Math.max(b,d)+.12,c,d);ctx.stroke();ctx.restore()}})}}}
 
@@ -212,19 +212,18 @@ function npcFront(front){if(!(G3.ok&&G3.makeWorker&&G3.makeDog))return;const dt=
 let FLOCK=null,flockT=5;
 function envSky(night){if(!ENV)return;const dt=Math.min(.1,FRAME_DT||.016),t=ENV_T/1000,day=night<.05;
   // borboletas perto das flores
-  if(day)for(const bf of ENV.butter){const x=bf.x+Math.sin(t*.6+bf.ph)*.8+Math.sin(t*1.3+bf.ph*2)*.2,y=bf.y+Math.cos(t*.45+bf.ph)*.6,z=.5+Math.sin(t*2.2+bf.ph)*.18,f=Math.abs(Math.sin(t*15+bf.ph)),[a,b]=P(x,y,z);
-    ctx.fillStyle=bf.c;for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(a+s*.055*f,b-.01,.06*f+.012,.045,s*.4,0,6.283);ctx.fill()}ctx.fillStyle='#2b2f36';ctx.fillRect(a-.008,b-.04,.016,.07)}
+  const bA=1-sm01(night/.12);if(bA>.01){ctx.save();ctx.globalAlpha=bA;for(const bf of ENV.butter){const x=bf.x+Math.sin(t*.6+bf.ph)*.8+Math.sin(t*1.3+bf.ph*2)*.2,y=bf.y+Math.cos(t*.45+bf.ph)*.6,z=.5+Math.sin(t*2.2+bf.ph)*.18,f=Math.abs(Math.sin(t*15+bf.ph)),[a,b]=P(x,y,z);
+    ctx.fillStyle=bf.c;for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(a+s*.055*f,b-.01,.06*f+.012,.045,s*.4,0,6.283);ctx.fill()}ctx.fillStyle='#2b2f36';ctx.fillRect(a-.008,b-.04,.016,.07)}ctx.restore()}
   // bando de passarinhos atravessando de vez em quando (de noite eles já foram dormir)
-  if(!day)FLOCK=null;
-  if(!FLOCK){flockT-=dt;if(flockT<=0&&day){const dir=Math.random()<.5?1:-1;FLOCK={x:dir>0?-30:48,y:-12+Math.random()*40,dir,vy:(Math.random()-.5)*.6,n:3+Math.floor(Math.random()*4),z:6.5+Math.random()*2,ph:Math.random()*9}}}
+  if(!FLOCK){flockT-=dt;if(flockT<=0&&day&&wxR<.2){/* na chuva os passarinhos ficam escondidos */const dir=Math.random()<.5?1:-1;FLOCK={x:dir>0?-30:48,y:-12+Math.random()*40,dir,vy:(Math.random()-.5)*.6,n:3+Math.floor(Math.random()*4),z:6.5+Math.random()*2,ph:Math.random()*9}}}
   else{const F=FLOCK;F.x+=F.dir*3.2*dt;F.y+=F.vy*dt;if(F.x>50||F.x<-32){FLOCK=null;flockT=14+Math.random()*22}
     else{ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<F.n;i++){const row=Math.ceil(i/2),side=i%2?1:-1,bx=F.x-F.dir*row*.75,by=F.y+side*row*.6,bz=F.z+Math.sin(t*1.4+i)*.15;
       const[s1,s2]=P(bx,by,0);E(s1,s2,.13,.05,'rgba(20,25,30,.1)');const[a,b]=P(bx,by,bz),f=Math.sin(t*12+i*1.7+F.ph);
       ctx.strokeStyle='#2b2f36';ctx.lineWidth=.05;ctx.beginPath();ctx.moveTo(a-.24,b-.05-f*.13);ctx.quadraticCurveTo(a-.1,b-.1-f*.05,a,b);ctx.quadraticCurveTo(a+.1,b-.1-f*.05,a+.24,b-.05-f*.13);ctx.stroke()}ctx.restore()}}}
 /* vaga-lumes e postes do outro lado da rua (só à noite, no modo de luz somada) */
 function envGlow(night,glow){if(!ENV)return;const t=ENV_T/1000,k=night/.45;
-  for(const x of LAMPS_S)glow(x+.45,SIDE_Y1-.15,2.5,2.4,`rgba(255,220,140,${night*.75})`);
-  for(const x of YARD_LAMPS)glow(x+.45,YARD_N-.2,2.5,2.4,`rgba(255,220,140,${night*.75})`);
+  for(const x of LAMPS_S){const k=lampOn(x+50,night,ENV_T);if(k)glow(x+.45,SIDE_Y1-.15,2.5,2.4,`rgba(255,220,140,${night*.75*k})`)}
+  for(const x of YARD_LAMPS){const k=lampOn(x+80,night,ENV_T);if(k)glow(x+.45,YARD_N-.2,2.5,2.4,`rgba(255,220,140,${night*.75*k})`)}
   for(const[x0,y0,ph]of ENV.fire){const x=x0+Math.sin(t*.21+ph)*.7,y=y0+Math.cos(t*.17+ph*1.3)*.5,z=.35+Math.sin(t*.9+ph)*.25,i=Math.max(0,Math.sin(t*1.3+ph*3))**2;
     if(i>.02)glow(x,y,z,.32,`rgba(214,255,120,${.85*i*k})`)}}
 
@@ -232,12 +231,12 @@ function envGlow(night,glow){if(!ENV)return;const t=ENV_T/1000,k=night/.45;
    Entrada à direita (com cancela que levanta quando o caminhão chega) e saída à esquerda, as duas cortando a
    calçada com faixa de pedestre; guia com canteiro florido entre o pátio e a calçada; setas de mão única,
    placas de ENTRADA e SAÍDA e dois postes iluminando o pátio. O caminhão faz o mesmo caminho (trucks.js). */
-const YARD_N=SIDE_Y1+.35,YARD_S=ANX_Y0-.3,YARD_LAMPS=[5.6,12.2],GATE_X=YARD_IN-4.4;
+const YARD_N=SIDE_Y1+.35,YARD_S=ANX_Y0-.3,YARD_LAMPS=[5.6,11.6],GATE_X=YARD_IN-YARD_LEN-.7;
 let YARD=null,GATE_A=0;
-function yardPath(k){return k==='in'?[{x:YARD_IN+1.8,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-3,BAYY,16),{x:YARD_IN-4,y:BAYY}]
-  :[{x:YARD_OUT+1,y:BAYY},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-3,LANE_B,16),{x:YARD_OUT-4.8,y:LANE_B}]}
+function yardPath(k){return k==='in'?[{x:YARD_IN+.6,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-YARD_LEN,BAYY,26),{x:YARD_IN-YARD_LEN-1,y:BAYY}]
+  :[{x:YARD_OUT+1,y:BAYY},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-YARD_LEN,LANE_B,26),{x:YARD_OUT-YARD_LEN-.6,y:LANE_B}]}
 function yardGeo(){if(YARD)return YARD;const G={};
-  for(const k of['in','out']){const C=yardPath(k),[A,B]=k==='in'?slipEdges(C,1.45,.95):slipEdges(C,.95,1.45);
+  for(const k of['in','out']){const C=yardPath(k),[A,B]=k==='in'?slipEdges(C,1.2,.95):slipEdges(C,.95,1.2);
     const at=y=>[crossX(A,y),crossX(B,y)].filter(x=>!isNaN(x)),sw=[...at(SIDE_Y0),...at(SIDE_Y1)],cb=at(YARD_N);
     G[k]={poly:[...A,...B.slice().reverse()],band:[Math.min(...sw),Math.max(...sw)],curb:[Math.min(...cb),Math.max(...cb)]}}
   return YARD=G}
@@ -248,7 +247,7 @@ function envYard(){const Y=yardGeo(),AS='#3f4247';
   // entradas: asfalto só do meio-fio para dentro (não cobre a faixa amarela da rua)
   ctx.save();polyPath([{x:-40,y:ROAD0+4.92},{x:60,y:ROAD0+4.92},{x:60,y:ANX_Y0},{x:-40,y:ANX_Y0}]);ctx.clip();
   for(const k of['in','out']){polyPath(Y[k].poly);ctx.fillStyle=AS;ctx.fill()}ctx.restore();
-  floorQ(YARD_OUT-1,YARD_N,YARD_IN-2.2-(YARD_OUT-1),YARD_S-YARD_N,AS);
+  floorQ(YARD_OUT-1,YARD_N,YARD_IN-YARD_LEN+.8-(YARD_OUT-1),YARD_S-YARD_N,AS);
   if(S&&S.annex)floorQ(AX.x0-.3,YARD_S,AX.x1-AX.x0+.6,ANX_Y0-YARD_S+.05,'#b9b5aa');           // calçadinha na porta do galpão
   for(const k of['in','out']){const[b0,b1]=Y[k].band;
     for(let x=b0-1.1;x<b1+1.1;x+=.8)floorQ(x,ROAD0+5.06,.45,.06,'#e8e6dfcc');                  // guia rebaixada na boca
@@ -258,7 +257,7 @@ function envYard(){const Y=yardGeo(),AS='#3f4247';
   floorQ(c0,SIDE_Y1,c1-c0,YARD_N-SIDE_Y1,'#5f814a');box(c0,YARD_N-.1,0,c1-c0,.1,.07,'#b9b5aa','#d6d2c6');
   for(let x=c0+.25;x<c1-.2;x+=.27){if(YARD_LAMPS.some(l=>Math.abs(l-x)<.3)||Math.abs(x-GATE_X)<.45)continue;const[a,b]=P(x,SIDE_Y1+.14,.08);C(a,b-.03,.06,'#4f8146');C(a,b-.07,.04,FC[Math.floor(x/1.1)%5])}
   // setas de mão única
-  yardArrow(YARD_IN-5.6,BAYY);yardArrow(YARD_OUT+1.3,BAYY)}
+  yardArrow(GATE_X-1.2,BAYY);yardArrow(YARD_OUT+1.3,BAYY)}
 /* cancela: poste listrado, braço vermelho e branco que levanta; luz verde quando abre */
 function gateAt(x,y,a){const L=2.15,ang=a*1.38,z0=.92;shadowQ(x-.12,y-.1,.24,.22,.2);
   box(x-.1,y-.1,0,.2,.2,1.0,'#e2b93b','#f2cf55');for(let z=.15;z<.9;z+=.3)box(x-.101,y-.101,z,.202,.202,.12,'#2b2f36','#3a3f47');
@@ -273,6 +272,6 @@ function yardSign(x,y,txt,col){const G='#3a3f47';shadowQ(x-.1,y-.06,.2,.14,.18);
 function yardFront(front,night){const Y=yardGeo(),dt=Math.min(.1,FRAME_DT||.016);
   const want=typeof TRUCKS!=='undefined'&&TRUCKS.some(v=>v.kind==='shuttle'&&v.ph==='cross'&&v.x>GATE_X-1.7&&v.x<GATE_X+9)?1:0;GATE_A+=(want-GATE_A)*Math.min(1,dt*(want?2.6:1.8));
   const gy=YARD_N-.14;front.push({k:100+GATE_X+gy,f:()=>gateAt(GATE_X,gy,GATE_A)});
-  for(const x of YARD_LAMPS)front.push({k:100+x+YARD_N-.2,f:()=>drawLamp(x,YARD_N-.2,night>.05)});
+  for(const x of YARD_LAMPS)front.push({k:100+x+YARD_N-.2,f:()=>drawLamp(x,YARD_N-.2,lampOn(x+80,night,ENV_T)>.5)});
   const yi=SIDE_Y1+.2,xi=Y.in.band[1]+.55,xo=Y.out.band[0]-.55;
   front.push({k:envKey(xi,yi),f:()=>yardSign(xi,yi,'ENTRADA','#1f63c9')});front.push({k:envKey(xo,yi),f:()=>yardSign(xo,yi,'SAÍDA','#1f63c9')})}

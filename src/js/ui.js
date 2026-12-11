@@ -24,7 +24,7 @@ const TABN={team:'Equipe',est:'Estoque',mel:'Melhorias',pes:'Pesquisa',build:'Co
 let lastMoney=null;
 function header(){
   const f=Math.round(S.rep*2)/2;$('sRep').textContent='★'.repeat(Math.floor(f))+(f%1?'½':'')+'☆'.repeat(5-Math.ceil(f));
-  $('sRepN').textContent=`Meta ${fmt(goalOf())}${S.fr?' · '+CITIES[S.city||0]:''}`;
+  $('sRepN').textContent=`Meta ${fmt(goalOf())}${S.fr?' · '+CITIES[S.city||0]:''}${(S.diff??1)>=2&&!S.fr&&!S.won?` · até o dia ${HARD_LIMIT}`:''}`;
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
@@ -40,7 +40,7 @@ function renderToolbar(){
     +'<div class="tsep"></div>'
     +`<button class="tool act" id="hire" ${S.money<150||freeSlot()<0?'disabled':''}>${ICON.hire}Contratar<small>$150</small></button>`
     +(S.tech.has('maq')?`<button class="tool" id="machBtn" ${S.money<MACH.cost||freeSlot()<0?'disabled':''}>${ICON.mach}Máquina<small>${fmt(MACH.cost)}</small></button>`:'')
-    +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
+    +(nz?`<button class="tool" id="expand" title="${nz.n}: +${DESK_CAP[S.zone+1]-DESK_CAP[S.zone]} bancadas, ${ZONE_PERK[S.zone+1]}" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
   tbEdges();
 }
 /* barra com mais botões do que cabe: esmaece a borda do lado onde ainda há botões escondidos */
@@ -84,14 +84,19 @@ function renderOrders(){
   const act=[...S.active].sort((a,b)=>{const ra=(al.get(a.id)||0)>=a.qty,rb=(al.get(b.id)||0)>=b.qty;return rb-ra||a.left-b.left});
   const ctr=(S.contracts||[]).map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>Contrato: ${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join('');
   const sec=(k,t,n,body)=>`<div class="osec${col[k]?' shut':''}" id="osec-${k}"><button class="osh" data-ocol="${k}"><span>${t}</span><em>${n}</em><i>${col[k]?'▸':'▾'}</i></button>${col[k]?'':body}</div>`;
-  $('ordersBody').innerHTML=rival
+  const camp=S.demo||S.setup?'':S.camp>0?`<div class="camp on"><span>Campanha no ar</span><b>${S.camp}h</b></div>`:`<button class="camp" data-camp title="24 horas com mais pedidos chegando e pagando 10% a mais"><span>Fazer campanha de marketing</span><b>${fmt(campCost())}</b></button>`;
+  $('ordersBody').innerHTML=rival+camp+goalCard()
     +sec('act','Em produção',S.active.length,(act.length?act.map(activeCard).join(''):'<p class="empty">Nada em produção. Aceite um pedido abaixo.</p>')+ctr)
     +sec('new','Novos pedidos',S.offers.length,S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>');
 }
+/* meta da vez (prêmio em dinheiro e, mais para frente, uma caixa de acessórios) */
+function goalCard(){const g=S.goal;if(!g||S.demo)return'';const pc=Math.min(100,Math.round(g.p/g.n*100)),dias=g.end-S.day+1;
+  return`<div class="goal"><div class="h"><span class="chip" style="background:#f2a541">Meta</span><b>${esc(g.d)}</b><span class="dl${dias<=1?' late':''}">${dias<=1?'último dia':dias+' dias'}</span></div>
+    <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b>${g.p}</b>/${g.n}</span></div><small>Prêmio: <b>${fmt(g.money)}</b>${g.crate?' + caixa de acessórios':''}</small></div>`}
 /* cartão compacto de pedido aceito: barra de progresso, prazo e Entregar */
 function activeCard(o){
   const have=haveOf(o),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
-  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.licit?'<span class="chip" style="background:#c98a12">Licitação</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   return`<div class="tk act${ok?' ready':''}${o.contra?' dark':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}<span class="cl">${esc(o.client)}</span><span class="dl ${o.left<8?'late':''}">${o.left}h</span></div>
     <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
     <div class="row2"><span class="pay">${fmt(o.pay)}</span><button class="btn sm go" data-dlv="${o.id}">${ok?'Entregar':'Produzindo…'}</button></div></div>`;
@@ -110,11 +115,12 @@ function accCard(a,btns=''){const A=ACC[a.type];
   return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
-  const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.licit?'<span class="chip" style="background:#c98a12">Licitação</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${haveOf(o)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
     :`<b>${o.qty} un</b> · prazo <b>${o.dl}h</b> · paga <b>${fmt(o.pay)}</b> · some em ${o.exp}h`;
-  const btns=active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`;
-  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
+  const bids=o.licit&&!active?`<div class="bids">${[0,.1,.2].map(d=>`<button class="btn ${d?'':'go'}" data-bid="${o.id}" data-d="${d}"><b>${fmt(o.pay*(1-d))}</b><small>${d?'-'+d*100+'% · ':''}${Math.round(bidChance(d)*100)}% de chance</small></button>`).join('')}</div><button class="btn sm ghost" data-rej="${o.id}">Não participar</button>`:'';
+  const btns=bids||(active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`);
+  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.licit&&!active?'<p class="m">Licitação: pedido grande que só aceita peças Boa ou melhor. Prazo longo, paga muito e dá bastante reputação. A TechNova também dá lance: quanto mais barato o seu, maior a chance de ganhar.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
 }
 function renderPane(){
   let h='';$('drTitle').textContent=TABN[S.tab]||'';
@@ -152,9 +158,11 @@ function renderPane(){
     h+=`<h3 style="margin-top:16px">Decoração <small class="mor">ânimo +${Math.round(morale()*100)}%</small></h3><p class="m">Equipe animada cansa menos.</p><div class="shopg">`+Object.entries(DECOR).map(([k,D])=>{const has=S.decor.has(k);return`<div class="shop${has?' got':''}"><div class="pic">${artImg('d:'+k)}<span class="cnt mor">+${Math.round(D.m*100)}%</span></div><b>${D.n}</b><small>${D.d}</small>${has?'<span class="badge">✓ Na oficina</span>':`<button class="btn sm main" data-decor="${k}">${fmt(D.cost)}</button>`}</div>`}).join('')+'</div>';
   }else{
     h+='<h3>O que sua equipe sabe montar</h3><p class="m">Cada peça nasce de outras. Pesquise para a equipe aprender a montar a próxima.</p>'+Object.entries(RECIPES).map(([k,R])=>{const ok=S.un.has(k),ins=Object.keys(R.in);
-      return`<div class="rcp${ok?'':' lock'}"><div class="flow">${ins.map(j=>`<span class="in" title="${ITEMS[j].n}">${artImg('i:'+j)}<em>${ITEMS[j].n}</em></span>`).join('<i class="op">+</i>')}<i class="op ar">→</i><span class="out">${artImg('i:'+k)}${ok?'':'<i class="lk">🔒</i>'}</span></div>
-        <div class="info"><div><b>${ITEMS[k].n}</b><small>Vende por ${fmt(ITEMS[k].price)} · ${R.t>1?`montagem ×${String(R.t).replace('.',',')}`:'montagem rápida'}</small></div>${ok?'<span class="badge">✓ Sabe montar</span>':`<button class="btn sm main" data-res="${k}">Pesquisar · ${fmt(R.res)}</button>`}</div></div>`}).join('');
-    h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req);return artRow('t:'+k,`<b>${T.n}</b><small class="d">${T.d}</small>`,ok?'<span class="badge">✓ Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`,ok?'got':need?'lock':'')}).join('');
+      return`<div class="rcp${ok?'':' lock'}"><div class="flow">${ins.map(j=>`<span class="in" title="${ITEMS[j].n}">${artImg('i:'+j)}${R.in[j]>1?`<b class="nx">${R.in[j]}×</b>`:''}<em>${ITEMS[j].n}</em></span>`).join('<i class="op">+</i>')}<i class="op ar">→</i><span class="out">${artImg('i:'+k)}${ok?'':'<i class="lk">🔒</i>'}</span></div>
+        <div class="info"><div><b>${ITEMS[k].n}</b><small>Vende por ${fmt(ITEMS[k].price)} · ${R.t>1?`montagem ×${String(R.t).replace('.',',')}`:'montagem rápida'}</small></div>${ok?'<span class="badge">✓ Sabe montar</span>':resReady(k)?`<button class="btn sm main" data-res="${k}">Pesquisar · ${fmt(R.res)}</button>`:`<span class="badge off" title="Antes, aprenda a montar as peças que vão dentro">Antes: ${Object.keys(R.in).filter(i=>RECIPES[i]&&!S.un.has(i)).map(i=>ITEMS[i].n).join(', ')}</span>`}</div></div>`}).join('');
+    h+='<h3 style="margin-top:14px">Especializações</h3><p class="m">Em cada nível, escolha <b>um</b> dos dois caminhos. O outro fica fechado neste jogo.</p>'+SPECS.map((T,i)=>{const chosen=Object.keys(T.o).find(hasSpec),open=S.un.has(T.req);
+      return`<div class="spec${open?'':' lock'}"><div class="sh"><b>Nível ${i+1}</b><small>${open?(chosen?'Escolhido':`Custa ${fmt(T.cost)}`):`Antes: pesquisar ${ITEMS[T.req].n}`}</small></div><div class="so">${Object.entries(T.o).map(([k,O])=>`<div class="sopt${chosen===k?' on':chosen?' off':''}"><b>${O.n}</b><small>${O.d}</small>${chosen===k?'<span class="badge">✓ Escolhido</span>':chosen||!open?'':`<button class="btn sm main" data-spec="${k}" ${S.money<T.cost?'disabled':''}>Escolher</button>`}</div>`).join('<i class="or">ou</i>')}</div></div>`}).join('');
+    h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req),zn=T.zone&&S.zone<T.zone;return artRow('t:'+k,`<b>${T.n}</b><small class="d">${T.d}</small>`,ok?'<span class="badge">✓ Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':zn?`<span class="soon">Antes: ${ZONES[T.zone].n}</span>`:`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`,ok?'got':need||zn?'lock':'')}).join('');
   }
   $('pane').innerHTML=h;
   $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
@@ -189,7 +197,7 @@ function refresh(){
 }
 function hire(slot){
   if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.',1);openDrawer('build');return}
-  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
+  if(S.money<150)return;const s=slot??freeSlot();if(s<0){const nz=ZONES[S.zone+1];toast(furnOf('desk').length>=DESK_CAP[S.zone]&&nz?`Todas as bancadas estão ocupadas e o ${ZONES[S.zone].n} não comporta mais. Expanda para o ${nz.n}.`:'Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Começa no Automático, montando o que os pedidos precisam.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 const W=id=>S.workers.find(w=>w.id===+id);
@@ -198,7 +206,7 @@ document.addEventListener('click',e=>{
   if(d.sp!==undefined){if(!S.over){S.speed=+d.sp;header();sfx('click')}}
   else if(b.id==='hire'||'hireslot' in d)hire();
   else if(b.id==='machBtn')installMachine();
-  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;relayout();toast(`Bem-vindo ao ${nz.n}! Mais espaço e uma doca de carga nova na frente.`);sfx('pop');ui()}}
+  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;relayout();zoneStart(S.zone);closeDrawer();toast(`Bem-vindo ao ${nz.n}! Cabem mais ${DESK_CAP[S.zone]-DESK_CAP[S.zone-1]} bancadas, ${ZONE_PERK[S.zone]} e tem uma doca de carga nova na frente.`);sfx('click');ui()}}
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
   else if(d.ocol){const c=S.ocol||(S.ocol={});c[d.ocol]=!c[d.ocol];renderOrders();refresh()}
@@ -212,6 +220,7 @@ document.addEventListener('click',e=>{
   else if(d.min){const[k,dv]=d.min.split(':');S.min[k]=Math.max(5,Math.min(40,(S.min[k]||10)+ +dv));renderPane()}
   else if(d.res)research(d.res);
   else if(d.tech)buyTech(d.tech);
+  else if(d.spec)pickSpec(d.spec);
   else if(d.tier!==undefined)buyBelt(W(d.belt),+d.tier);
   else if(d.mel){S.sel=+d.mel;openDrawer('mel')}
   else if(d.pickw){S.sel=+d.pickw;ui()}
