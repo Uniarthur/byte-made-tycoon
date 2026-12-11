@@ -7,6 +7,8 @@ function audioInit(){
     AU.mus=c.createGain();AU.fx=c.createGain();AU.mus.connect(c.destination);AU.fx.connect(c.destination);
     AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=1700;AU.lp.connect(AU.mus);
     const len=c.sampleRate*.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=buf;
+    {const s=c.createBufferSource();s.buffer=buf;s.loop=true;const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;lp.type='lowpass';lp.frequency.value=2600;
+      AU.rain=c.createGain();AU.rain.gain.value=0;s.connect(hp);hp.connect(lp);lp.connect(AU.rain);AU.rain.connect(AU.fx);s.start()}/* chuva: ruído contínuo com volume pela intensidade */
     setVol();AU.t=c.currentTime+.15;AU.step=0;setInterval(sched,90);
   }catch(e){}
 }
@@ -26,6 +28,8 @@ const SFX={
   crate:r=>{[523,659,784,1047,1319].slice(0,2+r).forEach((f,i)=>tone(f,.28,'triangle',.16,i*.09));if(r>=2)tone(r===3?2093:1568,.7,'sine',.12,.45)},
   ach:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.32,'square',.07,i*.08)),
   thud:()=>{tone(150,.16,'sine',.25,0,.5);nz(0,.08,700,.2)},
+  expand:()=>{// obra da área nova (ZT em anim.js): fita saindo e piso em onda
+    for(let i=0;i<8;i++)tone(1500-i*95,.03,'square',.03,.05+i*.055);for(let i=0;i<12;i++)tone(620+i*45,.035,'square',.035,.35+i*.075)},
   build:()=>{// mesmo roteiro do desenho da obra (BT em build.js)
     tone(700,.1,'sine',.22,0,.4);nz(.08,.2,1100,.25);                                         // placa afunda
     tone(320,.45,'sine',.07,.18,3.2);for(let i=0;i<6;i++)tone(1046+i*130,.09,'triangle',.05,.2+i*.065);// planta azul
@@ -57,24 +61,31 @@ function voice(m,t,dur,type,vol){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+dur+.05);
 }
+/* a música acompanha o dia: manhã mais animada, tarde normal, noite calma (sem caixa, filtro fechado, melodia grave); chuva abafa */
+function mood(){if(!inGame||!S||S.demo)return{bpm:74,lp:1700,dr:1,hat:1,mel:.32,oct:0,pad:'triangle'};
+  const h=S.hour+S.hacc/hourLen(),n=nightAt(h)/.45,m=Math.max(0,1-Math.abs(h-9)/3),r=typeof wxR==='number'?wxR:0;
+  return{bpm:74+8*m-12*n,lp:(1700+600*m-850*n)*(1-.35*r),dr:1-.75*n-.3*r,hat:1-.6*n,mel:.32+.12*m-.12*n,oct:n>.5?-12:m>.5?12:0,pad:n>.5?'sine':'triangle'}}
 function sched(){
-  const c=AU.ctx;if(!c||CFG.music<=0){if(c)AU.t=c.currentTime+.1;return}
-  const sp=60/74/4;
+  const c=AU.ctx;if(!c)return;
+  if(AU.rain){const r=inGame&&S&&!S.demo&&typeof wxR==='number'?wxR:0;AU.rain.gain.setTargetAtTime(r*.22,c.currentTime,.4);
+    if(r>.7&&CFG.sfx>0&&Math.random()<.0025){const w=rnd(.1,1.2);nz(w,2.4,90,.55,'lowpass');nz(w+.05,.5,700,.18);tone(48,1.8,'sine',.25,w,.7)}}/* trovão de vez em quando */
+  if(CFG.music<=0){AU.t=c.currentTime+.1;return}
+  const M=mood(),sp=60/M.bpm/4;AU.lp.frequency.setTargetAtTime(M.lp,c.currentTime,1.2);
   while(AU.t<c.currentTime+.35){
     const i=AU.step,s=i%16,bar=Math.floor(i/16)%8,ch=CH[Math.floor(bar/2)],t=AU.t+(s%2?sp*.18:0);
-    if(s===0||s===10){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+.32)}
-    if(s===4||s===12)hit('snare',t,.12);
-    if(s%2===0)hit('hat',t,.04);
-    if(s===0&&bar%2===0){voice(ch[0],t,sp*30,'sine',.18);ch.slice(1).forEach((m,k)=>voice(m,t+k*.03,sp*30,'triangle',.045))}
-    if(s%4===2&&Math.random()<.32)voice(pick(PENT),t,.5,'sine',.06);
+    if((s===0||s===10)&&M.dr>.15){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55*M.dr,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+.32)}
+    if((s===4||s===12)&&M.dr>.5)hit('snare',t,.12*M.dr);
+    if(s%(M.hat>.6?2:4)===0)hit('hat',t,.04*M.hat);
+    if(s===0&&bar%2===0){voice(ch[0],t,sp*30,'sine',.18);ch.slice(1).forEach((m,k)=>voice(m,t+k*.03,sp*30,M.pad,.045))}
+    if(s%4===2&&Math.random()<M.mel)voice(pick(PENT)+M.oct,t,M.oct<0?.9:.5,'sine',.06);
     AU.t+=sp;AU.step++;
   }
 }
 document.addEventListener('pointerdown',audioInit);document.addEventListener('keydown',audioInit);
 
 /* ---------- saves e menu ---------- */
-const DIFFS=[{n:'Fácil',money:1000,bills:.7,d:'Mais dinheiro no começo e contas 30% menores.'},{n:'Normal',money:600,bills:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,d:'Pouco dinheiro e contas 30% maiores.'}];
-let CFG={pace:0,auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
+const DIFFS=[{n:'Fácil',money:1000,bills:.7,pay:1.1,dl:1.15,riv:-.3,def:.6,d:'Mais dinheiro no começo, contas 30% menores, pedidos pagando mais e com mais prazo.'},{n:'Normal',money:600,bills:1,pay:1,dl:1,riv:0,def:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,pay:.85,dl:.85,riv:.35,def:1.5,d:'Pouco dinheiro, contas 30% maiores, pedidos pagando menos com prazo curto, rival mais forte e mais defeitos. A meta tem prazo: dia 40.'}];
+let CFG={pace:0,auto:true,tips:true,daycard:true,speed:1,music:.6,sfx:.8,tutDone:false,rec:{}};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('bytemade-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('bytemade-cfg',JSON.stringify(CFG))}catch(e){}};
 const Store={db:null,id:null,mode:'local'};
@@ -102,8 +113,9 @@ function deserialize(j){
   o.inv=o.inv||[];o.up=Object.assign({cafe:0,tenis:0,solar:0,mkt:0},o.up);
   if(!o.q){o.q=Object.fromEntries(PRODS.map(k=>[k,[o.st[k]||0,0,0]]))}
   o.mk=o.mk||Object.fromEntries(PRODS.map(k=>[k,1]));o.mh=o.mh||Object.fromEntries(PRODS.map(k=>[k,[1]]));
+  for(const k of PRODS){if(o.st[k]==null)o.st[k]=0;if(!o.q[k])o.q[k]=[o.st[k],0,0];if(o.mk[k]==null)o.mk[k]=1;if(!o.mh[k])o.mh[k]=[1]}/* produtos que vieram depois do save */
   o.ev=o.ev||[];o.evCool=o.evCool??6;o.heat=o.heat||0;o.free=o.free||0;o.tut=o.tut??-1;
-  o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,master:0,leg:0},o.stats);
+  o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,srv:0,master:0,leg:0},o.stats);
   const fixPkg=p=>{if(p&&!p.qs)p.qs=Array(p.made||0).fill(0);return p};
   for(const w of o.workers){w.energy=w.energy??100;if(w.fem==null)w.fem=FEM_NAMES.has(w.name);if(typeof w.hs!=='string')w.hs=pick(w.fem?HAIR_F:HAIR_M);if(w.vest==null)w.vest=false;if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
@@ -196,7 +208,7 @@ function renderSettings(){
   const tg=(k,t,d)=>`<label class="set"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-cfg="${k}" ${CFG[k]?'checked':''}></label>`;
   const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
   $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
-    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina. Avisos de algo que não deu certo aparecem sempre.')
+    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina. Avisos de algo que não deu certo aparecem sempre.')+tg('daycard','Resumo do dia','Card com o lucro do dia à meia-noite. A tela de Finanças abre clicando no caixa.')
     +`<div class="set"><span><b>Ritmo do relógio</b><small>${PACES[CFG.pace??0].d} no 1x. Pedidos, prazos e dias seguem o relógio.</small></span><span class="seg">${PACES.map((p,i)=>`<button class="${(CFG.pace??0)===i?'on':''}" data-cfgpace="${i}">${p.n}</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;

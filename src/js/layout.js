@@ -124,6 +124,7 @@ function canPlace(t,x,y,ignoreId,r=0){
   if(x<0||y<0||x+w>open+1e-6||y+h>UH+1e-6)return{ok:false,why:x+w>open?'Essa área ainda está bloqueada.':'Fora da oficina.'};
   if(x<DOOR.x1&&x+w>DOOR.x0&&y+h>DOOR.y0)return{ok:false,why:'Deixe a porta da expedição livre.'};
   for(let i=1;i<nDocks();i++){const d=dockDoor(i);if(x<d+.7&&x+w>d-.7&&y+h>UH-1.1)return{ok:false,why:`Deixe a porta da doca ${i+1} livre.`}}
+  if(t==='desk'&&furnOf('desk').filter(f=>f.id!==ignoreId).length>=DESK_CAP[S.zone]){const nz=ZONES[S.zone+1];return{ok:false,why:nz?`${ZONES[S.zone].n} comporta ${DESK_CAP[S.zone]} bancadas. Expanda para o ${nz.n} para colocar mais.`:`Já tem o máximo de ${DESK_CAP[S.zone]} bancadas.`}}
   for(const f of S.furn){if(f.id===ignoreId)continue;const G=fSize(f.t,fRot(f));if(x<f.x+G.w-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
   const g=gridOf(ignoreId,{t,x,y,r,id:-1});
   const seen=new Uint8Array(GW*GH),st=cellOf({x:1.3,y:8.6}),q=[st.cy*GW+st.cx];seen[q[0]]=1;

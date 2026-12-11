@@ -610,6 +610,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .rc>.btn,.rc>.badge,.rc>small,.rc>.soon{flex-shrink:0;white-space:nowrap}.rc .cnt{color:#8a8072;font-weight:800}
 .rc.lock .thumb,.rc.lock>div{opacity:.55}.rc.lock .thumb{filter:grayscale(.7)}
 .rc.got{background:#f3fbf6;border-color:#bfe3cd;box-shadow:0 3px 0 #bfe3cd}
+.badge.off{color:#8a8072;background:#efe6d6}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#1c7a4c;background:#dff3e7;border-radius:999px;padding:4px 10px}
 .shopg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .shop{display:flex;flex-direction:column;gap:3px;background:#fffaf0;border:1px solid #e3d7c2;border-radius:18px;padding:7px 7px 8px;box-shadow:0 3px 0 #e3d7c2;min-width:0;transition:transform .12s ease,box-shadow .12s ease}
@@ -638,6 +639,56 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .rcp.lock .out .art{filter:grayscale(.85) brightness(1.08);opacity:.6}.rcp.lock .out{border-color:#e3d7c2;border-style:dashed}
 .rcp:not(.lock){background:#f3fbf6;border-color:#bfe3cd;box-shadow:0 3px 0 #bfe3cd}.rcp:not(.lock) .out{border-color:#9fd8b8}
 @media(max-width:380px){.shop .pic{height:80px}.rcp .in{width:50px}.rcp .in .art{width:40px;height:40px}.rcp .out{width:66px;height:66px}}
+/* ===== metas, especializações e limite de bancadas ===== */
+.goal{background:linear-gradient(180deg,#fff7e3,#fffaf0);border:1px solid #f2c97a;border-radius:14px;padding:9px 11px;margin:0 0 10px;box-shadow:0 3px 0 #f2d9a6}
+.goal .h{display:flex;align-items:center;gap:6px;margin-bottom:6px}.goal .h b{flex:1;font:600 14px/1.2 Fredoka,sans-serif}.goal .dl{font-size:12px;font-weight:800;color:#8a6a1f}.goal .dl.late{color:#e5484d}
+.goal{color:#3a2f1e}.goal .h b{color:#3a2f1e}.goal small{color:#6f6656;font-size:12.5px}.goal small b{color:#3a2f1e}
+.goal .prog{display:flex;align-items:center;gap:8px;margin-bottom:4px}.goal .prog .hbar{flex:1;margin:0;background:#efe2c4}.goal .prog span{font-size:12.5px;color:#6f6656;white-space:nowrap}.goal .prog span b{color:#3a2f1e}.goal .hbar i{background:#f2a541}
+.spec{background:#fffaf0;border:1px solid #e3d7c2;border-radius:16px;padding:8px 10px 10px;margin-bottom:10px;box-shadow:0 3px 0 #e3d7c2}
+.spec .sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.spec .sh b{font:600 15px Fredoka,sans-serif}.spec .sh small{color:#8a8072;font-weight:800;font-size:12px}
+.spec .so{display:flex;align-items:stretch;gap:6px}.spec .or{align-self:center;font-style:normal;font-weight:900;color:#b7aa93;font-size:12px}
+.sopt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e9dfcc;border-radius:12px;padding:8px}
+.sopt b{font:600 14px/1.15 Fredoka,sans-serif}.sopt small{flex:1;color:#6f6656;font-size:12px;line-height:1.3}.sopt .btn,.sopt .badge{width:100%;justify-content:center}
+.sopt.on{background:#f3fbf6;border-color:#9fd8b8}.sopt.off{opacity:.45;filter:grayscale(.6)}.spec.lock{opacity:.6}
+.shop .cnt.full{background:#e5484d}.capm{display:block;font-style:normal;color:#e5484d;font-weight:800;margin-top:3px}
+
+/* ---------- negócio: card do dia, finanças, decisões, lances e campanha ---------- */
+.lcd[data-fin]{cursor:pointer}
+.daycard{position:absolute;left:50%;bottom:18px;transform:translate(-50%,12px);z-index:6;width:min(340px,calc(100% - 24px));background:#1b1f2b;color:#eef0f5;border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px #0006;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.daycard.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.daycard .dh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.daycard .dh small{color:#9ba1ae;font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.daycard .dh b{font:700 24px Fredoka,sans-serif}
+.daycard p{margin:6px 0 10px;font-size:13px;color:#c8ccd6}.daycard p b{color:#fff}
+.daycard .row{display:flex;gap:8px}.daycard .btn{min-height:34px;padding:4px 12px;font-size:13px;background:#2a2f3e;border-color:#3a4052;color:#eef0f5}
+.daycard .btn.ghost{background:none}
+.spark{display:flex;align-items:flex-end;gap:4px;height:28px;margin-top:6px}
+.spark i{flex:1;background:#2fb67c;border-radius:3px 3px 0 0;min-width:6px}.spark i.neg{background:#e5484d}
+.daycard .dh b.pos{color:#4fd69a}@media(max-width:900px){.daycard{bottom:176px}}
+.pos{color:#2fb67c}.neg{color:#e5484d}
+.ov.ch,.ov.fin{z-index:10;color:var(--ink)}
+.chcard,.fincard{background:var(--card);border-radius:20px;padding:20px 22px;box-shadow:0 20px 50px #0007;max-width:min(460px,calc(100vw - 32px));text-align:left}
+.chcard small{display:inline-block;background:#f2a541;color:#3a2f1e;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px}
+.chcard h3{font:700 26px/1.1 Fredoka,sans-serif;margin:10px 0 8px}.chcard p{margin:0 0 16px;color:var(--mut);max-width:none}
+.chcard .ovbtns{justify-content:flex-start}.chcard .btn[disabled]{opacity:.45}
+.fincard{max-width:min(620px,calc(100vw - 24px));width:100%;max-height:calc(100% - 24px);overflow:auto}
+.fincard header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.fincard h3{font:700 24px Fredoka,sans-serif;margin:0}
+.fchart{display:flex;gap:4px;align-items:stretch;height:170px;padding:6px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.fb{flex:1;min-width:26px;display:grid;grid-template-rows:70px 70px auto;border:0;background:none;padding:0 1px;border-radius:8px;cursor:pointer}
+.fb.on{background:var(--soft)}.fb .up,.fb .dn{display:flex;justify-content:center}.fb .up{align-items:flex-end;border-bottom:1px solid var(--line)}.fb .dn{align-items:flex-start}
+.fb i{width:70%;border-radius:4px;background:#2fb67c}.fb .dn i{background:#e5484d}.fb.now i{opacity:.55}
+.fb small{font-size:11px;color:var(--mut);font-weight:800;text-align:center}
+.fincard h4{display:flex;justify-content:space-between;font:700 18px Fredoka,sans-serif;margin:12px 0 8px}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fcols>div>small{display:block;font-weight:800;color:var(--mut);text-transform:uppercase;font-size:11px;margin-bottom:4px}
+@media(max-width:520px){.fcols{grid-template-columns:minmax(0,1fr)}}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.fr.other{margin-top:8px;font-size:13px;color:var(--mut)}
+.fincard .m{font-size:12.5px;color:var(--mut);margin:8px 0 0}.fincard .m.late{color:#e5484d;font-weight:700}
+.bids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.bids .btn{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px;min-height:48px;line-height:1.15}.bids .btn small{font-size:11px;font-weight:700;opacity:.85}
+.tk .btn.sm.ghost{margin-top:6px;min-height:30px;padding:2px 10px;font-size:13px}
+.camp{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;background:#8d6cd914;border:1px solid #8d6cd955;border-radius:12px;padding:7px 10px;margin-bottom:8px;font-size:13px;font-weight:800;color:inherit;cursor:pointer}
+.camp b{background:#8d6cd9;color:#fff;border-radius:999px;padding:1px 9px}.camp.on{cursor:default;background:#8d6cd926}
+.rcp .in{position:relative}.rcp .in .nx{position:absolute;top:-4px;right:2px;background:#ff6b4a;color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:17px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -647,7 +698,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 
   <section class="hud tl" id="hudL">
     <div class="cash">
-      <div class="lcd"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
+      <div class="lcd" data-fin="1" role="button" tabindex="0" title="Ver finanças"><small>CAIXA</small><b id="sMoney">$0</b><span id="sDelta"></span></div>
       <button class="iconbtn" id="ordToggle" aria-label="Mostrar ou esconder pedidos"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
     <div class="evbar" id="evbar"></div>
@@ -685,6 +736,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
   <div class="coach" id="coach" hidden></div>
   <svg class="tutdim" id="tutDim" aria-hidden="true"><defs><mask id="tutMask"><rect width="100%" height="100%" fill="#fff"/><g id="tutHoles"></g></mask></defs><rect width="100%" height="100%" fill="rgba(8,10,22,.62)" mask="url(#tutMask)"/><rect id="tutRing" rx="16" fill="none" stroke="#ff8466" stroke-width="3"/></svg>
   <div class="tutarrow" id="tutArrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9h11V3.5l9 8.5-9 8.5V15H2z"/></svg></div>
+  <div class="daycard" id="daycard" aria-live="polite"></div>
+  <div class="ov ch" id="ch" role="dialog" aria-modal="true"><div class="chcard"><small id="chK"></small><h3 id="chT"></h3><p id="chP"></p><div class="ovbtns" id="chB"></div></div></div>
+  <div class="ov fin" id="fin" role="dialog" aria-modal="true" aria-label="Finanças"><div class="fincard"><header><h3>Finanças</h3><button class="iconbtn" data-finx="1" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="finBody"></div></div></div>
   <div class="ov" id="ov"><div><h3 id="ovT"></h3><p id="ovP"></p><div class="ovbtns"><button class="btn" id="ovB">Recomeçar</button><button class="btn main" id="ovB2" hidden></button></div></div></div>
 </div>
 <div class="menu" id="menu" role="dialog" aria-label="Menu do jogo">
@@ -796,7 +850,9 @@ const ITEMS={
   cpu:{n:'Processador',c:'#b8953a',price:45},
   ram:{n:'Memória RAM',c:'#1f6e45',price:55},
   gpu:{n:'Placa de vídeo',c:'#d6394a',price:230},
-  pc:{n:'PC Gamer',c:'#ff6b4a',price:620}
+  pc:{n:'PC Gamer',c:'#ff6b4a',price:620},
+  note:{n:'Notebook',c:'#4d7cc9',price:340},
+  srv:{n:'Servidor',c:'#2c3e57',price:820}
 };
 const RAW=['sil','cobre','plast','alu'];
 const RECIPES={
@@ -806,11 +862,13 @@ const RECIPES={
   cpu:{in:{wafer:1,cobre:1},t:1.4,res:300},
   ram:{in:{wafer:1,pcb:1},t:1.4,res:800},
   gpu:{in:{cpu:1,ram:1,cooler:1},t:2.2,res:2500},
-  pc:{in:{gpu:1,cpu:1,ram:1},t:2.8,res:6000}
+  pc:{in:{gpu:1,cpu:1,ram:1},t:2.8,res:6000},
+  note:{in:{cpu:1,ram:2,pcb:1},t:2.4,res:4000},/* caminho sem placa de vídeo */
+  srv:{in:{cpu:2,ram:4,cooler:1},t:3.4,res:12000}/* topo: come muita memória */
 };
 const PRODS=Object.keys(RECIPES);
 const QN=['Comum','Boa','Obra-prima'],QC=['#8d96a8','#3d9bd1','#f2a541'],QV=[1,1.5,2.5];
-const LV=[{spd:1,sal:40,bat:1},{spd:1.3,sal:60,bat:2,cost:250},{spd:1.7,sal:85,bat:3,cost:600}];
+const LV=[{spd:1,sal:40,bat:2},{spd:1.3,sal:60,bat:3,cost:250},{spd:1.7,sal:85,bat:4,cost:600}];// bat: conjuntos levados por viagem
 const LVN=['Estagiário','Montador','Especialista'];
 const QROLL=[[.85,.14,.01],[.7,.26,.04],[.55,.35,.1]];
 const TRAITS={
@@ -821,7 +879,7 @@ const TRAITS={
   atleta:{n:'Atleta',c:'#2fb67c',d:'Anda 35% mais rápido.'},
   incans:{n:'Incansável',c:'#8d6cd9',d:'Cansa 40% mais devagar.'}
 };
-const MACH={cost:1500,pow:70,spd:1.6,bat:2,fix:50};
+const MACH={cost:1500,pow:70,spd:1.6,bat:3,fix:50};
 const BELTS=[
   {n:'Comum',c:'#8d96a8',spd:3,pow:15,jam:.012,slots:1,cost:300},
   {n:'Rápida',c:'#3d9bd1',spd:6,pow:30,jam:.007,slots:2,cost:900},
@@ -841,7 +899,18 @@ const GLOBAL={
 const TECH={
   esteira:{n:'Esteiras',d:'Libera as esteiras Comum e Rápida na aba Melhorias.',cost:600},
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
-  maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
+  qc:{n:'Controle de qualidade',d:'Testa cada peça antes de sair: 70% menos devoluções por defeito.',cost:1800},
+  maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz. Só cabem no Galpão.',cost:5000,req:'esteira',zone:2}};
+/* especializações: em cada nível dá para escolher só UM dos dois caminhos (vale para o resto do jogo) */
+const SPECS=[
+  {req:'cpu',cost:500,o:{maos:{n:'Mãos rápidas',d:'Todo mundo monta 15% mais rápido.'},olho:{n:'Olho clínico',d:'Bem mais peças Boas e Obras-primas.'}}},
+  {req:'ram',cost:1500,o:{atac:{n:'Atacadista',d:'Matéria-prima 25% mais barata e a van chega 1 hora antes.'},vend:{n:'Vendedor nato',d:'Pedidos novos pagam 15% a mais.'}}},
+  {req:'gpu',cost:4000,o:{fgpu:{n:'Foco em placas de vídeo',d:'Placa de vídeo monta 30% mais rápido e vale 20% a mais.'},fpc:{n:'Foco em computadores',d:'PC Gamer e Servidor montam 30% mais rápido e valem 20% a mais.'}}}];
+const hasSpec=k=>!!(S&&S.specs&&S.specs.includes(k));
+const focusOf=k=>(k==='gpu'&&hasSpec('fgpu'))||((k==='pc'||k==='srv')&&hasSpec('fpc'));
+const priceOfIt=k=>ITEMS[k].price*(focusOf(k)?1.2:1);
+/* cada área tem um teto de bancadas e libera uma coisa própria */
+const DESK_CAP=[3,6,10],ZONE_PERK=['','libera contratos recorrentes','libera as máquinas automáticas'];
 const DECOR={
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
   tapete:{n:'Tapetes antifadiga',cost:250,m:.05,d:'Embaixo de cada bancada.'},
@@ -854,7 +923,8 @@ const EVENTS={
   calor:{n:'Onda de calor',d:'Todo mundo cansa mais rápido',h:24,w:2},
   boom:{n:'Lançamento de jogo',d:'Placas de vídeo e PCs valem +60% no mercado',h:30,w:2},
   viral:{n:'Post viral',d:'Novos pedidos pagam +30%',h:24,w:2},
-  streamer:{n:'Streamer famoso',d:'Um pedido urgente que paga o triplo',h:0,w:2}};
+  streamer:{n:'Streamer famoso',d:'Um pedido urgente que paga o triplo',h:0,w:2},
+  rival:{n:'Promoção da TechNova',d:'Pedidos novos pagam 15% menos',h:24,w:0}};
 const ACH=[
   {id:'d1',n:'Primeira entrega',d:'Entregue um pedido.',r:{crate:1}},
   {id:'m1k',n:'Primeiro milhar',d:'Tenha $1.000 em caixa.',r:{money:200}},
@@ -862,6 +932,7 @@ const ACH=[
   {id:'team4',n:'Equipe de quatro',d:'Tenha 4 na equipe.',r:{crate:1}},
   {id:'gpu',n:'Primeira placa de vídeo',d:'Monte uma Placa de vídeo.',r:{crate:1}},
   {id:'pc',n:'Máquina dos sonhos',d:'Monte um PC Gamer.',r:{crate:2}},
+  {id:'srv',n:'Data center',d:'Monte um Servidor.',r:{crate:2}},
   {id:'master',n:'Obra-prima!',d:'Monte uma peça Obra-prima.',r:{money:300}},
   {id:'nowalk',n:'Ninguém anda mais',d:'3 ou mais na equipe, todos com esteira.',r:{crate:2}},
   {id:'leg',n:'Sorte grande',d:'Tire um acessório Lendário.',r:{money:500}},
@@ -895,10 +966,10 @@ function fresh(o={}){
      auto:{sil:true,cobre:true,plast:true,alu:true},min:{sil:12,cobre:6,plast:6,alu:6},supply:[],restock2:1,un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
-     contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,anxRacks:0,
-     stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
+     contracts:[],specs:[],goal:null,goalNext:3,rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,anxRacks:0,
+     stats:{del:0,contra:0,gpu:0,pc:0,srv:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
   Object.assign(S.st,{sil:10,cobre:4,plast:4,alu:2});S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
-  newOffer();newOffer();
+  newOffer();newOffer();S.ledg=[];ledgerOf(1);
 }
 function addWorker(slot,machine){
   const used=new Set(S.workers.map(w=>w.name));
@@ -923,29 +994,34 @@ function takeIt(k,n,minQ=0){
   S.st[k]-=n;return true;
 }
 const hasEv=t=>S.ev.some(e=>e.type===t);
-const rawCost=k=>ITEMS[k].cost*(k==='sil'&&hasEv('falta')?2.5:k==='cobre'&&hasEv('promo')?.5:1);
-const sellPrice=(k,qi=0)=>ITEMS[k].price*.8*S.mk[k]*QV[qi]*((k==='gpu'||k==='pc')&&hasEv('boom')?1.6:1);
+const rawCost=k=>ITEMS[k].cost*(k==='sil'&&hasEv('falta')?2.5:k==='cobre'&&hasEv('promo')?.5:1)*(hasSpec('atac')?.75:1)*cityMod('raw');
+const sellPrice=(k,qi=0)=>priceOfIt(k)*.8*S.mk[k]*QV[qi]*((k==='gpu'||k==='pc')&&hasEv('boom')?1.6:1);
 const stockValue=k=>S.q[k].reduce((a,n,qi)=>a+n*sellPrice(k,qi),0);
 
 /* ---------- pedidos ---------- */
 function bestProds(){return PRODS.filter(k=>S.un.has(k)).sort((a,b)=>ITEMS[b].price-ITEMS[a].price)}
 function newOffer(kind){
   const pool=[...S.un].flatMap(k=>RECIPES[k].res?[k,k]:[k]);
-  let item=pick(pool),pr=ITEMS[item].price;
+  let item=pick(pool),pr=priceOfIt(item);
   let qty=Math.max(2,Math.round(rnd(5,11)*Math.sqrt(15/pr)*(1+S.day*.07)));
-  let dl=Math.round(qty*3*RECIPES[item].t+rnd(14,24));
-  let pay=qty*pr*(1.35+S.rep*.08)*(1+.12*S.up.mkt)*(hasEv('viral')?1.3:1);
+  /* nos primeiros dias o pedido cabe na equipe que você tem */
+  const team=Math.max(1,S.workers.length);if(S.day<=3&&!kind)qty=Math.min(qty,2+2*team);
+  let dl=Math.round(qty*3*RECIPES[item].t+rnd(14,24));if(!kind)dl=Math.max(dl,Math.ceil(qty*2.2*RECIPES[item].t/team)+12);
+  let pay=qty*pr*(1.35+S.rep*.08)*(1+.12*S.up.mkt)*(hasEv('viral')?1.3:1)*(hasSpec('vend')?1.15:1);
   const o={id:uid++,item,client:pick(CLIENTS),qty,dl,pay,exp:18,minQ:0};
   if(kind==='contra'){
     const top=bestProds().slice(0,2);o.item=item=pick(top);pr=ITEMS[item].price;
     o.qty=qty=Math.max(4,Math.round(rnd(9,16)*Math.sqrt(15/pr)*(1+S.day*.07)*1.6));
     o.dl=Math.round(qty*3*RECIPES[item].t*1.2+rnd(24,36));o.pay=qty*pr*4.5;o.exp=10;o.contra=true;o.client='Cliente misterioso';
+  }else if(kind==='licit'){/* licitação: pedido grande, só aceita Boa ou melhor, prazo longo, paga muito e dá reputação */
+    const top=bestProds().slice(0,2);o.item=item=pick(top);pr=priceOfIt(item);o.qty=qty=Math.max(4,Math.round(rnd(9,13)*Math.sqrt(15/pr)*(1+S.day*.06)));
+    o.minQ=1;o.dl=Math.round(qty*3*RECIPES[item].t*1.3+rnd(30,40));o.pay=qty*pr*2.6*(hasSpec('vend')?1.15:1);o.exp=12;o.licit=true;o.client=pick(['Prefeitura','Governo do Estado','Universidade Federal','Rede de Hospitais','Banco Central']);
   }else if(kind==='streamer'){
     const top=bestProds()[0];o.item=item=top;pr=ITEMS[item].price;o.qty=qty=Math.max(2,Math.round(rnd(2,5)*Math.sqrt(15/pr)*2));
     o.dl=Math.round(qty*3*RECIPES[item].t*.7+8);o.pay=qty*pr*3;o.exp=9;o.streamer=true;o.client=pick(STREAMERS);
   }else if(S.rep>=3.5&&Math.random()<.2){o.vip=true;o.minQ=Math.random()<.6?1:2;o.pay*=o.minQ===1?1.8:3;o.qty=Math.max(2,Math.round(qty*.6));o.client+=' VIP'}
-  else if(kind!=='contra'&&kind!=='streamer'&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=20}
-  o.pay*=1+.15*(S.fr||0);o.pay=Math.round(o.pay);S.offers.push(o);return o;
+  else if(!kind&&S.zone>=1&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=20}// contratos: precisa do Escritório
+  o.pay*=(1+.15*(S.fr||0))*cityMod('pay')*(DIFFS[S.diff??1].pay||1)*(hasEv('rival')&&!o.contra?.85:1)*(S.camp>0?1.1:1);o.dl=Math.max(6,Math.round(o.dl*cityMod('dl')*(DIFFS[S.diff??1].dl||1)));o.pay=Math.round(o.pay);S.offers.push(o);return o;
 }
 function accept(o){
   S.offers=S.offers.filter(x=>x!==o);S.active.push({...o,left:o.dl});
@@ -954,34 +1030,52 @@ function accept(o){
   ui();
 }
 function deliver(id){
-  const o=S.active.find(o=>o.id===id);if(!o||!takeIt(o.item,o.qty,o.minQ||0))return;
-  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);
+  const o=S.active.find(o=>o.id===id);if(!o)return;const q0=isProd(o.item)?[...S.q[o.item]]:null;if(!takeIt(o.item,o.qty,o.minQ||0))return;
+  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);book('rev',o.pay);book('del',1);
+  if(q0&&!o.contra){const bad=defectsIn(q0.map((n,i)=>n-S.q[o.item][i]));if(bad)scheduleReturn(o,bad)}/* peça com defeito volta horas depois */
   {const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak++;c.fails=0}}
   S.workers.forEach(w=>{if(!w.machine&&Math.random()<.35)say(w,pick(['Entregue!','Mais um cliente feliz','Bora!','Foi!']))});S.stats.del++;S.cheer=2.5;spawnTruck('deliv',o.client);
-  if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.vip||o.streamer?.35:.2));
-  if((o.vip||o.contra||o.streamer)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
+  if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.licit?.5:o.vip||o.streamer?.35:.2)*Math.max(.15,1-(S.rep/5)**2));/* perto de 5 estrelas cada entrega rende menos */
+  goalTick('deliv');if(o.vip||o.streamer||o.licit)goalTick('vip');
+  if((o.vip||o.contra||o.streamer||o.licit)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
   floaters.push({x:1.3,y:7.9,txt:'+'+fmt(o.pay),col:'#2fb67c',life:1.4});sfx('coin');
   toast(`${o.client} recebeu ${o.qty} ${ITEMS[o.item].n} e pagou ${fmt(o.pay)}!`);ui();
 }
-function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
+function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;book('sell',Math.round(v));S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
 /* ---------- fornecedor: a matéria-prima chega de van, umas horas depois do pedido ---------- */
-const SUP_ETA=2;
+const SUP_ETA=2,supEta=()=>Math.round(SUP_ETA*cityMod('eta'))-(hasSpec('atac')?1:0);
 const pendingOf=k=>(S.supply||[]).reduce((a,o)=>a+(o.items[k]||0),0);
 const pendingTotal=()=>RAW.reduce((a,k)=>a+pendingOf(k),0);
 const freeRoom=()=>stockRoom()-pendingTotal();
 const bulkPrice=(k,n)=>Math.round(rawCost(k)*n*(n>=30?.85:1));
-function orderRaw(k,n,auto){
-  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.',1);return false}
+function orderRaw(k,n,auto,urgent){
+  n=Math.min(n,freeRoom()+(urgent?10:0));/* urgente: um pedido aceito precisa disso (pode passar um pouco da estante) */
+  if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.',1);return false}
   const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`,1);return false}
-  S.money-=c;S.stats.orders=(S.stats.orders||0)+1;
-  let o=S.supply.find(o=>!o.sent&&o.eta>=SUP_ETA);if(!o){o={id:uid++,items:{},eta:SUP_ETA,sent:false};S.supply.push(o)}
+  S.money-=c;book('raw',c);S.stats.orders=(S.stats.orders||0)+1;
+  let o=S.supply.find(o=>!o.sent&&o.eta>=supEta());if(!o){o={id:uid++,items:{},eta:supEta(),sent:false};S.supply.push(o)}
   o.items[k]=(o.items[k]||0)+n;
-  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${SUP_ETA} horas.`);sfx('click');ui()}
+  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${supEta()} hora${supEta()>1?'s':''}.`);sfx('click');ui()}
   return true;
 }
 function buy(k,n){return orderRaw(k,n)}
+/* quanto de cada matéria-prima os pedidos aceitos ainda vão gastar (descontando o que já está pronto ou sendo montado) */
+function rawDemand(){const{need}=autoNeeds(),dem={};for(const[k,n]of Object.entries(need))for(const[i,m]of Object.entries(RECIPES[k].in))if(!RECIPES[i])dem[i]=(dem[i]||0)+m*n;return dem}
+/* Automático com a estante quase cheia: vende as peças Comuns que nenhum pedido aceito vai usar */
+function autoSellSurplus(){if(S.demo||!S.workers.some(w=>w.auto)||stockRoom()>Math.max(6,capacity()*.08))return;
+  const any={},high={},add=(k,n,mq)=>{if(n<=0||!RECIPES[k])return;(mq?high:any)[k]=((mq?high:any)[k]||0)+n;const short=Math.max(0,n-countQ(k,mq||0));for(const[i,m]of Object.entries(RECIPES[k].in))add(i,m*short,0)};
+  for(const o of S.active)add(o.item,o.qty,o.minQ||0);
+  let got=0,n=0;
+  for(const k of PRODS.slice().sort((a,b)=>ITEMS[a].price-ITEMS[b].price)){const[q0,q1,q2]=S.q[k],hl=q1+q2-Math.min(q1+q2,high[k]||0),keep=Math.min(q0,Math.max(0,(any[k]||0)-hl))+2,s=q0-keep;
+    if(s>0){S.q[k][0]-=s;S.st[k]-=s;got+=s*sellPrice(k,0);n+=s}if(stockRoom()>capacity()*.2)break}
+  if(n){S.money+=got;book('sell',Math.round(got));floaters.push({x:1.3,y:7.9,txt:'+'+fmt(got),col:'#2fb67c',life:1.2});toast(`Estante quase cheia: vendemos ${n} peça${n>1?'s':''} Comum que nenhum pedido usa, por ${fmt(got)}.`)}}
 function supplyHour(){
-  for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,Math.ceil((mn-have+5)/5)*5),true)}
+  autoSellSurplus();
+  /* reposição automática: pede antes de acabar o que os pedidos aceitos vão gastar (ou o mínimo escolhido);
+     o que nenhum pedido usa fica só no mínimo, para sobrar espaço para as peças prontas */
+  {const dem=rawDemand();
+    for(const k of[...RAW].sort((a,b)=>(dem[b]||0)-(dem[a]||0))){if(!S.auto[k])continue;const d=dem[k]||0,have=S.st[k]+pendingOf(k),want=Math.max(S.min[k]||6,d+4);if(have>=want)continue;
+      let n=Math.ceil((want-have)/5)*5;if(d>0)n=Math.max(n,8);n=Math.min(n,freeRoom()+(d>0?10:-6));if(n>=3)orderRaw(k,n,true,d>0)}}
   for(const o of S.supply){if(o.sent)continue;o.eta--;if(o.eta<=0){o.sent=true;if(S.demo)deliverSupply([o.id]);else spawnTruck('supply',null,o.id)}}
 }
 function deliverSupply(ids){
@@ -991,7 +1085,8 @@ function deliverSupply(ids){
   if(drawerOpen&&S.tab==='est')renderPane();
 }
 let lackT=0;function lackWarn(k){if(S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! A reposição automática dele está desligada: ligue na aba Estoque ou peça na mão.`);sfx('alert')}}
-function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
+const resReady=k=>Object.keys(RECIPES[k].in).every(i=>!RECIPES[i]||S.un.has(i));/* só pesquisa o que já sabe montar as peças de dentro */
+function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res||!resReady(k))return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
 const fxOf=(w,type)=>w.belt?w.belt.acc.reduce((s,a)=>s+(a&&a.type===type?ACC[type].fx[a.rar]:0),0):0;
@@ -1001,11 +1096,11 @@ const morale=()=>Math.min(.4,[...S.decor].reduce((a,k)=>a+(DECOR[k]?DECOR[k].m:0
 function craftSpd(w){
   if(w.machine)return MACH.spd;
   const tr={rapido:1.25,preg:.85,perf:.9}[w.trait]||1;
-  return LV[w.lvl].spd*(1+.1*S.up.cafe)*tr*(w.energy<25?.8:1);
+  return LV[w.lvl].spd*(1+.1*S.up.cafe)*tr*(w.energy<25?.8:1)*(hasSpec('maos')?1.15:1)*(S.extra>0?1.35:1);
 }
 const walkSpd=w=>WALK*LV[w.lvl].spd*(1+.25*S.up.tenis)*(w.trait==='atleta'?1.35:1);
 const salary=w=>w.machine?0:LV[w.lvl].sal+(w.trait==='desas'?-10:0)+(w.raise||0);
-const unitT=task=>BASE_T*RECIPES[task].t;
+const unitT=task=>BASE_T*RECIPES[task].t/(focusOf(task)?1.3:1);
 const pathLen=P=>P.slice(1).reduce((a,p,i)=>a+Math.hypot(p.x-P[i].x,p.y-P[i].y),0);
 function ptAt(P,d){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(d<=L){const k=L?d/L:0;return{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}d-=L}return P[P.length-1]}
 function tryPick(w,viaBelt){
@@ -1066,7 +1161,7 @@ function autoPlan(){
   for(const w of A){if(busyW(w)&&w.task)continue;if(w.task&&cnt[w.task]>0)cnt[w.task]--;else free.push(w)}
   const open=jobs.flatMap(k=>Array(cnt[k]).fill(k));
   const base=PRODS.filter(k=>S.un.has(k)&&Object.entries(RECIPES[k].in).every(([i,m])=>!RECIPES[i]&&S.st[i]-m>=(S.min[i]||6)));
-  const room=stockRoom()>12;
+  const room=stockRoom()>Math.max(12,capacity()*.25);// sem adiantar peça quando a estante está quase cheia
   for(const w of free){
     const k=open.shift();if(k){setTask(w,k);continue}
     // sem pedido para montar: adianta peças básicas até AUTO_BUF de cada, depois descansa
@@ -1115,7 +1210,7 @@ function stepBelt(w,dt){
 }
 function rollQ(w){
   if(w.machine)return Math.random()<.8?0:1;
-  let[c,b,o]=QROLL[w.lvl];if(w.trait==='perf'){o+=.08;b+=.07;c-=.15}
+  let[c,b,o]=QROLL[w.lvl];if(w.trait==='perf'){o+=.08;b+=.07;c-=.15}if(hasSpec('olho')){o+=.06;b+=.12;c-=.18}
   const r=Math.random();return r<o?2:r<o+b?1:0;
 }
 function goBreak(w,fromShelf){
@@ -1124,14 +1219,14 @@ function goBreak(w,fromShelf){
 }
 function drain(w,dt,k=1){
   if(w.machine)return;
-  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1)*(w.sad>0?1.3:1)*(w.glad>0?.8:1);
+  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1)*(w.sad>0?1.3:1)*(w.glad>0?.8:1)*cityMod('tired')*(S.extra>0?1.3:1);
   w.energy=Math.max(0,w.energy-r*dt);
 }
 function finishUnit(w){
   const h=w.hold;h.made++;
   if(w.trait==='desas'&&Math.random()<.08){floaters.push({x:w.x,y:w.y-1,txt:'Ops!',col:'#e5484d',life:1,small:1});sfx('bad')}
-  else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
-    if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++}
+  else{const q=rollQ(w);h.qs.push(q);goalTick('make',h.task,q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
+    if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++;if(h.task==='srv')S.stats.srv=(S.stats.srv||0)+1}
   if(w.machine&&!S.demo&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
 }
 function stepWorker(w,dt){
@@ -1147,7 +1242,7 @@ function stepWorker(w,dt){
       request(w,dt);break;
     case'go':drain(w,dt);if(walk(w,dt))w.state='shelf';break;
     case'shelf':
-      w.full=false;if(w.carry&&stockRoom()<w.carry.qs.length){w.full=true;fullWarn();say(w,'Estoque lotado!');break}
+      w.full=false;if(w.carry&&stockRoom()<w.carry.qs.length&&!S.active.some(o=>o.item===w.carry.k&&w.carry.qs.some(q=>q>=(o.minQ||0))&&haveOf(o)<o.qty)){w.full=true;fullWarn();say(w,'Estoque lotado!');break}
       if(w.carry){const c=w.carry;putOut(c);const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${c.qs.length} ${ITEMS[c.k].n}`,col:ITEMS[c.k].c,life:1,small:1});w.carry=null}
       if(w.energy<20&&!w.hold){goBreak(w,true);break}
       if(!w.task||beltOK(w)){w.state='back';w.path=pathBack(w);break}
@@ -1238,7 +1333,7 @@ function equip(w,i,id){
 }
 function scrap(id){const a=S.inv.find(a=>a.id===id);if(!a)return;S.inv=S.inv.filter(x=>x!==a);S.money+=SCRAP[a.rar];if(S.drop===a)S.drop=null;sfx('coin');ui()}
 function upgrade(k){const G=GLOBAL[k],l=S.up[k];if(l>=G.cost.length||S.money<G.cost[l])return;S.money-=G.cost[l];S.up[k]++;toast(`${G.n} nível ${S.up[k]}!`);sfx('pop');ui()}
-function buyTech(k){const T=TECH[k];if(S.tech.has(k)||(T.req&&!S.tech.has(T.req))||S.money<T.cost)return;S.money-=T.cost;S.tech.add(k);toast(`Pesquisa pronta: ${T.n}!`);sfx('pop');ui()}
+function buyTech(k){const T=TECH[k];if(S.tech.has(k)||(T.req&&!S.tech.has(T.req))||S.money<T.cost)return;if(T.zone&&S.zone<T.zone){toast(`${T.n} só cabem no ${ZONES[T.zone].n}. Expanda a oficina primeiro.`,1);return}S.money-=T.cost;S.tech.add(k);toast(`Pesquisa pronta: ${T.n}!`);sfx('pop');ui()}
 function buyDecor(k){const D=DECOR[k];if(S.decor.has(k)||S.money<D.cost)return;S.money-=D.cost;S.decor.add(k);toast(`${D.n} na oficina! A equipe ficou mais animada.`);sfx('pop');ui()}
 function fix(w){
   if(w.machine&&w.broken){if(S.money<MACH.fix)return;S.money-=MACH.fix;w.broken=false}
@@ -1265,7 +1360,7 @@ function eventsHour(){
   end.forEach(e=>toast(`Acabou: ${EVENTS[e.type].n}.`));
   S.evCool--;
   if(S.evCool<=0&&Math.random()<.07){
-    const opts=Object.entries(EVENTS).filter(([k])=>!hasEv(k)&&!(k==='boom'&&!S.un.has('gpu'))&&!(k==='apagao'&&!S.workers.some(w=>w.belt)));
+    const opts=Object.entries(EVENTS).filter(([k,E])=>E.w>0&&!hasEv(k)&&!(k==='boom'&&!S.un.has('gpu'))&&!(k==='apagao'&&!S.workers.some(w=>w.belt)));
     const tot=opts.reduce((a,[,E])=>a+E.w,0);let r=Math.random()*tot;
     for(const[k,E]of opts){r-=E.w;if(r<=0){startEvent(k);break}}
     S.evCool=10;
@@ -1292,10 +1387,10 @@ function marketHour(){
 /* ---------- conquistas ---------- */
 function checkAch(){
   if(!S||S.demo)return;
-  const W=S.workers,t={d1:S.stats.del>0,m1k:S.money>=1000,m10k:S.money>=10000,team4:W.length>=4,gpu:S.stats.gpu>0,pc:S.stats.pc>0,master:S.stats.master>0,
+  const W=S.workers,t={d1:S.stats.del>0,m1k:S.money>=1000,m10k:S.money>=10000,team4:W.length>=4,gpu:S.stats.gpu>0,pc:S.stats.pc>0,srv:(S.stats.srv||0)>0,master:S.stats.master>0,
     nowalk:W.length>=3&&W.every(w=>w.belt),leg:S.stats.leg>0,contra:S.stats.contra>0,robot:W.some(w=>w.machine),zone2:S.zone>=2,decor:S.decor.size+S.furn.filter(f=>FURN[f.t].m).length>=4,day10:S.day>=10,goal:S.money>=GOAL||(S.fr||0)>0};
   for(const A of ACH)if(t[A.id]&&!S.ach.has(A.id)){S.ach.add(A.id);
-    if(A.r.crate)S.free+=A.r.crate;if(A.r.money)S.money+=A.r.money;
+    if(A.r.crate)S.free+=A.r.crate;if(A.r.money){S.money+=A.r.money;book('bonus',A.r.money)}
     sfx('ach');showAch(A);header();if(S.tab==='mel')renderPane()}
 }
 function showAch(A){
@@ -1313,26 +1408,28 @@ function step(dt){
   S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }
 function hourTick(){
-  if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
+  if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer&&!o.licit).length<3))newOffer();
+  if(!S.demo&&S.day>=6&&S.hour===10&&S.day>=(S.licitNext||6)&&S.un.has('cpu')){const o=newOffer('licit');S.licitNext=S.day+3;toast(`Licitação aberta: ${o.client} quer ${o.qty} ${ITEMS[o.item].n} Boa ou melhor e paga ${fmt(o.pay)}.`);sfx('alert')}
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
   supplyHour();
   for(const o of S.active){o.left--;
     if(o.left===4){const h=haveOf(o);if(h<o.qty){toast(`Faltam 4 horas para o pedido de ${o.client} (${h} de ${o.qty} ${ITEMS[o.item].n}).`);sfx('alert')}}
-    if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
+    if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));S.missToday=true;book('late',1);toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
-  if(!S.demo)eventsHour();marketHour();
+  if(!S.demo)eventsHour();marketHour();bizHour();
   S.hour++;if(S.hour>=24){S.hour=0;S.day++;midnight();if(CFG.auto&&!S.over)save()}
-  if(!S.won&&S.money>=goalOf()){S.won=true;const nc=CITIES[(S.fr||0)+1];over('Você virou um império!',`Chegou a ${fmt(S.money)} em ${S.day} dias.`+(nc?` Dá para abrir uma filial em ${nc}: você começa uma oficina nova do zero, mas mantém as pesquisas, as receitas e os acessórios, e todo pedido paga +15% pela marca conhecida. A meta dobra.`:' Você já está em todas as cidades!'),'Continuar aqui',nc?`Abrir filial em ${nc}`:null)}
+  if(!S.won&&S.money>=goalOf()){S.won=true;const nc=CITIES[(S.fr||0)+1],R=recordWin(),M=CITYMOD[(S.fr||0)+1];
+    over(`Você virou um império! ${starTxt(R.st)}`,`Chegou a ${fmt(S.money)} em ${R.d} dias${R.best?(R.old?` (recorde novo! antes: ${R.old} dias)`:' (seu primeiro recorde)'):` (recorde: ${R.old} dias)`}. Três estrelas é chegar em até ${STAR_DAYS[S.diff??1][0]} dias.`+(nc?` Dá para abrir uma filial em ${nc} (${M.n}: ${M.d}): você começa uma oficina nova do zero, mas mantém as pesquisas, as receitas e os acessórios, e todo pedido paga +15% pela marca conhecida. A meta dobra.`:' Você já está em todas as cidades!'),'Continuar aqui',nc?`Abrir filial em ${nc}`:null)}
   hourly();
 }
 function midnight(){
-  const sal=S.workers.reduce((a,w)=>a+salary(w),0),rent=80+S.zone*70,pow=Math.round(S.workers.reduce((a,w)=>a+powerOf(w),0));
-  const mult=DIFFS[S.diff??1].bills;S.money-=Math.round((sal+rent+pow)*mult);S.dayStart=S.money;S.heat=Math.max(0,S.heat-.04);
-  midnightExtras();
-  toast(`Meia-noite: salários ${fmt(sal*mult)} + aluguel ${fmt(rent*mult)}${pow?` + luz ${fmt(pow*mult)}`:''}.`);
+  const L=closeDay();S.dayStart=S.money;S.heat=Math.max(0,S.heat-.04);
+  midnightExtras();bizMidnight();
+  if(S.demo||CFG.daycard===false)toast(`Meia-noite: salários ${fmt(L.sal)} + aluguel ${fmt(L.rent)}${L.pow?` + luz ${fmt(L.pow)}`:''}${L.tax?` + impostos ${fmt(L.tax)}`:''}.`);else showDay(L);
   if(S.money<0){if(!S.bail){S.bail=true;S.money+=1500;toast('O banco emprestou $1.500. Só acontece uma vez!')}
     else{S.over=true;sfx('bad');over('Faliu!',`A oficina fechou no dia ${S.day}. Dica: entregar pedidos paga bem mais que vender no mercado.`,'Recomeçar')}}
+  ledgerOf(S.day).start=Math.round(S.money);
 }
 function over(t,p,b,b2){if(S.demo)return;$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ovB2').textContent=b2||'';$('ovB2').hidden=!b2;$('ov').classList.add('show');S.speed=0}
 /* toast(m) = notificação (some se o jogador desligar Notificações);
@@ -1354,8 +1451,9 @@ function rivalHour(){
   toast(`A TechNova pegou o pedido de ${o.client}. Suba sua reputação para ganhar deles!`);
 }
 function midnightExtras(){
+  goalMidnight();
   const R=S.rival||(S.rival={rep:2.6,steal:0});
-  const target=Math.min(4.6,2.6+S.day*.045+(S.fr||0)*.3);R.rep=Math.max(1,Math.min(5,R.rep+(target-R.rep)*.25+rnd(-.12,.12)));
+  const target=Math.min(4.8,2.7+S.day*.085+(S.fr||0)*.3+cityMod('riv')+(DIFFS[S.diff??1].riv||0));R.rep=Math.max(1,Math.min(5,R.rep+(target-R.rep)*.25+rnd(-.12,.12)));
   for(const c of S.contracts||[]){if(S.day<c.next)continue;c.next=S.day+3;
     const pay=Math.round(c.pay*(1+Math.min(.5,.1*c.streak)));
     S.active.push({id:uid++,item:c.item,client:c.client,qty:c.qty,dl:c.dl,left:c.dl,pay,minQ:c.minQ,cid:c.id,exp:0});
@@ -1365,6 +1463,26 @@ function midnightExtras(){
     if(w.ask){w.askD=(w.askD||0)+1;if(w.askD>=2){answerRaise(w,false,true)}continue}
     if(w.days>=6&&Math.random()<.3){w.ask=Math.max(5,Math.round(salary(w)*.2/5)*5);w.askD=0;say(w,'Posso falar com você?',true);toast(`${w.name} quer um aumento de ${fmt(w.ask)}/dia. Responda no card dele, na Equipe.`);sfx('alert')}}
 }
+/* ---------- metas: uma por vez a partir do dia 3, com prêmio; a próxima chega no dia seguinte ---------- */
+function newGoal(){const ks=[...S.un],T=[];
+  T.push(()=>{const pool=ks.filter(k=>RECIPES[k].res),k=pick(pool.length?pool:ks),n=Math.max(4,Math.round(26/Math.sqrt(ITEMS[k].price/14)*(1+S.day*.04)/3));return{t:'make',k,n,d:`Monte ${n} ${ITEMS[k].n}`}});
+  T.push(()=>{const n=3+Math.floor(S.day/5);return{t:'deliv',n,d:`Entregue ${n} pedidos`}});
+  T.push(()=>{const n=Math.max(4,Math.round(5+S.day*.4));return{t:'qual',n,d:`Monte ${n} peças Boa ou melhor`}});
+  if(S.rep>=3.5||S.day>=8)T.push(()=>({t:'vip',n:2,d:'Entregue 2 pedidos VIP, de streamer ou de licitação'}));
+  T.push(()=>({t:'clean',n:2,d:'Passe 2 dias sem perder nenhum prazo'}));
+  const g=pick(T)();g.p=0;g.end=S.day+2;g.money=Math.round((300+S.day*100)*(1+.15*(S.fr||0))/50)*50;g.crate=S.day>=7?1:0;S.goal=g;
+  toast(`Nova meta: ${g.d}. Prêmio ${fmt(g.money)}${g.crate?' + caixa de acessórios':''}.`);sfx('alert')}
+function goalTick(kind,k,qi){const g=S&&S.goal;if(!g||S.demo)return;
+  if((g.t==='make'&&kind==='make'&&k===g.k)||(g.t==='qual'&&kind==='make'&&qi>=1)||(g.t==='deliv'&&kind==='deliv')||(g.t==='vip'&&kind==='vip')||(g.t==='clean'&&kind==='clean'))g.p++;
+  if(g.p>=g.n){S.money+=g.money;book('bonus',g.money);S.free+=g.crate;S.goalN=(S.goalN||0)+1;S.goal=null;S.goalNext=S.day+1;
+    floaters.push({x:1.3,y:7.9,txt:'Meta! +'+fmt(g.money),col:'#f2a541',life:1.6});toast(`Meta cumprida: ${g.d}! Ganhou ${fmt(g.money)}${g.crate?' e uma caixa de acessórios':''}.`);sfx('ach')}}
+function goalMidnight(){if(S.demo)return;const g=S.goal;
+  if(g&&g.t==='clean'){if(S.missToday)g.p=0;else goalTick('clean')}S.missToday=false;
+  if(S.goal&&S.day>S.goal.end){toast(`A meta "${S.goal.d}" acabou sem ser cumprida. Amanhã chega outra.`);S.goal=null;S.goalNext=S.day+1}
+  if(!S.goal&&S.day>=(S.goalNext||3))newGoal()}
+/* especialização: escolhe um dos dois caminhos do nível (o outro fica fechado) */
+function pickSpec(k){const T=SPECS.find(T=>T.o[k]);if(!T||!S.un.has(T.req)||Object.keys(T.o).some(hasSpec)||S.money<T.cost)return;
+  S.money-=T.cost;(S.specs||(S.specs=[])).push(k);toast(`Especialização escolhida: ${T.o[k].n}!`);sfx('ach');ui()}
 function answerRaise(w,yes,silent){
   if(!w||!w.ask)return;
   if(yes){w.raise=(w.raise||0)+w.ask;w.glad=4;w.energy=Math.min(100,w.energy+25);say(w,'Valeu, chefe!',true);toast(`${w.name} ficou feliz com o aumento e vai cansar menos por uns dias.`)}
@@ -1376,11 +1494,12 @@ function answerRaise(w,yes,silent){
 function quitWorker(w){refund(w);if(w.belt)w.belt.acc.forEach(a=>a&&S.inv.push(a));S.workers=S.workers.filter(x=>x!==w);if(S.sel===w.id)S.sel=S.workers[0]?.id??null}
 function openFranchise(){
   const fr=(S.fr||0)+1,city=CITIES[fr];if(!city)return;
-  const keep={tech:S.tech,un:S.un,inv:[...S.inv,...S.workers.flatMap(w=>w.belt?w.belt.acc.filter(Boolean):[])],ach:S.ach,stats:S.stats,diff:S.diff,slot:S.slot,day:S.day,free:S.free,rival:S.rival,mh:S.mh,mk:S.mk};
+  const keep={tech:S.tech,un:S.un,specs:S.specs||[],inv:[...S.inv,...S.workers.flatMap(w=>w.belt?w.belt.acc.filter(Boolean):[])],ach:S.ach,stats:S.stats,diff:S.diff,slot:S.slot,day:S.day,free:S.free,rival:S.rival,mh:S.mh,mk:S.mk};
   const tut=CFG.tutDone;CFG.tutDone=true;fresh({diff:keep.diff});CFG.tutDone=tut;
-  Object.assign(S,keep);S.rival={rep:Math.min(4.6,2.6+.3*fr),steal:0};S.fr=fr;S.city=fr;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
+  Object.assign(S,keep);S.rival={rep:Math.min(4.8,2.6+.3*fr+(CITYMOD[fr].riv||0)),steal:0};S.fr=fr;S.city=fr;S.frDay0=S.day;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
   TRUCKS=[];G3.actors.clear();
-  toast(`Bem-vindo à filial de ${city}! Nova meta: ${fmt(goalOf())}.`);sfx('ach');
+  S.ledg=[];ledgerOf(S.day);
+  toast(`Bem-vindo à filial de ${city}! ${CITYMOD[fr].n}: ${CITYMOD[fr].d} Nova meta: ${fmt(goalOf())}.`);sfx('ach');
 }
 
 /* começo do jogo: o jogador monta a oficina antes do primeiro funcionário chegar */
@@ -1391,6 +1510,167 @@ function setupCheck(){
   w.task='wafer';w.trait='rapido';w.x=1.3;w.y=8.5;w.state='go';w.path=pathTo(w);S.sel=w.id;
   toast(`Oficina montada! ${w.name} chegou para trabalhar.`);sfx('ach');
 }
+/* ===================== negócio: caixa do dia, contas, devoluções, decisões, rival, campanha, filiais e recordes ===================== */
+
+/* ---------- livro-caixa: quanto entrou e saiu em cada dia (card da meia-noite e tela de Finanças) ---------- */
+function ledgerOf(day){if(!S.ledg)S.ledg=[];let L=S.ledg.find(l=>l.day===day);
+  if(!L){L={day,start:Math.round(S.money),rev:0,sell:0,bonus:0,raw:0,sal:0,rent:0,pow:0,tax:0,ret:0,inv:0,other:0,del:0,late:0,defs:0};
+    S.ledg.push(L);S.ledg.sort((a,b)=>a.day-b.day);while(S.ledg.length>30)S.ledg.shift()}
+  return L}
+function book(k,v,day){if(!S||S.demo||!v)return;const L=ledgerOf(day??S.day);L[k]=(L[k]||0)+v}
+const inOf=L=>L.rev+L.sell+L.bonus,outOf=L=>L.raw+L.sal+L.rent+L.pow+L.tax+L.ret+L.inv;
+
+/* ---------- contas que crescem junto com a empresa ---------- */
+const RENT=[80,200,420];
+const rentOf=()=>RENT[S.zone]+(S.annex?180:0);
+/* imposto sobre o que entrou no dia (menos devoluções): 6% até $1.500, 14% até $5.000 e 22% do que passar disso */
+function taxOf(L){const g=Math.max(0,L.rev+L.sell-L.ret);return Math.round((Math.min(g,1500)*.06+Math.max(0,Math.min(g,5000)-1500)*.14+Math.max(0,g-5000)*.22)*cityMod('tax'))}
+
+/* ---------- defeitos e devoluções: peça Comum às vezes volta; Controle de qualidade corta isso ---------- */
+const DEFECT=[.06,.02,0];
+function defectsIn(taken){const m=(S.tech.has('qc')?.3:1)*(DIFFS[S.diff??1].def||1);let n=0;taken.forEach((c,qi)=>{for(let i=0;i<c;i++)if(Math.random()<DEFECT[qi]*m)n++});return n}
+function scheduleReturn(o,n){(S.rets||(S.rets=[])).push({client:o.client,item:o.item,n,refund:Math.round(o.pay/o.qty*n),h:Math.round(rnd(5,14))})}
+function returnsHour(){if(!S.rets||!S.rets.length)return;
+  for(const r of S.rets){if(--r.h>0)continue;S.money-=r.refund;book('ret',r.refund);book('defs',r.n);S.rep=Math.max(0,S.rep-Math.min(.3,.07*r.n));
+    floaters.push({x:1.3,y:7.9,txt:'-'+fmt(r.refund),col:'#e5484d',life:1.4});
+    toast(`${r.client} devolveu ${r.n} ${ITEMS[r.item].n} com defeito: reembolso de ${fmt(r.refund)} e a reputação caiu.${S.tech.has('qc')?'':' A pesquisa Controle de qualidade evita isso.'}`);sfx('bad')}
+  S.rets=S.rets.filter(r=>r.h>0)}
+
+/* ---------- decisões: um card com duas saídas, que pausa o jogo até você escolher ---------- */
+let CHC=null;
+function openChoice(c){if(!c||S.demo||CHC||S.over)return false;CHC=c;c.prev=S.speed||1;S.speed=0;
+  $('chK').textContent=c.k||'Decisão';$('chT').textContent=c.t;$('chP').textContent=c.p;
+  $('chB').innerHTML=c.o.map((o,i)=>`<button class="btn${i===0?' main':''}" data-ch="${i}"${o.ok&&!o.ok()?' disabled':''}>${esc(o.l)}</button>`).join('');
+  $('ch').classList.add('show');sfx('alert');header();return true}
+function answerChoice(i){if(!CHC)return;const c=CHC,o=c.o[i];if(!o||(o.ok&&!o.ok()))return;CHC=null;$('ch').classList.remove('show');S.speed=c.prev;o.f();ui()}
+const humans=()=>S.workers.filter(w=>!w.machine);
+const CHOICES={
+  lote(){if(S.day<2||freeRoom()<15)return null;const k=pick(RAW),n=Math.min(30,Math.floor(freeRoom()/5)*5),c=Math.round(n*rawCost(k)*.45);
+    return{k:'Fornecedor',t:'Lote barato',p:`Um fornecedor de beira de estrada oferece ${n} de ${ITEMS[k].n} por ${fmt(c)}, menos da metade do preço. Mas não dá garantia nenhuma.`,
+      o:[{l:`Comprar por ${fmt(c)}`,ok:()=>S.money>=c,f(){S.money-=c;book('raw',c);const bad=Math.random()<.4?Math.round(n*rnd(.3,.6)):0;addIt(k,n-bad);
+          toast(bad?`Parte do lote veio estragada: só ${n-bad} de ${ITEMS[k].n} prestaram.`:`Deu sorte: ${n} de ${ITEMS[k].n} perfeitos no estoque.`)}},
+        {l:'Recusar',f(){}}]}},
+  influ(){if(S.day<4)return null;const k=bestProds().find(k=>countQ(k,1)>0);if(!k)return null;const who=pick(STREAMERS);
+    return{k:'Divulgação',t:`${who} quer um ${ITEMS[k].n} de graça`,p:`Em troca, mostra sua oficina para milhares de seguidores. Você manda 1 ${ITEMS[k].n} Boa ou melhor (valeria ${fmt(sellPrice(k,1))} no mercado).`,
+      o:[{l:'Mandar a peça',ok:()=>countQ(k,1)>0,f(){takeIt(k,1,1);S.rep=Math.min(5,S.rep+.3);newOffer();newOffer();toast('O vídeo bombou: a reputação subiu e chegaram pedidos novos!');sfx('ach')}},
+        {l:'Recusar',f(){}}]}},
+  invest(){if(S.day<5||S.invest)return null;const v=Math.round(Math.max(3000,S.money*.5)/500)*500;
+    return{k:'Investidora',t:'Proposta de investimento',p:`Uma investidora oferece ${fmt(v)} agora. Em troca, fica com 12% de tudo que entrar nos próximos 7 dias.`,
+      o:[{l:`Aceitar ${fmt(v)}`,f(){S.money+=v;S.invest={until:S.day+7,cut:.12};toast(`Entraram ${fmt(v)}. Até o dia ${S.day+7}, 12% do que entrar vai para a investidora.`);sfx('coin')}},
+        {l:'Recusar',f(){S.invest={until:S.day+6,cut:0}}}]}},
+  desconto(){const o=pick(S.active.filter(o=>!o.contra&&!o.cid&&!o.licit&&!o.streamer&&o.left>5&&!o.disc));if(!o)return null;
+    return{k:'Cliente',t:`${o.client} pede desconto`,p:`Diz que achou mais barato na TechNova e quer 15% de desconto no pedido de ${o.qty} ${ITEMS[o.item].n} (${fmt(o.pay)}). Se você recusar, pode cancelar.`,
+      o:[{l:`Dar desconto (${fmt(o.pay*.85)})`,f(){o.pay=Math.round(o.pay*.85);o.disc=1}},
+        {l:'Recusar',f(){o.disc=1;if(Math.random()<.45){S.active=S.active.filter(x=>x!==o);toast(`${o.client} cancelou o pedido.`);sfx('bad')}else toast(`${o.client} pensou melhor e manteve o pedido.`)}}]}},
+  poach(){const R=S.rival||{rep:0};if(R.rep<S.rep-.3)return null;const w=humans().filter(w=>w.lvl>=1&&!w.ask).sort((a,b)=>b.lvl-a.lvl)[0];if(!w)return null;
+    const r=Math.max(10,Math.round(salary(w)*.25/5)*5);
+    return{k:'TechNova',t:`A TechNova quer contratar ${w.name}`,p:`Ofereceram mais dinheiro para ${w.name} (${LVN[w.lvl]}, ${TRAITS[w.trait]?TRAITS[w.trait].n:''}). Para ficar, quer ${fmt(r)} a mais por dia.`,
+      o:[{l:`Cobrir (+${fmt(r)}/dia)`,f(){w.raise=(w.raise||0)+r;w.glad=3;say(w,'Fico com vocês!',true)}},
+        {l:'Deixar ir',f(){toast(`${w.name} foi trabalhar na TechNova.`);quitWorker(w);if(S.rival)S.rival.rep=Math.min(5,S.rival.rep+.1)}}]}},
+  goteira(){if(!isRain()||S.zone<1)return null;const raw=RAW.reduce((a,k)=>a+S.st[k],0);if(raw<15)return null;const c=Math.round((120+S.zone*90)/10)*10;
+    return{k:'Chuva',t:'Goteira em cima da estante',p:`A chuva achou um buraco no telhado bem em cima da matéria-prima. Consertar agora custa ${fmt(c)}. Se esperar, pode estragar parte do estoque.`,
+      o:[{l:`Consertar (${fmt(c)})`,ok:()=>S.money>=c,f(){S.money-=c}},
+        {l:'Arriscar',f(){if(Math.random()<.55){let lost=0;for(const k of RAW){const n=Math.floor(S.st[k]*.25);S.st[k]-=n;lost+=n}toast(`A goteira estragou ${lost} de matéria-prima.`);sfx('bad')}else toast('A chuva parou antes de estragar alguma coisa.')}}]}},
+  /* contextuais (não entram no sorteio) */
+  extra(o){const hs=humans();if(!hs.length)return null;const c=Math.round(hs.length*45/5)*5;
+    return{k:'Prazo apertado',t:`Pedido de ${o.client} em risco`,p:`Faltam ${o.left} horas e só ${haveOf(o)} de ${o.qty} ${ITEMS[o.item].n} estão prontos. Hora extra: a equipe trabalha 35% mais rápido pelas próximas 8 horas, por ${fmt(c)}, mas cansa mais.`,
+      o:[{l:`Pagar hora extra (${fmt(c)})`,ok:()=>S.money>=c,f(){S.money-=c;book('sal',c);S.extra=8;toast('Hora extra! A equipe acelerou.')}},
+        {l:'Seguir normal',f(){}}]}},
+  rivcon(c){return{k:'TechNova',t:`A TechNova quer seu cliente`,p:`Ofereceram para ${c.client} o mesmo contrato mais barato. Para manter, você teria que cobrar 12% menos por entrega (hoje ${fmt(c.pay)}).`,
+      o:[{l:`Cobrir (${fmt(c.pay*.88)})`,f(){c.pay=Math.round(c.pay*.88)}},
+        {l:'Deixar ir',f(){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} fechou com a TechNova.`);sfx('bad')}}]}}};
+const habs=()=>S.day*24+S.hour;
+function choiceHour(){if(S.demo||CHC||S.over||S.setup)return;
+  /* hora extra: um pedido que vai atrasar */
+  const late=habs()>=(S.xtNext||0)&&S.active.find(o=>!o.xt&&o.left<=9&&o.left>=3&&haveOf(o)>=o.qty*.25&&haveOf(o)<o.qty*.6);/* só quando a hora extra ainda salva o prazo */
+  if(late){late.xt=1;if(openChoice(CHOICES.extra(late))){S.xtNext=habs()+14;return}}
+  if(S.day<2||habs()<(S.chNext||0)||Math.random()>.05)return;
+  const ks=['lote','influ','invest','desconto','poach','goteira'].sort(()=>Math.random()-.5);
+  for(const k of ks){const c=CHOICES[k]();if(c){openChoice(c);S.chNext=habs()+Math.round(rnd(26,40));return}}}
+
+/* ---------- rival: lances nas licitações, promoções e briga por clientes ---------- */
+function bidChance(d){const R=S.rival||{rep:2.6};return Math.max(.05,Math.min(.95,.5+(S.rep-R.rep)*.3+d*2.2))}
+function bid(o,d){if(!S.offers.includes(o))return;const R=S.rival||(S.rival={rep:2.6,steal:0});
+  if(Math.random()<bidChance(d)){o.pay=Math.round(o.pay*(1-d));accept(o);toast(`Você venceu a licitação de ${o.client} com um lance de ${fmt(o.pay)}!`);sfx('ach')}
+  else{S.offers=S.offers.filter(x=>x!==o);R.steal++;toast(`A TechNova venceu a licitação de ${o.client}${d<.2?'. Um lance mais baixo teria mais chance.':'.'}`);sfx('bad');ui()}}
+function rivalMidnight(){const R=S.rival||(S.rival={rep:2.6,steal:0});if(S.demo||S.day<4)return;
+  if(!hasEv('rival')&&R.rep>=S.rep-.2&&Math.random()<.2){startEvent('rival');toast('A TechNova entrou em promoção: os pedidos novos vão pagar menos por um dia.')}
+  const cs=S.contracts||[];if(cs.length&&R.rep>S.rep&&Math.random()<.18&&!CHC)setTimeout(()=>openChoice(CHOICES.rivcon(pick(cs))),50)}
+
+/* ---------- campanha de marketing: 24 horas com mais pedidos e pedidos pagando mais ---------- */
+const campCost=()=>Math.max(300,Math.round((180+S.day*55)*(1+.5*(S.fr||0))/50)*50);
+function startCamp(){if(S.camp>0)return;const c=campCost();if(S.money<c){toast(`A campanha custa ${fmt(c)}.`,1);return}
+  S.money-=c;book('other',0);S.camp=24;for(let i=0;i<2;i++)newOffer();toast(`Campanha no ar por 24 horas: mais pedidos chegando, pagando 10% a mais.`);sfx('coin');ui()}
+function campHour(){if(!(S.camp>0))return;S.camp--;if(S.hour%2===0&&S.offers.length<6)newOffer();if(!S.camp)toast('A campanha de marketing acabou.')}
+
+/* ---------- filiais: cada cidade tem um jeito ---------- */
+const CITYMOD=[{},
+  {n:'Cidade fria',d:'Funcionários cansam 20% menos, mas a luz custa 30% mais.',tired:.8,pow:1.3},
+  {n:'Terra do minério',d:'Matéria-prima 20% mais barata.',raw:.8},
+  {n:'Porto movimentado',d:'Pedidos pagam 10% a mais, mas com prazos 15% menores.',pay:1.1,dl:.85},
+  {n:'Casa da TechNova',d:'A rival nasceu aqui: começa com reputação bem mais alta.',riv:.5},
+  {n:'Zona Franca',d:'Metade dos impostos, mas a van do fornecedor demora o dobro.',tax:.5,eta:2}];
+const cityMod=k=>{const m=S&&CITYMOD[S.city||0];return m&&m[k]!=null?m[k]:k==='riv'?0:1};
+
+/* ---------- meta com estrelas e recorde; no Difícil a meta tem prazo ---------- */
+const STAR_DAYS=[[14,20,30],[18,26,38],[20,28,40]],HARD_LIMIT=40;
+const daysUsed=()=>S.day-(S.frDay0||0);
+function starsFor(d){const t=STAR_DAYS[S.diff??1];return d<=t[0]?3:d<=t[1]?2:1}
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function recordWin(){const d=daysUsed(),key=`${S.diff??1}:${S.fr||0}`;CFG.rec=CFG.rec||{};const old=CFG.rec[key];
+  const best=!old||d<old;if(best){CFG.rec[key]=d;saveCfg()}return{d,st:starsFor(d),best,old}}
+function deadlineCheck(){if(S.demo||S.won||S.over||(S.diff??1)<2||S.fr)return;
+  if(daysUsed()>HARD_LIMIT){S.over=true;sfx('bad');over('O prazo acabou!',`No Difícil a meta de ${fmt(goalOf())} tem que sair até o dia ${HARD_LIMIT}. Você chegou a ${fmt(S.money)}.`,'Recomeçar')}}
+
+/* ---------- clima: sorteado a cada dia (a chuva tem hora para começar e acabar) ---------- */
+function rollWeather(){const r=Math.random();S.wx=r<.58?{t:'sol'}:r<.82?{t:'nublado'}:{t:'chuva',a:Math.round(rnd(5,15))};if(S.wx.t==='chuva')S.wx.b=Math.min(24,S.wx.a+Math.round(rnd(4,9)))}
+const rainAt=h=>{const w=S&&S.wx;if(!w||w.t!=='chuva')return 0;return Math.max(0,Math.min(1,(h-w.a)/.8,(w.b-h)/.8))};
+const isRain=()=>rainAt(S.hour+.5)>.3;
+const cloudAt=h=>{const w=S&&S.wx;return!w?0:w.t==='nublado'?.6:w.t==='chuva'?Math.max(.35,rainAt(h)):0};
+
+/* ---------- ganchos do relógio ---------- */
+function bizHour(){if(S.demo)return;returnsHour();campHour();if(S.extra>0)S.extra--;choiceHour()}
+function bizMidnight(){if(S.demo)return;rollWeather();rivalMidnight();if(S.invest&&S.day>S.invest.until&&S.invest.cut)toast('O acordo com a investidora terminou.');deadlineCheck()}
+
+/* ---------- fechamento do dia: contas da meia-noite e o card do dia ---------- */
+function closeDay(){const L=ledgerOf(S.day-1),mult=DIFFS[S.diff??1].bills;
+  const sal=S.workers.reduce((a,w)=>a+salary(w),0),pow=Math.round(S.workers.reduce((a,w)=>a+powerOf(w),0)*cityMod('pow'));
+  L.sal+=Math.round(sal*mult);L.rent=Math.round(rentOf()*mult);L.pow=Math.round(pow*mult);L.tax=Math.round(taxOf(L)*mult);
+  L.inv=S.invest&&S.invest.cut&&S.day-1<=S.invest.until?Math.round((L.rev+L.sell)*S.invest.cut):0;
+  const bills=Math.round(sal*mult)+L.rent+L.pow+L.tax+L.inv;S.money-=bills;
+  L.end=Math.round(S.money);L.other=L.end-L.start-(inOf(L)-outOf(L));
+  return L}
+function showDay(L){if(S.demo||CFG.daycard===false)return;const p=L.end-L.start,last=(S.ledg||[]).filter(l=>l.end!=null).slice(-7),mx=Math.max(1,...last.map(l=>Math.abs(l.end-l.start)));
+  const bars=last.map(l=>{const v=l.end-l.start,h=Math.max(2,Math.round(Math.abs(v)/mx*26));return`<i class="${v<0?'neg':''}" style="height:${h}px" title="Dia ${l.day}: ${v<0?'-':'+'}${fmt(Math.abs(v))}"></i>`}).join('');
+  $('daycard').innerHTML=`<div class="dh"><small>Dia ${L.day} fechado</small><b class="${p<0?'neg':'pos'}">${p<0?'-':'+'}${fmt(Math.abs(p))}</b></div><div class="spark">${bars}</div>
+    <p>Entrou <b>${fmt(inOf(L))}</b> · contas <b>${fmt(L.sal+L.rent+L.pow+L.tax+L.inv)}</b>${L.raw?` · matéria-prima <b>${fmt(L.raw)}</b>`:''}${L.ret?` · devoluções <b class="neg">${fmt(L.ret)}</b>`:''}</p>
+    <div class="row"><button class="btn sm" data-fin="1">Ver finanças</button><button class="btn sm ghost" data-dayx="1">Fechar</button></div>`;
+  const d=$('daycard');d.classList.remove('show');void d.offsetWidth;d.classList.add('show');clearTimeout(showDay.t);showDay.t=setTimeout(()=>d.classList.remove('show'),11000)}
+
+/* ---------- tela de Finanças: gráfico dos últimos 14 dias e o detalhe de um dia ---------- */
+let finDay=null;
+function openFin(day){if(!S||S.demo)return;const today=ledgerOf(S.day),all=(S.ledg||[]).slice(-14);finDay=day??finDay??(all.filter(l=>l.end!=null).slice(-1)[0]||today).day;
+  const vals=all.map(l=>(l.end??Math.round(S.money))-l.start),mx=Math.max(1,...vals.map(Math.abs));
+  const bars=all.map((l,i)=>{const v=vals[i],h=Math.max(2,Math.round(Math.abs(v)/mx*70));
+    return`<button class="fb${l.day===finDay?' on':''}${l.end==null?' now':''}" data-fday="${l.day}" title="Dia ${l.day}: ${v<0?'-':'+'}${fmt(Math.abs(v))}"><span class="up">${v>=0?`<i style="height:${h}px"></i>`:''}</span><span class="dn">${v<0?`<i style="height:${h}px"></i>`:''}</span><small>${l.day}</small></button>`}).join('');
+  const L=all.find(l=>l.day===finDay)||today,open=L.end==null,net=(L.end??Math.round(S.money))-L.start;
+  const row=(n,v,neg)=>v?`<div class="fr"><span>${n}</span><b class="${neg?'neg':'pos'}">${neg?'-':'+'}${fmt(Math.abs(v))}</b></div>`:'';
+  $('finBody').innerHTML=`<div class="fchart">${bars}</div>
+    <h4>Dia ${L.day}${open?' (até agora)':''} <b class="${net<0?'neg':'pos'}">${net<0?'-':'+'}${fmt(Math.abs(net))}</b></h4>
+    <div class="fcols"><div><small>Entrou</small>${row('Pedidos entregues ('+L.del+')',L.rev)}${row('Vendas no mercado',L.sell)}${row('Metas e prêmios',L.bonus)}${inOf(L)?'':'<p class="empty">Nada ainda.</p>'}</div>
+    <div><small>Saiu</small>${row('Matéria-prima',L.raw,1)}${row('Salários e hora extra',L.sal,1)}${row('Aluguel',L.rent,1)}${row('Luz',L.pow,1)}${row('Impostos',L.tax,1)}${row('Devoluções ('+L.defs+' peças)',L.ret,1)}${row('Parte da investidora',L.inv,1)}${open?'<p class="m">Salários, aluguel, luz e impostos são pagos à meia-noite.</p>':''}</div></div>
+    ${L.other?`<div class="fr other"><span>Compras e outros (móveis, contratações, pesquisas, multas, empréstimos)</span><b class="${L.other<0?'neg':'pos'}">${L.other<0?'-':'+'}${fmt(Math.abs(L.other))}</b></div>`:''}
+    ${L.late?`<p class="m late">${L.late} prazo${L.late>1?'s':''} perdido${L.late>1?'s':''} neste dia.</p>`:''}
+    <p class="m">Aluguel hoje: ${fmt(rentOf()*DIFFS[S.diff??1].bills)}/dia · impostos: 6% do que entra até $1.500, 14% até $5.000 e 22% acima disso${cityMod('tax')<1?' (metade na Zona Franca)':''}.</p>`;
+  $('fin').classList.add('show')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ch],[data-fin],[data-fday],[data-finx],[data-dayx],[data-bid],[data-camp]');if(!b)return;const d=b.dataset;
+  if(d.ch!=null)answerChoice(+d.ch);
+  else if(d.fin){$('daycard').classList.remove('show');openFin()}
+  else if(d.fday)openFin(+d.fday);
+  else if(d.finx)$('fin').classList.remove('show');
+  else if(d.dayx)$('daycard').classList.remove('show');
+  else if(d.bid){const o=S.offers.find(o=>o.id===+d.bid);if(o)bid(o,+d.d)}
+  else if(d.camp!=null)startCamp()});
 
 /* ---------- layout da oficina: móveis, grade e caminhos ----------
    O piso é uma grade de células de 0,5 x 0,5. Cada móvel ocupa um retângulo de células.
@@ -1517,6 +1797,7 @@ function canPlace(t,x,y,ignoreId,r=0){
   if(x<0||y<0||x+w>open+1e-6||y+h>UH+1e-6)return{ok:false,why:x+w>open?'Essa área ainda está bloqueada.':'Fora da oficina.'};
   if(x<DOOR.x1&&x+w>DOOR.x0&&y+h>DOOR.y0)return{ok:false,why:'Deixe a porta da expedição livre.'};
   for(let i=1;i<nDocks();i++){const d=dockDoor(i);if(x<d+.7&&x+w>d-.7&&y+h>UH-1.1)return{ok:false,why:`Deixe a porta da doca ${i+1} livre.`}}
+  if(t==='desk'&&furnOf('desk').filter(f=>f.id!==ignoreId).length>=DESK_CAP[S.zone]){const nz=ZONES[S.zone+1];return{ok:false,why:nz?`${ZONES[S.zone].n} comporta ${DESK_CAP[S.zone]} bancadas. Expanda para o ${nz.n} para colocar mais.`:`Já tem o máximo de ${DESK_CAP[S.zone]} bancadas.`}}
   for(const f of S.furn){if(f.id===ignoreId)continue;const G=fSize(f.t,fRot(f));if(x<f.x+G.w-1e-6&&x+w>f.x+1e-6&&y<f.y+G.h-1e-6&&y+h>f.y+1e-6)return{ok:false,why:'Tem outro móvel aí.'}}
   const g=gridOf(ignoreId,{t,x,y,r,id:-1});
   const seen=new Uint8Array(GW*GH),st=cellOf({x:1.3,y:8.6}),q=[st.cy*GW+st.cx];seen[q[0]]=1;
@@ -1581,7 +1862,7 @@ const TABN={team:'Equipe',est:'Estoque',mel:'Melhorias',pes:'Pesquisa',build:'Co
 let lastMoney=null;
 function header(){
   const f=Math.round(S.rep*2)/2;$('sRep').textContent='★'.repeat(Math.floor(f))+(f%1?'½':'')+'☆'.repeat(5-Math.ceil(f));
-  $('sRepN').textContent=`Meta ${fmt(goalOf())}${S.fr?' · '+CITIES[S.city||0]:''}`;
+  $('sRepN').textContent=`Meta ${fmt(goalOf())}${S.fr?' · '+CITIES[S.city||0]:''}${(S.diff??1)>=2&&!S.fr&&!S.won?` · até o dia ${HARD_LIMIT}`:''}`;
   $('sDay').textContent=`Dia ${S.day} · ${ZONES[S.zone].n}`;$('sTime').textContent=String(S.hour).padStart(2,'0')+':00';
   document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
   $('achBtn').textContent=`Conquistas ${S.ach.size}/${ACH.length}`;
@@ -1597,7 +1878,7 @@ function renderToolbar(){
     +'<div class="tsep"></div>'
     +`<button class="tool act" id="hire" ${S.money<150||freeSlot()<0?'disabled':''}>${ICON.hire}Contratar<small>$150</small></button>`
     +(S.tech.has('maq')?`<button class="tool" id="machBtn" ${S.money<MACH.cost||freeSlot()<0?'disabled':''}>${ICON.mach}Máquina<small>${fmt(MACH.cost)}</small></button>`:'')
-    +(nz?`<button class="tool" id="expand" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
+    +(nz?`<button class="tool" id="expand" title="${nz.n}: +${DESK_CAP[S.zone+1]-DESK_CAP[S.zone]} bancadas, ${ZONE_PERK[S.zone+1]}" ${S.money<nz.cost?'disabled':''}>${ICON.exp}Expandir<small>${fmt(nz.cost)}</small></button>`:'');
   tbEdges();
 }
 /* barra com mais botões do que cabe: esmaece a borda do lado onde ainda há botões escondidos */
@@ -1641,14 +1922,19 @@ function renderOrders(){
   const act=[...S.active].sort((a,b)=>{const ra=(al.get(a.id)||0)>=a.qty,rb=(al.get(b.id)||0)>=b.qty;return rb-ra||a.left-b.left});
   const ctr=(S.contracts||[]).map(c=>`<div class="ctr"><div>${chip(c.item)} <b>${esc(c.client)}</b><small>Contrato: ${c.qty} un a cada 3 dias · próximo no dia ${c.next} · sequência ${c.streak} (+${Math.min(50,c.streak*10)}%)</small></div><button class="btn sm" data-cancel="${c.id}">Cancelar</button></div>`).join('');
   const sec=(k,t,n,body)=>`<div class="osec${col[k]?' shut':''}" id="osec-${k}"><button class="osh" data-ocol="${k}"><span>${t}</span><em>${n}</em><i>${col[k]?'▸':'▾'}</i></button>${col[k]?'':body}</div>`;
-  $('ordersBody').innerHTML=rival
+  const camp=S.demo||S.setup?'':S.camp>0?`<div class="camp on"><span>Campanha no ar</span><b>${S.camp}h</b></div>`:`<button class="camp" data-camp title="24 horas com mais pedidos chegando e pagando 10% a mais"><span>Fazer campanha de marketing</span><b>${fmt(campCost())}</b></button>`;
+  $('ordersBody').innerHTML=rival+camp+goalCard()
     +sec('act','Em produção',S.active.length,(act.length?act.map(activeCard).join(''):'<p class="empty">Nada em produção. Aceite um pedido abaixo.</p>')+ctr)
     +sec('new','Novos pedidos',S.offers.length,S.offers.length?S.offers.map(o=>offerCard(o,false)).join(''):'<p class="empty">Nenhum pedido agora. Novos chegam a cada 4 horas.</p>');
 }
+/* meta da vez (prêmio em dinheiro e, mais para frente, uma caixa de acessórios) */
+function goalCard(){const g=S.goal;if(!g||S.demo)return'';const pc=Math.min(100,Math.round(g.p/g.n*100)),dias=g.end-S.day+1;
+  return`<div class="goal"><div class="h"><span class="chip" style="background:#f2a541">Meta</span><b>${esc(g.d)}</b><span class="dl${dias<=1?' late':''}">${dias<=1?'último dia':dias+' dias'}</span></div>
+    <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b>${g.p}</b>/${g.n}</span></div><small>Prêmio: <b>${fmt(g.money)}</b>${g.crate?' + caixa de acessórios':''}</small></div>`}
 /* cartão compacto de pedido aceito: barra de progresso, prazo e Entregar */
 function activeCard(o){
   const have=haveOf(o),pc=Math.min(100,Math.round(have/o.qty*100)),ok=have>=o.qty;
-  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const tag=o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.licit?'<span class="chip" style="background:#c98a12">Licitação</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   return`<div class="tk act${ok?' ready':''}${o.contra?' dark':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}<span class="cl">${esc(o.client)}</span><span class="dl ${o.left<8?'late':''}">${o.left}h</span></div>
     <div class="prog"><div class="hbar"><i style="width:${pc}%"></i></div><span><b data-have="${o.id}">${have}</b>/${o.qty}</span></div>
     <div class="row2"><span class="pay">${fmt(o.pay)}</span><button class="btn sm go" data-dlv="${o.id}">${ok?'Entregar':'Produzindo…'}</button></div></div>`;
@@ -1667,11 +1953,12 @@ function accCard(a,btns=''){const A=ACC[a.type];
   return`<div class="accc" style="--c:${RAR[a.rar].c}">${accTile(a,'tabindex="-1"')}<div class="txt"><b>${A.n}</b> <span class="rr">${RAR[a.rar].n}</span><small>${A.sub}: ${A.fx.map((v,i)=>`<span class="${i===a.rar?'cur':''}" style="${i===a.rar?`color:${RAR[i].c}`:''}">${A.fmt(v)}</span>`).join(' · ')}</small></div>${btns?`<div class="bt">${btns}</div>`:''}</div>`}
 function accLine(a){return`${rchip(a.rar)} <b>${ACC[a.type].n}</b><br><small>${ACC[a.type].d(ACC[a.type].fx[a.rar])}</small>`}
 function offerCard(o,active){
-  const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
+  const tag=o.contract||o.cid?'<span class="chip" style="background:#1f8a70">Contrato</span>':o.licit?'<span class="chip" style="background:#c98a12">Licitação</span>':o.contra?'<span class="chip" style="background:#2b2233">Contrabando</span>':o.streamer?'<span class="chip" style="background:#8d6cd9">Streamer</span>':'';
   const meta=active?`Tem <b data-have="${o.id}">${haveOf(o)}</b> de <b>${o.qty}</b>${o.minQ?' na qualidade pedida':' no estoque'} · <span class="${o.left<8?'late':''}">faltam ${o.left}h</span> · paga <b>${fmt(o.pay)}</b>`
     :`<b>${o.qty} un</b> · prazo <b>${o.dl}h</b> · paga <b>${fmt(o.pay)}</b> · some em ${o.exp}h`;
-  const btns=active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`;
-  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
+  const bids=o.licit&&!active?`<div class="bids">${[0,.1,.2].map(d=>`<button class="btn ${d?'':'go'}" data-bid="${o.id}" data-d="${d}"><b>${fmt(o.pay*(1-d))}</b><small>${d?'-'+d*100+'% · ':''}${Math.round(bidChance(d)*100)}% de chance</small></button>`).join('')}</div><button class="btn sm ghost" data-rej="${o.id}">Não participar</button>`:'';
+  const btns=bids||(active?`<button class="btn go" data-dlv="${o.id}">Entregar</button>`:`<div class="row"><button class="btn ${o.contra?'shady':'go'}" data-acc="${o.id}">${o.contra?'Topar o risco':'Aceitar'}</button><button class="btn" data-rej="${o.id}">Recusar</button></div>`);
+  return`<div class="tk${o.contra?' dark':''}${o.streamer?' star':''}"><div class="h">${tag}${chip(o.item)}${o.minQ?qchip(o.minQ):''}${esc(o.client)}</div>${o.contract&&!active?'<p class="m">Contrato recorrente: o mesmo pedido volta a cada 3 dias e paga até +50% com entregas seguidas.</p>':''}${o.licit&&!active?'<p class="m">Licitação: pedido grande que só aceita peças Boa ou melhor. Prazo longo, paga muito e dá bastante reputação. A TechNova também dá lance: quanto mais barato o seu, maior a chance de ganhar.</p>':''}${o.contra&&!active?'<p class="m">Caixas sem nota, entrega pelos fundos. Paga muito bem, mas aumenta a suspeita da polícia.</p>':''}<p class="m">${meta}</p>${btns}</div>`;
 }
 function renderPane(){
   let h='';$('drTitle').textContent=TABN[S.tab]||'';
@@ -1709,9 +1996,11 @@ function renderPane(){
     h+=`<h3 style="margin-top:16px">Decoração <small class="mor">ânimo +${Math.round(morale()*100)}%</small></h3><p class="m">Equipe animada cansa menos.</p><div class="shopg">`+Object.entries(DECOR).map(([k,D])=>{const has=S.decor.has(k);return`<div class="shop${has?' got':''}"><div class="pic">${artImg('d:'+k)}<span class="cnt mor">+${Math.round(D.m*100)}%</span></div><b>${D.n}</b><small>${D.d}</small>${has?'<span class="badge">✓ Na oficina</span>':`<button class="btn sm main" data-decor="${k}">${fmt(D.cost)}</button>`}</div>`}).join('')+'</div>';
   }else{
     h+='<h3>O que sua equipe sabe montar</h3><p class="m">Cada peça nasce de outras. Pesquise para a equipe aprender a montar a próxima.</p>'+Object.entries(RECIPES).map(([k,R])=>{const ok=S.un.has(k),ins=Object.keys(R.in);
-      return`<div class="rcp${ok?'':' lock'}"><div class="flow">${ins.map(j=>`<span class="in" title="${ITEMS[j].n}">${artImg('i:'+j)}<em>${ITEMS[j].n}</em></span>`).join('<i class="op">+</i>')}<i class="op ar">→</i><span class="out">${artImg('i:'+k)}${ok?'':'<i class="lk">🔒</i>'}</span></div>
-        <div class="info"><div><b>${ITEMS[k].n}</b><small>Vende por ${fmt(ITEMS[k].price)} · ${R.t>1?`montagem ×${String(R.t).replace('.',',')}`:'montagem rápida'}</small></div>${ok?'<span class="badge">✓ Sabe montar</span>':`<button class="btn sm main" data-res="${k}">Pesquisar · ${fmt(R.res)}</button>`}</div></div>`}).join('');
-    h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req);return artRow('t:'+k,`<b>${T.n}</b><small class="d">${T.d}</small>`,ok?'<span class="badge">✓ Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`,ok?'got':need?'lock':'')}).join('');
+      return`<div class="rcp${ok?'':' lock'}"><div class="flow">${ins.map(j=>`<span class="in" title="${ITEMS[j].n}">${artImg('i:'+j)}${R.in[j]>1?`<b class="nx">${R.in[j]}×</b>`:''}<em>${ITEMS[j].n}</em></span>`).join('<i class="op">+</i>')}<i class="op ar">→</i><span class="out">${artImg('i:'+k)}${ok?'':'<i class="lk">🔒</i>'}</span></div>
+        <div class="info"><div><b>${ITEMS[k].n}</b><small>Vende por ${fmt(ITEMS[k].price)} · ${R.t>1?`montagem ×${String(R.t).replace('.',',')}`:'montagem rápida'}</small></div>${ok?'<span class="badge">✓ Sabe montar</span>':resReady(k)?`<button class="btn sm main" data-res="${k}">Pesquisar · ${fmt(R.res)}</button>`:`<span class="badge off" title="Antes, aprenda a montar as peças que vão dentro">Antes: ${Object.keys(R.in).filter(i=>RECIPES[i]&&!S.un.has(i)).map(i=>ITEMS[i].n).join(', ')}</span>`}</div></div>`}).join('');
+    h+='<h3 style="margin-top:14px">Especializações</h3><p class="m">Em cada nível, escolha <b>um</b> dos dois caminhos. O outro fica fechado neste jogo.</p>'+SPECS.map((T,i)=>{const chosen=Object.keys(T.o).find(hasSpec),open=S.un.has(T.req);
+      return`<div class="spec${open?'':' lock'}"><div class="sh"><b>Nível ${i+1}</b><small>${open?(chosen?'Escolhido':`Custa ${fmt(T.cost)}`):`Antes: pesquisar ${ITEMS[T.req].n}`}</small></div><div class="so">${Object.entries(T.o).map(([k,O])=>`<div class="sopt${chosen===k?' on':chosen?' off':''}"><b>${O.n}</b><small>${O.d}</small>${chosen===k?'<span class="badge">✓ Escolhido</span>':chosen||!open?'':`<button class="btn sm main" data-spec="${k}" ${S.money<T.cost?'disabled':''}>Escolher</button>`}</div>`).join('<i class="or">ou</i>')}</div></div>`}).join('');
+    h+='<h3 style="margin-top:14px">Automação</h3>'+Object.entries(TECH).map(([k,T])=>{const ok=S.tech.has(k),need=T.req&&!S.tech.has(T.req),zn=T.zone&&S.zone<T.zone;return artRow('t:'+k,`<b>${T.n}</b><small class="d">${T.d}</small>`,ok?'<span class="badge">✓ Pronto</span>':need?'<span class="soon">Antes: Esteiras</span>':zn?`<span class="soon">Antes: ${ZONES[T.zone].n}</span>`:`<button class="btn sm main" data-tech="${k}">${fmt(T.cost)}</button>`,ok?'got':need||zn?'lock':'')}).join('');
   }
   $('pane').innerHTML=h;
   $('drawer').classList.toggle('mini',S.tab==='build'&&!!ghostType());
@@ -1746,7 +2035,7 @@ function refresh(){
 }
 function hire(slot){
   if(S.setup){toast('Primeiro monte a oficina: estante, copa e bancada.',1);openDrawer('build');return}
-  if(S.money<150)return;const s=slot??freeSlot();if(s<0){toast('Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
+  if(S.money<150)return;const s=slot??freeSlot();if(s<0){const nz=ZONES[S.zone+1];toast(furnOf('desk').length>=DESK_CAP[S.zone]&&nz?`Todas as bancadas estão ocupadas e o ${ZONES[S.zone].n} não comporta mais. Expanda para o ${nz.n}.`:'Todas as bancadas estão ocupadas. Compre outra no modo Construir.',1);return}
   S.money-=150;const w=addWorker(s);S.sel=w.id;toast(`${w.name} entrou na equipe! Traço: ${TRAITS[w.trait].n}. Começa no Automático, montando o que os pedidos precisam.`);sfx('pop');S.tab='team';drawerOpen=true;$('drawer').classList.add('open');ui();setTimeout(()=>document.querySelector(`.card[data-w="${w.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 const W=id=>S.workers.find(w=>w.id===+id);
@@ -1755,7 +2044,7 @@ document.addEventListener('click',e=>{
   if(d.sp!==undefined){if(!S.over){S.speed=+d.sp;header();sfx('click')}}
   else if(b.id==='hire'||'hireslot' in d)hire();
   else if(b.id==='machBtn')installMachine();
-  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;relayout();toast(`Bem-vindo ao ${nz.n}! Mais espaço e uma doca de carga nova na frente.`);sfx('pop');ui()}}
+  else if(b.id==='expand'){const nz=ZONES[S.zone+1];if(nz&&S.money>=nz.cost){S.money-=nz.cost;S.zone++;relayout();zoneStart(S.zone);closeDrawer();toast(`Bem-vindo ao ${nz.n}! Cabem mais ${DESK_CAP[S.zone]-DESK_CAP[S.zone-1]} bancadas, ${ZONE_PERK[S.zone]} e tem uma doca de carga nova na frente.`);sfx('click');ui()}}
   else if(d.tool){if(drawerOpen&&S.tab===d.tool)closeDrawer();else openDrawer(d.tool);sfx('click')}
   else if(b.id==='drClose')closeDrawer();
   else if(d.ocol){const c=S.ocol||(S.ocol={});c[d.ocol]=!c[d.ocol];renderOrders();refresh()}
@@ -1769,6 +2058,7 @@ document.addEventListener('click',e=>{
   else if(d.min){const[k,dv]=d.min.split(':');S.min[k]=Math.max(5,Math.min(40,(S.min[k]||10)+ +dv));renderPane()}
   else if(d.res)research(d.res);
   else if(d.tech)buyTech(d.tech);
+  else if(d.spec)pickSpec(d.spec);
   else if(d.tier!==undefined)buyBelt(W(d.belt),+d.tier);
   else if(d.mel){S.sel=+d.mel;openDrawer('mel')}
   else if(d.pickw){S.sel=+d.pickw;ui()}
@@ -2241,6 +2531,8 @@ function icon(k,x,y,s){
   case'ram':R(-.26,-.1,.52,.2,.02,c);for(let i=0;i<4;i++)R(-.22+i*.115,-.07,.08,.1,.01,'#1f2433');R(-.24,.06,.48,.03,0,'#e0b54a');break;
   case'gpu':R(-.28,-.15,.56,.3,.04,'#1f2433');R(-.28,-.15,.56,.05,.02,c);C(-.13,.02,.1,'#3a404e');C(.13,.02,.1,'#3a404e');break;
   case'pc':R(-.17,-.26,.34,.52,.04,'#1f2433');R(-.12,-.2,.16,.4,.02,`hsl(${(performance.now()/15)%360},80%,60%)`);break;
+  case'note':R(-.26,-.17,.52,.3,.03,'#cfd6e0');R(-.22,-.14,.44,.23,.02,c);R(-.3,.13,.6,.07,.02,'#9aa3b4');break;
+  case'srv':R(-.2,-.27,.4,.54,.03,c);for(let i=0;i<4;i++){R(-.15,-.21+i*.12,.3,.08,.01,'#1b2636');C(.1,-.17+i*.12,.02,i%2?'#2fe08a':'#38c4df')}break;
   }
   ctx.restore();
 }
@@ -2248,7 +2540,7 @@ function mug(x,y,s=1){R(x-.09*s,y-.1*s,.18*s,.2*s,.04*s,'#fff');ctx.strokeStyle=
 function plantAt(x,y,k=1){const[a,b]=P(x,y,0);E(a+.1,b,.38*k,.16*k,'rgba(40,25,10,.2)');ctx.beginPath();ctx.moveTo(a-.24*k,b-.5*k);ctx.lineTo(a+.24*k,b-.5*k);ctx.lineTo(a+.18*k,b);ctx.lineTo(a-.18*k,b);ctx.closePath();ctx.fillStyle='#c0603d';ctx.fill();E(a,b-.5*k,.24*k,.08*k,'#a54e33');
   C(a,b-.82*k,.3*k,'#2f8a55');C(a-.22*k,b-.68*k,.22*k,'#3fa565');C(a+.22*k,b-.72*k,.23*k,'#37995c');C(a,b-1.05*k,.2*k,'#4bb873')}
 function ring(x,y,c){const[a,b]=P(x,y,0);ctx.strokeStyle=c;ctx.lineWidth=.07;ctx.beginPath();ctx.ellipse(a,b,.55,.28,0,0,7);ctx.stroke()}
-function sky(){const h=S.hour+S.hacc/hourLen();if(h>=7&&h<17)return['#8fd3ff','#c9ecff'];if(h>=17&&h<19.5)return['#ff9a6b','#ffd29a'];if(h>=5&&h<7)return['#f6b3a0','#ffe0b8'];return['#16204a','#2b3a74']}
+function sky(){return skyWx(skyAt(S.hour+S.hacc/hourLen()))}// cores misturadas entre os horários (anim.js)
 
 /* ---------- câmera ---------- */
 const CAM={z:1,x:0,y:0};
@@ -2291,7 +2583,7 @@ function freeMid(){const r=fig.getBoundingClientRect();let L=0,Rr=r.width,T=0,B=
 function camGlideStep(dt){const G=CAMGO;G.t+=dt;const k=1-Math.exp(-dt*3.2);CAM.z+=(G.z-CAM.z)*k;
   const[mx,my]=freeMid(),c=toIso(mx,my),[tx,ty]=P(G.x,G.y,0),dx=tx-c.X,dy=ty-c.Y;G.d=Math.hypot(dx,dy);CAM.x+=dx*k;CAM.y+=dy*k;clampCam();
   if((Math.hypot(dx,dy)<.03&&Math.abs(G.z-CAM.z)<.01)||G.t>4||pd)CAMGO=null}
-function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-18,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(15,CAM.y))}
+function clampCam(){CAM.z=Math.max(.7,Math.min(3,CAM.z));CAM.x=Math.max(-18.8,Math.min(14,CAM.x));CAM.y=Math.max(-8,Math.min(15.4,CAM.y))}
 function zoomAt(f,px,py){const a=toIso(px,py);CAM.z*=f;clampCam();const b=toIso(px,py);CAM.x+=a.X-b.X;CAM.y+=a.Y-b.Y;clampCam()}
 let pd=null;
 cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,cx:CAM.x,cy:CAM.y,moved:false,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
@@ -2329,10 +2621,11 @@ function drawGround(t,v){
   floorQ(-1.6,-1.4,UW+3.2,UH+3,'#9c9a94');
   for(let x=-1.6;x<UW+1.6;x+=1.6)floorQ(x,-1.4,.03,UH+3,'#8d8b85');for(let y=-1.4;y<UH+1.6;y+=1.6)floorQ(-1.6,y,UW+3.2,.03,'#8d8b85');
   // via de carga: faixa de encostar (docas) + faixa de passagem; só existe entre a entrada e a saída
-  {const xs=GAP_IN[1]+.4,xe=GAP_OUT[0]-.6;floorQ(xs,UH+.25,xe-xs,2.2,'#3f4247');for(let x=xs+1.2;x<xe-1.2;x+=1.2)floorQ(x,UH+1.56,.6,.05,'#e8e6df99')}
-  for(let i=0;i<DOCKX.length;i++){const own=i<nDocks(),x0=DOCKX[i]-.2,w=3.6,c=own?'#e2b93b':'#e8e6df55';
-    if(own)floorQ(x0,UH+.33,w,1.14,'#4b4e54');[[x0,UH+.33,w,.06],[x0,UH+1.41,w,.06],[x0,UH+.33,.06,1.14],[x0+w-.06,UH+.33,.06,1.14]].forEach(r=>floorQ(...r,c));
-    faceText(own?(i?`DOCA ${i+1}`:'CARGA E DESCARGA'):'EXPANDA PARA ABRIR',x0+w/2,UH+.9,0,.2,own?'#e2b93bcc':'#e8e6df66','F',900)}
+  {const xs=GAP_IN[1]+.4,xe=GAP_OUT[0]-.6,ym=(CURB+THRU)/2;floorQ(xs,SVC_Y0,xe-xs,SVC_Y1-SVC_Y0,'#3f4247');for(let x=xs+1.2;x<xe-1.2;x+=1.2)floorQ(x,ym-.025,.6,.05,'#e8e6df99')}
+  const dockMark=(i,own)=>{const x0=DOCKX[i]-.2,w=3.6,y0=CURB-.72,h=1.44,c=own?'#e2b93b':'#e8e6df55';
+    if(own)floorQ(x0,y0,w,h,'#4b4e54');[[x0,y0,w,.06],[x0,y0+h-.06,w,.06],[x0,y0,.06,h],[x0+w-.06,y0,.06,h]].forEach(r=>floorQ(...r,c));
+    faceText(own?(i?`DOCA ${i+1}`:'CARGA E DESCARGA'):'EXPANDA PARA ABRIR',x0+w/2,CURB,0,.2,own?'#e2b93bcc':'#e8e6df66','F',900)};
+  for(let i=0;i<DOCKX.length;i++){const own=i<nDocksVis(),q=own?zDockPaint(i):1;if(q<1){ctx.save();ctx.globalAlpha=1-q;dockMark(i,false);ctx.globalAlpha=q;dockMark(i,true);ctx.restore()}else dockMark(i,own)}
   for(const x of [-4.5,1.2,(DOCKX[0]+DOCKX[1])/2+1.5,(DOCKX[1]+DOCKX[2])/2+1.5]){const[a,b]=P(x,THRU,0);ctx.fillStyle='#e8e6df99';ctx.beginPath();ctx.moveTo(a+.32,b+.16);ctx.lineTo(a-.12,b-.06);ctx.lineTo(a-.02,b+.14);ctx.closePath();ctx.fill();floorQ(x-.9,THRU-.04,.75,.08,'#e8e6df99')}
   // rua com três faixas de 1,7: caminhões, depois carros (um sentido em cada)
   floorQ(-40,ROAD0,UW+80,5.1,'#3f4247');floorQ(-40,ROAD0,UW+80,.06,'#c9c5ba');floorQ(-40,ROAD0+5.04,UW+80,.08,'#c9c5ba');
@@ -2346,9 +2639,9 @@ function drawGround(t,v){
   drawMedian();envMedianFlowers();envPond(v);envClouds();
 }
 /* alça curva ligando a rua à via de carga (entrada e saída) + canteiro recortado acompanhando a curva */
-const SVC_MID=UH+1.35;/* meio da via de carga (encostar + passagem) */
-function slipPath(k){return k==='in'?[{x:GAP_IN[0]-2.4,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,SVC_MID,18),{x:GAP_IN[1]+1.2,y:SVC_MID}]
-  :[{x:GAP_OUT[0]-1.4,y:SVC_MID},{x:GAP_OUT[0]-.6,y:SVC_MID},...sCurve(GAP_OUT[0]-.6,SVC_MID,GAP_OUT[1]+.8,LANE_IN,18),{x:GAP_OUT[1]+2.4,y:LANE_IN}]}
+const svcMid=()=>(SVC_Y0+SVC_Y1)/2;/* meio da via de carga (encostar + passagem) */
+function slipPath(k){return k==='in'?[{x:SLIP_IN[0]-1.6,y:LANE_IN},{x:SLIP_IN[0],y:LANE_IN},...sCurve(SLIP_IN[0],LANE_IN,SLIP_IN[1],svcMid(),26),{x:SLIP_IN[1]+.8,y:svcMid()}]
+  :[{x:SLIP_OUT[0]-.8,y:svcMid()},{x:SLIP_OUT[0],y:svcMid()},...sCurve(SLIP_OUT[0],svcMid(),SLIP_OUT[1],LANE_IN,26),{x:SLIP_OUT[1]+1.6,y:LANE_IN}]}
 function slipEdges(C,hw,hw2=hw,rev=false){const n=C.length,W=i=>{const t=rev?1-i/(n-1):i/(n-1),e=t*t*(3-2*t);return hw+(hw2-hw)*e},nv=C.map((p,i)=>{const a=C[Math.max(0,i-1)],b=C[Math.min(n-1,i+1)],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:-(b.y-a.y)/l,y:(b.x-a.x)/l}});
   return[C.map((p,i)=>({x:p.x+nv[i].x*W(i),y:p.y+nv[i].y*W(i)})),C.map((p,i)=>({x:p.x-nv[i].x*W(i),y:p.y-nv[i].y*W(i)}))]}
 function crossX(E,y){for(let i=1;i<E.length;i++){const a=E[i-1],b=E[i];if((y-a.y)*(y-b.y)<=0&&a.y!==b.y)return a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y)}return NaN}
@@ -2356,7 +2649,7 @@ let MEDIAN=null;
 function drawMedian(){
   const y0=ROAD0-.4,y1=ROAD0,ys=[0,.25,.5,.75,1].map(t=>y0+(y1-y0)*t);
   const cuts={};
-  for(const k of['in','out']){const C=slipPath(k),[A,B]=slipEdges(C,.75,1.1,k==='out');
+  for(const k of['in','out']){const C=slipPath(k),[A,B]=slipEdges(C,.75,(SVC_Y1-SVC_Y0)/2,k==='out');
     // asfalto da alça
     poly([...A.map(p=>P(p.x,p.y)),...[...B].reverse().map(p=>P(p.x,p.y))],'#3f4247');/* um polígono só: sem emendas */
     // faixas laterais brancas
@@ -2377,12 +2670,11 @@ function drawMedian(){
     const ym=ROAD0-.2,a0=L(ym)+.35,a1=Rf(ym)-.45;for(let x=Math.ceil(a0);x<a1;x+=1.1)if(hsh(x,4)<.55){const[a,b]=P(x+.2,ym,.1);E(a,b-.08,.2,.12,'#5d7d4a')}
   }
 }
-function drawCar(t){if(G3.ok&&G3.car.length){const L=UW+60,n=Math.floor(t/(120*L)),cx=((t/120)%L)-30,car=G3.car[n%G3.car.length];const y=ROAD0+2.55;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,Math.PI/2);return}const L=UW+60,cx=((t/120)%L)-30,y=ROAD0+2.2;shadowQ(cx,y,1.7,.75,.3);
+/* carro desenhado à mão (só quando o 3D não carrega); os carros da rua estão em anim.js */
+function drawCar2D(cx,y){shadowQ(cx,y,1.7,.75,.3);
   box(cx,y,.15,1.7,.72,.32,'#7a1f24','#8f262c');box(cx+.35,y+.06,.47,.95,.6,.3,'#7a1f24','#5f171b');faceY(cx+.4,y+.66,.5,.85,.24,'#8fb6c9');faceX(cx+1.3,y+.1,.5,.52,.24,'#8fb6c9');
   [[cx+.35],[cx+1.35]].forEach(([wx])=>{const[a,b]=P(wx,y+.72,.15);E(a,b,.15,.16,'#141518');E(a,b,.07,.08,'#8d939b')});
   faceX(cx+1.7,y+.08,.25,.12,.08,'#fff3c4');faceX(cx+1.7,y+.52,.25,.12,.08,'#fff3c4')}
-/* carro no sentido contrário, na faixa de baixo */
-function drawCar2(t){if(!(G3.ok&&G3.car.length))return;const L=UW+70,n=Math.floor((t+40000)/(105*L)),cx=UW+35-(((t+40000)/105)%L),car=G3.car[(n+1)%G3.car.length],y=ROAD0+4.25;shadowQ(cx-.9,y-.4,1.9,.8,.3);g3Draw(car,cx,y,0,1.7,1.2,-Math.PI/2)}
 function drawTruck2D(X,Y){
   const x=X-1.4,y=Y-.47;shadowQ(x,y,3.0,1.0,.32);
   box(x+.1,y+.12,.22,2.85,.72,.14,'#24272c');
@@ -2418,10 +2710,11 @@ function drawFloor(t){
   for(let z=S.zone+1;z<ZONES.length;z++){const Z=ZONES[z];floorQ(Z.x0,0,Z.x1-Z.x0,UH,'#8f8b82');
     for(let x=Z.x0;x<Z.x1;x+=1.5)for(let y=0;y<UH;y+=1.5)if(hsh(x,y)<.4)floorQ(x+.2,y+.3,.9,.6,'#878379');
     for(let y=0;y<UH;y+=.5)floorQ(Z.x0-.05,y,.1,.5,Math.floor(y*2)%2?'#e2b93b':'#2b2b2b')}
-  if(S.hour>=7&&S.hour<18)[3.5,6,8.9,11.4,14.2,16.7].forEach(x=>{if(x<open)poly([P(x-.8,.05),P(x+.8,.05),P(x+1.3,2.4),P(x-.3,2.4)],hasEv('calor')?'rgba(255,170,90,.16)':'rgba(255,246,210,.13)')});
+  {const hh=S.hour+S.hacc/hourLen(),ray=sm01((hh-6.8)/1.2)*(1-sm01((hh-16.8)/1.4));if(ray>.01)[3.5,6,8.9,11.4,14.2,16.7].forEach(x=>{if(x<open)poly([P(x-.8,.05),P(x+.8,.05),P(x+1.3,2.4),P(x-.3,2.4)],hasEv('calor')?`rgba(255,170,90,${(.16*ray).toFixed(3)})`:`rgba(255,246,210,${(.13*ray).toFixed(3)})`)})}
   floorQ(.4,UH-.75,1.85,.65,'#3d4148');for(let x=.45;x<2.2;x+=.3)floorQ(x,UH-.72,.15,.08,Y);
   faceText('EXPEDIÇÃO',1.32,UH-.38,0,.2,'#e2b93b','F',900);
   furnOf('copa').forEach(F0=>withRot(F0,f=>faceText('PAUSA',f.x+.5,f.y+1.35,0,.13,'#5a564e','F',900)));
+  zoneFloorFx();
 }
 const FWIN_X=[3.5,6.0,8.9,11.4,14.2,16.7],FWIN_Y=[2.6,6.4];
 /* ---------- capricho no galpão da oficina (mesmo estilo do depósito, sem mudar o tamanho) ---------- */
@@ -2434,9 +2727,9 @@ function factorySign(off,night){const{a0,a1,y,z,h}=FSIGN,yf=y+.1,zc=z+h/2,lit=ni
   for(const dz of[-.08,0,.08]){faceY(a0+.09,yf+.002,zc+dz-.015,.07,.03,'#ffb199');faceY(a0+.4,yf+.002,zc+dz-.015,.07,.03,'#ffb199')}
   faceText('OFICINA BYTE-MADE',(a0+.55+a1)/2,yf+.004,zc+.01,.29,lit?'#fff8e6':'#ffffff','Y',900)}
 /* luminária em cada coluna (acende de noite), extintor, primeiros socorros, saída de emergência, quadro de avisos e quadro de luz */
-function wallDetails(t,off){const h=S.hour+S.hacc/hourLen(),on=(h>=18.5||h<6.5)&&!off;
-  factorySign(off,on?1:0);
-  const lamp=(pl,u)=>{if(pl==='Y'){box(u-.1,.14,1.96,.2,.13,.09,'#2b2f36','#3a3f47');poly([P(u-.08,.27,1.96),P(u+.08,.27,1.96),P(u+.12,.31,1.9),P(u-.12,.31,1.9)],on?'#fff3c4':'#9aa0a8')}
+function wallDetails(t,off){const nt=nightAt(S.hour+S.hacc/hourLen()),lit=id=>!off&&lampOn(id,nt,ENV_T)>.5;
+  factorySign(off,lit(400)?1:0);
+  const lamp=(pl,u)=>{const on=lit(pl==='Y'?300+u:330+u);if(pl==='Y'){box(u-.1,.14,1.96,.2,.13,.09,'#2b2f36','#3a3f47');poly([P(u-.08,.27,1.96),P(u+.08,.27,1.96),P(u+.12,.31,1.9),P(u-.12,.31,1.9)],on?'#fff3c4':'#9aa0a8')}
     else{box(.14,u-.1,1.96,.13,.2,.09,'#2b2f36','#3a3f47');poly([P(.27,u-.08,1.96),P(.27,u+.08,1.96),P(.31,u+.12,1.9),P(.31,u-.12,1.9)],on?'#fff3c4':'#9aa0a8')}};
   for(let x=3;x<UW;x+=3)lamp('Y',x);for(let y=3;y<UH;y+=3)lamp('X',y);
   // saída de emergência na parede da esquerda, perto do fundo
@@ -2464,9 +2757,9 @@ function factoryYard(front){
   front.push({k:18.9+4.2,f:()=>{const x=18.45,y=3.7;shadowQ(x,y,.95,1.05,.22);box(x,y,0,.95,1.05,.7,'#2f7d4f','#3b9661');box(x-.03,y-.03,.7,1.01,1.11,.06,'#245f3c','#2a6e46');
     faceX(x+.951,y+.2,.25,.65,.2,'#e2b93b');faceText('RECICLA',x+.952,y+.52,.36,.1,'#1f2433','X',900)}});
   front.push({k:18.9+6.1,f:()=>{const x=18.5,y=5.6;pallet(x,y,0,.9,.9);crate(x+.05,y+.05,.14,.4,.38,.32,3);crate(x+.47,y+.05,.14,.4,.38,.32,8);crate(x+.05,y+.46,.14,.4,.38,.32,5);crate(x+.2,y+.2,.46,.4,.38,.3,12)}})}
-function factoryGlow(night,glow){if(hasEv('apagao'))return;
-  for(let x=3;x<UW;x+=3)glow(x,.3,1.75,1.15,`rgba(255,214,150,${night*.8})`);for(let y=3;y<UH;y+=3)glow(.3,y,1.75,1.15,`rgba(255,214,150,${night*.8})`);
-  const{a0,a1,y,z,h}=FSIGN;glow((a0+a1)/2,y+.1,z+h/2,2.4,`rgba(255,236,210,${night*.5})`);glow(.12,.78,1.84,.6,`rgba(80,255,150,${night*.9})`)}
+function factoryGlow(night,glow){if(hasEv('apagao'))return;const L=id=>lampOn(id,night,ENV_T);
+  for(let x=3;x<UW;x+=3){const k=L(300+x);if(k)glow(x,.3,1.75,1.15,`rgba(255,214,150,${night*.8*k})`)}for(let y=3;y<UH;y+=3){const k=L(330+y);if(k)glow(.3,y,1.75,1.15,`rgba(255,214,150,${night*.8*k})`)}
+  const{a0,a1,y,z,h}=FSIGN,ks=L(400);if(ks)glow((a0+a1)/2,y+.1,z+h/2,2.4,`rgba(255,236,210,${night*.5*ks})`);glow(.12,.78,1.84,.6,`rgba(80,255,150,${night*.9})`)}
 function wallPanels(plane,len,from=0){
   for(let u=from;u<len;u+=.22){const c=Math.floor(u/.22)%2?'#c4c9ce':'#ced3d7';if(plane==='Y')faceY(u,0,.42,.22,WALL-.6,c);else faceX(0,u,.42,.22,WALL-.6,c)}
 }
@@ -2477,8 +2770,8 @@ function drawWalls(t){
   wallPanels('X',UH);wallPanels('Y',UW);
   faceX(0,0,0,UH,.42,'#8e8b85');faceY(0,0,0,UW,.42,'#8e8b85');faceX(0,0,.4,UH,.04,'#76736d');faceY(0,0,.4,UW,.04,'#76736d');
   faceX(0,0,WALL-.18,UH,.18,'#3d4b5c');faceY(0,0,WALL-.18,UW,.18,'#3d4b5c');
-  for(let z=S.zone+1;z<ZONES.length;z++){const Z=ZONES[z];faceY(Z.x0,0,0,Z.x1-Z.x0,WALL,'rgba(60,55,50,.25)')}
-  FWIN_X.forEach(x=>{const lit=x<open;faceY(x-.9,0,1.15,1.8,.85,'#2f3a46');poly([P(x-.84,0,1.21),P(x+.84,0,1.21),P(x+.84,0,1.94),P(x-.84,0,1.94)],lit?s2:'#7c858f');poly([P(x-.84,0,1.6),P(x+.84,0,1.6),P(x+.84,0,1.94),P(x-.84,0,1.94)],lit?s1:'#727b85');for(let k=-.84;k<=.84;k+=.42)faceY(x+k-.02,0,1.21,.04,.73,'#2f3a46');faceY(x-.84,0,1.56,1.68,.035,'#2f3a46')});
+  for(let z=S.zone+1;z<ZONES.length;z++){const Z=ZONES[z];faceY(Z.x0,0,0,Z.x1-Z.x0,WALL,'rgba(60,55,50,.25)')}zoneWallShade();
+  FWIN_X.forEach(x=>{const lit=x<open&&zWinLit(x);faceY(x-.9,0,1.15,1.8,.85,'#2f3a46');poly([P(x-.84,0,1.21),P(x+.84,0,1.21),P(x+.84,0,1.94),P(x-.84,0,1.94)],lit?s2:'#7c858f');poly([P(x-.84,0,1.6),P(x+.84,0,1.6),P(x+.84,0,1.94),P(x-.84,0,1.94)],lit?s1:'#727b85');for(let k=-.84;k<=.84;k+=.42)faceY(x+k-.02,0,1.21,.04,.73,'#2f3a46');faceY(x-.84,0,1.56,1.68,.035,'#2f3a46');zWinGlint(x)});
   [2.6,6.4].forEach(y=>{faceX(0,y-.85,1.15,1.7,.85,'#2f3a46');faceX(0,y-.79,1.21,1.58,.73,s2);for(let k=-.79;k<=.79;k+=.395)faceX(0,y+k-.02,1.21,.04,.73,'#2f3a46')});
   FWIN_X.forEach(x=>{faceY(x-.98,0,1.1,1.96,.05,'#e3e6e9');floorQ(x-.98,0,1.96,.07,'#f4f5f6',1.15)});FWIN_Y.forEach(y=>{faceX(0,y-.93,1.1,1.86,.05,'#d5d9dd');floorQ(0,y-.93,.07,1.86,'#f4f5f6',1.15)});// peitoril
   for(let x=3;x<UW;x+=3)box(x-.1,0,0,.2,.14,WALL-.18,'#4b5b6d','#3d4b5c');
@@ -2492,7 +2785,7 @@ function drawWalls(t){
 }
 function drawFrontWalls(){
   const front=(x,w)=>{box(x,UH,0,w,.22,.55,'#4f6d8a','#3a3f47');for(let u=x+.1;u<x+w;u+=.2)faceY(u,UH+.22,0,.04,.55,'#45627e')};
-  {let x=2.35;for(let i=1;i<nDocks();i++){const d=dockDoor(i);front(x,d-.45-x);x=d+.45;[[d-.5,UH+.1],[d+.5,UH+.1]].forEach(([bx,by])=>{box(bx-.07,by-.07,0,.14,.14,.6,'#e2b93b');faceY(bx-.07,by+.07,.35,.14,.08,'#1f2433')})}front(x,UW-x)}front(-.25,.6);
+  {let x=2.35;for(let i=1;i<nDocksVis();i++){const d=dockDoor(i),hb=zBollard(i);front(x,d-.45-x);x=d+.45;if(hb>0)[[d-.5,UH+.1],[d+.5,UH+.1]].forEach(([bx,by])=>{box(bx-.07,by-.07,0,.14,.14,.6*hb,'#e2b93b');if(hb>.7)faceY(bx-.07,by+.07,.35*hb,.14,.08,'#1f2433')})}front(x,UW-x)}front(-.25,.6);zoneDockWall();
   box(UW,0,0,.22,UH+.22,.55,'#4f6d8a','#3a3f47');for(let u=.1;u<UH;u+=.2)faceX(UW+.22,u,0,.04,.55,'#45627e');
   [[.42,UH+.1],[2.22,UH+.1]].forEach(([x,y])=>{box(x-.07,y-.07,0,.14,.14,.6,'#e2b93b');faceY(x-.07,y+.07,.35,.14,.08,'#1f2433')});
 }
@@ -2524,7 +2817,8 @@ function drawDeskAt(s,w,t){
   box(x-.6,y-.33,.88,1.2,.07,.68,'#16181c');
   const dead=(hasEv('apagao')&&m)||(w&&w.broken),scr=dead?'#2a1616':busy?'#3fbfb3':w?'#33475c':'#262b33';
   faceY(x-.55,y-.26,.93,1.1,.58,scr);
-  if(busy){const p=prog(w);faceY(x-.05,y-.26,1.2,.5,.07,'#ffffff44');faceY(x-.05,y-.26,1.2,.5*p,.07,'#e9fffb');for(let k=0;k<3;k++)faceY(x-.05,y-.26,1.38+k*.08,.3+((t/300+k)%3)*.05,.03,'#ffffff55');const[a,b]=P(x-.3,y-.26,1.22);icon(w.hold.task,a,b,.75)}
+  if(busy){const p=prog(w);faceY(x-.05,y-.26,1.2,.5,.07,'#ffffff44');faceY(x-.05,y-.26,1.2,.5*p,.07,'#e9fffb');for(let k=0;k<3;k++)faceY(x-.05,y-.26,1.38+k*.08,.3+((t/300+k)%3)*.05,.03,'#ffffff55');const[a,b]=P(x-.3,y-.26,1.22);icon(w.hold.task,a,b,.75);
+    {const[c,d]=P(x+.55,y+.12,.72);E(c,d+.05,.22,.08,'rgba(0,0,0,.18)');icon(w.hold.task,c,d-.02,.5);const sp=(t/90+x*7)%14;if(sp<2.2&&!m){for(let k=0;k<4;k++){const an=k*1.7+sp,r=.08+sp*.07;C(c+Math.cos(an)*r,d-.12-Math.abs(Math.sin(an))*r,.018,'#ffd76a')}}}}
   else if(w&&w.task&&!dead){const[a,b]=P(x,y-.26,1.22);icon(w.task,a,b,.65)}
   if(m)return;
   floorQ(x-.4,y-.04,.8,.22,'#2b2f36',.71);for(let i=0;i<6;i++)floorQ(x-.36+i*.125,y,.09,.12,'#4a505a',.72);
@@ -2670,25 +2964,27 @@ function bars(w,a,hy,t){
   if(w.energy<25&&w.state!=='break'){ctx.fillStyle='#7fc8f8';ctx.beginPath();const dx=a+.28,dy=hy+((t/700)%1)*.15;ctx.moveTo(dx,dy-.1);ctx.quadraticCurveTo(dx+.07,dy,dx,dy+.05);ctx.quadraticCurveTo(dx-.07,dy,dx,dy-.1);ctx.fill()}
   if(w.state==='break'||w.energy<40){R(a-.25,hy-.1,.5,.08,.03,'#00000066');R(a-.25,hy-.1,.5*w.energy/100,.08,.03,w.energy<25?'#e5484d':w.energy<50?'#f2a541':'#2fb67c')}
 }
-function drawLockedLabels(){
+function drawLockedLabels(){if(ZONEB)return;
   const z=S.zone+1;if(z>=ZONES.length)return;const Z=ZONES[z],cx=(Z.x0+Z.x1)/2,[a,b]=P(cx,4.5,0);
-  R(a-1.7,b-.75,3.4,1.3,.28,'#ffffffe6');txt(Z.n,a,b-.12,.4,'#1f2433');txt('Expandir · '+fmt(Z.cost),a,b+.32,.26,'#6b6f7b','center',600);
+  R(a-1.9,b-.82,3.8,1.72,.28,'#ffffffe6');txt(Z.n,a,b-.22,.4,'#1f2433');txt('Expandir · '+fmt(Z.cost),a,b+.2,.26,'#6b6f7b','center',600);
+  txt(`+${DESK_CAP[z]-DESK_CAP[z-1]} bancadas · ${ZONE_PERK[z].replace('libera ','')}`,a,b+.56,.22,'#f2622a','center',800);
 }
 function draw(t){
   const v=view();U=v.s;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(v.s,0,0,v.s,v.ox,v.oy);
-  drawGround(t,v);
+  zoneTick(t,FRAME_DT||.016);// obra da área nova (anim.js)
+  wxTick(FRAME_DT||.016);drawGround(t,v);wxGround(t);/* clima (anim.js) */
   ENV_T=t;envBehind();
   drawFloor(t);if(BUILD.on)drawBuildGrid();drawWalls(t);drawBelts(t);
   // objetos internos ordenados por profundidade
   const L=[];const occ=new Map(S.workers.map(w=>[w.slot,w]));
   const bx=shelfBoxes();
   S.furn.forEach(f=>{if(BUILD.on&&BUILD.move===f.id)return;const c=fCenter(f),k=c.x+c.y;
-    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:k+.4,f:()=>withRot(f,v=>drawShelf(v,bx.slice(i*15,i*15+15)))})}
+    if(f.t==='shelf'){const i=furnOf('shelf').indexOf(f);L.push({k:k+.4,f:()=>popWrap(f,t,()=>withRot(f,v=>drawShelf(v,bx.slice(i*15,i*15+15))))})}
     else if(f.t==='desk'){const s=deskCenter(f),st=deskSeat(f),w=occ.get(f.id);
-      L.push({k:s.x+s.y,f:()=>withRot(f,v=>drawDeskAt(deskCenter0(v),w,t))});
+      L.push({k:s.x+s.y,f:()=>popWrap(f,t,()=>withRot(f,v=>drawDeskAt(deskCenter0(v),w,t)))});
       if(w)L.push({k:st.x+st.y,f:()=>drawSeat(w,t)});
       else if(!BUILD.on)L.push({k:Math.max(k,st.x+st.y)+.1,f:()=>{const[a,b]=P(c.x,c.y,1.25);R(a-.8,b-.24,1.6,.4,.14,'#ffffffe6');txt('+ Contratar',a,b+.06,.26,'#c85d1e','center',800)}})}
-    else L.push({k:f.t==='aquario'?k+.3:k,f:()=>withRot(f,v=>drawFurnAt(v,t,true))});
+    else L.push({k:f.t==='aquario'?k+.3:k,f:()=>popWrap(f,t,()=>withRot(f,v=>drawFurnAt(v,t,true)))});
   });
   L.push({k:1.2+UH-.8,f:drawDockPile});
   L.push({k:2.15+8.2,f:()=>plantAt(2.15,8.2,1)});
@@ -2699,20 +2995,23 @@ function draw(t){
   drawLockedLabels();
   drawFrontWalls();
   // frente: caminhão, postes, árvores da frente, carro
-  const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=h>=20||h<5?.45:h>=18.5||h<6.5?.22:0;if(off)night=Math.max(night,.3);
-  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:v.y>LANE_B+.45?100+v.x+v.y+.8:v.x+v.y+.8,f:()=>drawVehicle(v,t)});/* no pátio do depósito: depois dos carros (ver envKey) */if(v.ph==='stop')front.push({k:dockDoor(Math.max(0,v.dockI))+UH,f:()=>drawRamp(v)});if(v.ph==='astop')front.push({k:100+ANX_DOOR+BAYY+1.5,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+ROAD0-.2,f:()=>drawLamp(x,ROAD0-.2,night>0)});
+  const off=hasEv('apagao'),h=S.hour+S.hacc/hourLen();let night=nightAt(h);if(off)night=Math.max(night,.3);
+  const front=[];stepTrucks(t);TRUCKS.forEach(v=>{front.push({k:vKey(v),f:()=>drawVehicle(v,t)});/* no pátio do depósito: depois dos carros (ver envKey) */if(v.ph==='stop')front.push({k:dockDoor(Math.max(0,v.dockI))+UH,f:()=>drawRamp(v)});if(v.ph==='astop')front.push({k:100+ANX_DOOR+BAYY+1.5,f:()=>drawRamp(v)})});for(const x of LAMPS)front.push({k:x+ROAD0-.2+laneK(ROAD0-.2),f:()=>drawLamp(x,ROAD0-.2,lampOn(x,night,t)>.5)});
   envFront(front,night);factoryYard(front);
-  front.push({k:ROAD0+2.5+60,f:()=>drawCar(t)});front.push({k:ROAD0+4.2+60,f:()=>drawCar2(t)});if(S)front.push({k:100+UH+40,f:()=>drawAnnex(t)});/* depósito: do outro lado da rua, depois dos carros (ver envKey) */
+  stepCars(FRAME_DT||.016);CARS.forEach(c=>front.push({k:c.y+60,f:()=>drawCarObj(c)}));if(S)front.push({k:100+UH+40,f:()=>drawAnnex(t)});/* depósito: do outro lado da rua, depois dos carros (ver envKey) */
   front.sort((a,b)=>a.k-b.k).forEach(o=>o.f());envSky(night);
   // luz
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   if(hasEv('calor')&&!S.decor.has('ar')){ctx.fillStyle='rgba(255,120,40,.07)';ctx.fillRect(0,0,cv.width,cv.height)}
+  {const dk=duskAt(h);if(dk>.01){ctx.fillStyle=`rgba(255,132,60,${(.11*dk).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height)}}// pôr do sol
   if(night){ctx.fillStyle=`rgba(18,22,58,${night})`;ctx.fillRect(0,0,cv.width,cv.height)}
+  wxOverlay(t);
   ctx.restore();
-  if(night){ctx.globalCompositeOperation='lighter';
+  const lit=Math.max(night,wxC*.32);
+  if(lit>.02){ctx.globalCompositeOperation='lighter';
     const glow=(x,y,z,r,c)=>{const[a,b]=P(x,y,z);const g=ctx.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(a-r,b-r,r*2,r*2)};
-    for(const x of LAMPS)glow(x+.45,ROAD0-.2,2.5,2.4,`rgba(255,220,140,${night*.75})`);envGlow(night,glow);factoryGlow(night,glow);
-    if(!off){S.workers.forEach(w=>{if(w.machine)return;const s=deskOf(w);glow(s.x-.6,s.y-.1,1.2,1.7,`rgba(255,200,120,${night*.75})`)});
+    for(const x of LAMPS){const k=lampOn(x,night,t);if(k)glow(x+.45,ROAD0-.2,2.5,2.4,`rgba(255,220,140,${night*.75*k})`)}envGlow(night,glow);factoryGlow(night,glow);
+    if(!off){S.workers.forEach(w=>{if(w.machine)return;const s=deskOf(w);glow(s.x-.6,s.y-.1,1.2,1.7,`rgba(255,200,120,${lit*.75})`)});
       if(S.decor.has('rgb'))glow(9,0,2.2,6,`hsla(${(t/12)%360},90%,60%,${night*.35})`)}
     ctx.globalCompositeOperation='source-over'}
   if(!BUILD.on)drawTalk();
@@ -2817,20 +3116,28 @@ function liveryOf(kind,client){
 /* geometria da rua (de cima para baixo):
    via de carga UH+.25..2.45 (vaga encostada CURB e faixa de passagem THRU) · canteiro 2.45..2.85 ·
    rua: faixa dos caminhões 2.85..4.55 · carros 4.55..6.25 e 6.25..7.95 */
-const CURB=UH+.9,THRU=UH+1.85,ROAD0=UH+2.85,LANE_IN=UH+3.7,LANE_B=ROAD0+4.25,BAYY=ROAD0+7.65;
+/* via de carga larga o bastante para dois caminhões lado a lado (a van tem 1,48 de largura): a faixa das docas e a de passagem ficam 1,55 uma da outra.
+   SVC_W é quanto a rua (e tudo do outro lado dela) foi empurrada para longe da fábrica para isso caber. */
+const SVC_W=.75,CURB=UH+.85,THRU=UH+2.4,ROAD0=UH+2.85+SVC_W,LANE_IN=ROAD0+.85,SVC_Y0=UH+.1,SVC_Y1=ROAD0-.4,LANE_B=ROAD0+4.25,BAYY=ROAD0+7.65;
 /* doca do depósito (do outro lado da rua): o caminhão da casa para virado para a esquerda; a traseira fica à direita */
 const ANX_DOOR=9.9,ANX_REAR=ANX_DOOR-1.3;
 /* frente do depósito e o pátio na frente dele: o caminhão entra pela direita (YARD_IN), para na porta e sai pela esquerda (YARD_OUT) */
-const ANX_Y0=UH+13.4,YARD_IN=18.0,YARD_OUT=3.0;let ANXPILE=0,shuttleT=30;
+const ANX_Y0=UH+13.4+SVC_W,YARD_IN=18.6,YARD_OUT=3.0,YARD_LEN=5.2;let ANXPILE=0,shuttleT=30;
 /* aberturas no canteiro: entrada (rua → via de carga) e saída (via → rua) */
 const GAP_IN=[-11.4,-7.2],GAP_OUT=[UW+1.6,UW+5.6];
+/* onde começa e termina cada alça (mais comprida = curva mais aberta) */
+const SLIP_IN=[GAP_IN[0]-1.6,GAP_IN[1]+1.0],SLIP_OUT=[GAP_OUT[0]-1.0,GAP_OUT[1]+1.6];
 /* docas: x da traseira do veículo; a porta fica 1,3 à esquerda. A 1ª é a expedição. */
 /* uma doca por área: a 1ª é a expedição (garagem); as outras abrem quando a área é expandida,
    centralizadas na frente dela (porta + caminhão ocupam ~4,7 de largura) */
 const DOCKX=[2.6,ZONES[1]?(ZONES[1].x0+ZONES[1].x1)/2-.7:9.3,ZONES[2]?(ZONES[2].x0+ZONES[2].x1)/2-.7:14.55],dockDoor=i=>DOCKX[i]-1.3,nDocks=()=>Math.min(DOCKX.length,1+((S&&S.zone)||0));
 /* curva suave em S entre duas faixas (pontos amostrados; o veículo segue um por um) */
-function sCurve(x0,y0,x1,y1,n=10){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*(3-2*t);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
+function sCurve(x0,y0,x1,y1,n=18){const out=[];for(let i=1;i<=n;i++){const t=i/n,e=t*t*t*(t*(t*6-15)+10);out.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*e})}return out}
 const vLen=v=>v.liv.model==='delivery_van'?3.2:2.35;
+/* ordem de desenho na via de serviço: quem está numa faixa mais à frente (y maior) é desenhado depois, mesmo que o caminhão de trás esteja mais adiantado em x.
+   Sem isso o caminhão parado na doca era pintado por cima do que passava na frente dele (parecia atravessar). */
+let TSTUCK=0;/* quantas vezes a trava de segurança precisou empurrar um veículo (o robô de teste reclama se passar de 0) */
+const laneK=y=>Math.max(0,Math.min(y,ROAD0+1)-CURB)*2.6,vKey=v=>v.y>LANE_B+.45?100+v.x+v.y+.8:v.x+v.y+.8+laneK(v.y);
 const RAMPS=DOCKX.map(r=>roundPath([{x:r-.15,y:CURB},{x:r-1.3,y:CURB},{x:r-1.3,y:UH-.5}],.6));
 function spawnTruck(kind,client,oid){
   if(!S||S.demo)return;
@@ -2839,22 +3146,54 @@ function spawnTruck(kind,client,oid){
   {const back=TRUCKS.filter(v=>v.ph==='in').reduce((m,v)=>Math.min(m,v.s??0),1e9);TRUCKS.push({kind,client,orders:oid!=null?[oid]:[],n:3,ph:'in',wait:0,x:-34,y:LANE_IN,rot:Math.PI/2,s:Math.min(0,back-4.5),sp:5,dockI:-1,liv:liveryOf(kind,client)})}
 }
 /* rotas fixas medidas em metros (v.s). Quem ainda não tem doca espera na faixa de passagem, antes da 1ª doca. */
-const WAIT_X=.5;let _pl=0;const PREFIX_L=()=>_pl||(_pl=pathLen(routeIn({dockI:-1,liv:{model:'van'}})));
-function routeIn(v){const base=[{x:-34,y:LANE_IN},{x:GAP_IN[0]-.8,y:LANE_IN},...sCurve(GAP_IN[0]-.8,LANE_IN,GAP_IN[1]+.4,THRU),{x:WAIT_X,y:THRU}];
-  if(v.dockI<0)return base;const cx=DOCKX[v.dockI]+vLen(v)/2;return[...base,{x:cx-2.7,y:THRU},...sCurve(cx-2.7,THRU,cx,CURB)]}
-function routeOut(v){return[{x:v.x,y:v.y},...sCurve(v.x,CURB,v.x+2.7,THRU),{x:GAP_OUT[0]-.6,y:THRU},...sCurve(GAP_OUT[0]-.6,THRU,GAP_OUT[1]+.8,LANE_IN),{x:UW+30,y:LANE_IN}]}
+const WAIT_X=-1.1;let _pl=0;const PREFIX_L=()=>_pl||(_pl=pathLen(routeIn({dockI:-1,liv:{model:'van'}})));
+function routeIn(v){const base=[{x:-34,y:LANE_IN},{x:SLIP_IN[0],y:LANE_IN},...sCurve(SLIP_IN[0],LANE_IN,SLIP_IN[1],THRU),{x:WAIT_X,y:THRU}];
+  if(v.dockI<0)return base;const cx=DOCKX[v.dockI]+vLen(v)/2;let c0=Math.max(WAIT_X+.15,cx-5.6),c1=cx-.9;
+  /* se a doca anterior está ocupada, só começa a virar depois de passar o caminhão dela (as docas 2 e 3 são mais perto uma da outra) */
+  const clear=v.dockI>0?DOCKX[v.dockI-1]+4.05:-1e9;
+  if(c0<clear&&TRUCKS.some(o=>o!==v&&!o.gone&&o.dockI===v.dockI-1&&(o.ph==='in'||o.ph==='stop'||(o.ph==='out'&&o.s<4)))){c0=clear;c1=Math.max(c1,Math.min(cx-.1,c0+3))}
+  return[...base,{x:c0,y:THRU},...sCurve(c0,THRU,c1,CURB),{x:cx,y:CURB}]}
+/* saída: da doca para a via e da via para a alça. A doca mais perto da saída vai direto numa curva só (sem voltar para trás) */
+function routeOut(v){if(v.x+4.6>SLIP_OUT[0]-.4)return[{x:v.x,y:v.y},...sCurve(v.x,CURB,SLIP_OUT[1]+.6,LANE_IN,26),{x:UW+30,y:LANE_IN}];
+  return[{x:v.x,y:v.y},...sCurve(v.x,CURB,v.x+4.6,THRU),{x:SLIP_OUT[0],y:THRU},...sCurve(SLIP_OUT[0],THRU,SLIP_OUT[1],LANE_IN),{x:UW+30,y:LANE_IN}]}
 const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 const headAt=(R,s)=>{const p=ptAt(R,Math.max(0,s)),q=ptAt(R,Math.max(0,s)+.3);return Math.atan2(q.x-p.x,q.y-p.y)};
+/* ponto da rota a uma distância d, continuando reto antes do começo e depois do fim */
+function ptAtX(R,d,L){if(d<0){const a=R[0],b=R[1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:a.x+(b.x-a.x)/l*d,y:a.y+(b.y-a.y)/l*d}}
+  if(d>L){const a=R[R.length-2],b=R[R.length-1],l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:b.x+(b.x-a.x)/l*(d-L),y:b.y+(b.y-a.y)/l*(d-L)}}return ptAt(R,d)}
+/* o eixo da frente e o de trás andam pela rota; o veículo fica entre eles e aponta de um para o outro.
+   Assim ele corta a curva de leve, como um caminhão de verdade, e o giro sai contínuo, sem tranco */
 function placeOn(v,dt){
-  const p=ptAt(v.route,Math.max(0,v.s)),q=ptAt(v.route,Math.max(0,v.s)+.35);v.spin=(v.spin||0)+Math.hypot(p.x-(v.x??p.x),p.y-(v.y??p.y))/.3;v.x=p.x;v.y=p.y;
+  const L=v.rl||pathLen(v.route),s=Math.max(0,v.s),hb=vLen(v)*.33,fa=ptAtX(v.route,s+hb,L),ra=ptAtX(v.route,s-hb,L),p={x:(fa.x+ra.x)/2,y:(fa.y+ra.y)/2};
+  v.spin=(v.spin||0)+Math.hypot(p.x-(v.x??p.x),p.y-(v.y??p.y))/.3;v.x=p.x;v.y=p.y;
   // volante: olha um pouco à frente na rota e vira as rodas da frente antes da curva; depois volta ao centro
   const st=Math.max(-.6,Math.min(.6,angD(headAt(v.route,v.s+1.3),headAt(v.route,v.s))*1.5));v.steer=(v.steer||0)+(st-(v.steer||0))*Math.min(1,dt*5);
-  if(Math.hypot(q.x-p.x,q.y-p.y)>.01){const want=Math.atan2(q.x-p.x,q.y-p.y);let df=want-v.rot;while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;v.rot+=df*Math.min(1,dt*6)}
+  if(Math.hypot(fa.x-ra.x,fa.y-ra.y)>.01)v.rot+=angD(Math.atan2(fa.x-ra.x,fa.y-ra.y),v.rot)*Math.min(1,dt*14);
 }
 /* quanto o veículo ainda pode andar sem encostar em ninguém à frente dele (na mesma faixa) */
-function roomAhead(v){let m=1e9;const sx=Math.sin(v.rot),sy=Math.cos(v.rot);
-  for(const o of TRUCKS){if(o===v||o.gone||(o.s??0)<0&&o.ph==='in')continue;const dx=o.x-v.x,dy=o.y-v.y,f=dx*sx+dy*sy,lat=Math.abs(dx*sy-dy*sx);
-    if(f>0&&lat<.75)m=Math.min(m,f-(vLen(o)+vLen(v))/2-.6)}return m}
+/* pode sair da doca? (1) o caminho até a via de passagem está livre (carroceria de verdade, sem encostar em ninguém) e
+   (2) ninguém vem andando por trás para passar por ele (indo para uma doca mais à frente ou saindo de uma doca anterior).
+   Enquanto espera, fica reto na vaga, sem pôr o nariz na via. */
+function canLeave(v){const lv=vLen(v)/2,ob=[];
+  for(const o of TRUCKS){if(o===v||o.gone||(o.s??0)<0&&o.ph==='in'||Math.hypot(o.x-v.x,o.y-v.y)>10)continue;
+    if((o.x-v.x)*Math.sin(v.rot)+(o.y-v.y)*Math.cos(v.rot)>-.2)ob.push(vBox(o.x,o.y,o.rot,vLen(o)/2,vHW(o)));/* quem está atrás não atrapalha a saída */
+    if(!(o.vs>.3)||o.y<CURB+.3)continue;const lo=vLen(o)/2;
+    const passes=o.ph==='in'?o.dockI>=0&&DOCKX[o.dockI]>DOCKX[v.dockI]:o.ph==='out'&&o.x<v.x;
+    if(passes&&o.x+lo>v.x-lv-4&&o.x-lo<v.x+lv+.5)return false}
+  for(let d=0;d<=5;d+=.25){const p=poseAt(v,d),b=vBox(p.x,p.y,p.rot,lv,vHW(v)+.02);if(ob.some(o=>boxHit(b,o)))return false}
+  return true}
+/* espaço livre à frente: testa onde a carroceria vai estar ao longo da própria rota (com a largura de verdade do modelo 3D)
+   e para antes de encostar em alguém. Se já encostou em alguém, quem está atrás espera e quem está na frente segue (assim eles se separam, sem travar). */
+const vHW=v=>v.liv.model==='delivery_van'?.74:.63;
+function poseAt(v,s){const L=v.rl||pathLen(v.route),hb=vLen(v)*.33,fa=ptAtX(v.route,s+hb,L),ra=ptAtX(v.route,s-hb,L);return{x:(fa.x+ra.x)/2,y:(fa.y+ra.y)/2,rot:Math.atan2(fa.x-ra.x,fa.y-ra.y)}}
+function vBox(x,y,rot,hl,hw,fwd=0){const sx=Math.sin(rot),sy=Math.cos(rot);return{x:x+sx*fwd,y:y+sy*fwd,u:[sx,sy],w:[sy,-sx],hl:hl+fwd,hw}}
+function boxHit(a,b){for(const n of[a.u,a.w,b.u,b.w]){const ra=Math.abs(a.u[0]*n[0]+a.u[1]*n[1])*a.hl+Math.abs(a.w[0]*n[0]+a.w[1]*n[1])*a.hw,
+    rb=Math.abs(b.u[0]*n[0]+b.u[1]*n[1])*b.hl+Math.abs(b.w[0]*n[0]+b.w[1]*n[1])*b.hw;if(Math.abs((b.x-a.x)*n[0]+(b.y-a.y)*n[1])>ra+rb)return false}return true}
+function roomAhead(v){if(!v.route)return 1e9;const me=vBox(v.x,v.y,v.rot,vLen(v)/2,vHW(v)),ob=[];
+  for(const o of TRUCKS){if(o===v||o.gone||(o.s??0)<0&&o.ph==='in'||Math.hypot(o.x-v.x,o.y-v.y)>9)continue;const b=vBox(o.x,o.y,o.rot,vLen(o)/2,vHW(o)),ahead=(o.x-v.x)*Math.sin(v.rot)+(o.y-v.y)*Math.cos(v.rot)>0;if(!ahead)continue;/* quem está atrás não atrapalha */if(boxHit(me,b))return 0;ob.push(b)}/* encostado: quem está atrás espera, quem está na frente segue */
+  if(!ob.length)return 1e9;const s0=Math.max(0,v.s);
+  for(let d=0;d<=4;d+=.2){const p=poseAt(v,s0+d),b=vBox(p.x,p.y,p.rot,vLen(v)/2,vHW(v)+.02,.3);if(ob.some(o=>boxHit(b,o)))return Math.max(0,d-.2)}
+  return 1e9}
 /* os veículos andam na mesma velocidade do jogo (antes paravam em 2x e a van atrasava em 4x); passos de no máximo 0,1 s */
 function stepTrucks(t){
   let left=Math.min(.1,(t-(truckT||t))/1000)*(S&&S.speed?S.speed:0);truckT=t;
@@ -2862,31 +3201,34 @@ function stepTrucks(t){
 }
 function stepTrucksDt(dt){
   // cada doca livre recebe o próximo da fila (ordem de chegada); vai para a doca livre mais perto
-  const busy=new Set(TRUCKS.filter(v=>v.dockI>=0&&v.ph!=='out').map(v=>v.dockI));
+  const busy=new Set(TRUCKS.filter(v=>v.dockI>=0&&(v.ph!=='out'||v.s<vLen(v)+1.2)).map(v=>v.dockI));/* a doca só fica livre quando quem saiu já desocupou a vaga: o próximo espera na fila, não no meio da via */
   for(const v of TRUCKS){if(v.ph!=='in'||v.dockI>=0)continue;let fi=-1;for(let i=0;i<nDocks();i++)if(!busy.has(i)){fi=i;break}if(fi<0)break;
     v.dockI=fi;busy.add(fi);v.route=null}
   for(const v of TRUCKS){if(!v.route){v.route=routeIn(v);v.rl=pathLen(v.route)}}
-  for(const v of TRUCKS){
+  for(const v of TRUCKS){const s0=v.s,ph0=v.ph;
     if(v.ph==='in'){
       let max=v.rl;if(v.s>=0){max=Math.min(max,v.s+roomAhead(v))}
       // fila pela rota em comum (rua → curva → via): ninguém encosta no da frente, nem na curva
       if(v.s<PREFIX_L()+.1)for(const o of TRUCKS){if(o===v||o.ph!=='in'||o.s<=v.s||o.s>PREFIX_L()+3)continue;max=Math.min(max,o.s-(vLen(o)+vLen(v))/2-.7)}
+      if(v.dockI>=0&&v.s>=0&&max-v.s<.05){v.stuck=(v.stuck||0)+dt;if(v.stuck>40){max=v.rl;TSTUCK++}}else v.stuck=0;// nunca trava para sempre
       const gap=max-v.s,sp=v.sp*Math.max(0,Math.min(1,gap/2.5));
       v.s=Math.min(Math.max(v.s,max),v.s+Math.max(gap>.05?.6:0,sp)*dt);placeOn(v,dt);
       if(v.dockI>=0&&v.s>=v.rl-.01){v.ph='stop';v.wait=2.4+v.n*.7;v.ct=0}
     }else if(v.ph==='stop'){v.wait-=dt;v.ct=(v.ct||0)+dt;v.rot+=(Math.PI/2-v.rot)*Math.min(1,dt*4);
       v.steer=(v.steer||0)*(1-Math.min(1,dt*4));
       if(v.wait<=0){if(v.orders&&v.orders.length){deliverSupply(v.orders);v.orders=[]}v.ph='out';v.route=routeOut(v);v.rl=pathLen(v.route);v.s=0}}
-    else if(v.ph==='out'||v.ph==='cross'||v.ph==='aout'){const room=v.s>.3?roomAhead(v):1e9,gap=Math.min(room,v.rl-v.s),sp=v.sp*Math.max(0,Math.min(1,gap/2.5));v.s+=Math.max(gap>.05?.4:0,sp)*dt;placeOn(v,dt);
+    else if(v.ph==='out'||v.ph==='cross'||v.ph==='aout'){let room=roomAhead(v);if(room<.05){v.stuck=(v.stuck||0)+dt;if(v.stuck>40){room=1e9;TSTUCK++}}else v.stuck=0;
+      const hold=v.ph==='out'&&v.s<.02&&v.dockI>=0&&!canLeave(v);/* dá a vez: fica parado reto na doca até poder sair */
+      if(hold){room=0;const k=Math.min(1,dt*4);v.rot+=(Math.PI/2-v.rot)*k;v.y+=(CURB-v.y)*k}const gap=Math.min(room,v.rl-v.s),sp=v.sp*Math.max(0,Math.min(1,gap/2.5));v.s+=Math.max(gap>.05?.4:0,sp)*dt;if(!hold)placeOn(v,dt);
       if(v.s>=v.rl-.01){
         if(v.ph==='out'&&v.kind==='shuttle'){// dá a volta e vem pela faixa de baixo até o depósito
-          const cx=ANX_REAR-vLen(v)/2;v.ph='cross';v.x=UW+30;v.y=LANE_B;v.rot=-Math.PI/2;v.route=[{x:UW+30,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-3,BAYY,16),{x:cx,y:BAYY}];v.rl=pathLen(v.route);v.s=0}
+          const cx=ANX_REAR-vLen(v)/2;v.ph='cross';v.x=UW+30;v.y=LANE_B;v.rot=-Math.PI/2;v.route=[{x:UW+30,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-YARD_LEN,BAYY),{x:cx,y:BAYY}];v.rl=pathLen(v.route);v.s=0}
         else if(v.ph==='cross'){v.ph='astop';v.ct=0;v.wait=2.4+v.n*.7;v.got=0}
         else v.gone=true}}
     else if(v.ph==='astop'){v.wait-=dt;v.ct+=dt;v.rot+=(-Math.PI/2-v.rot)*Math.min(1,dt*4);v.steer=(v.steer||0)*(1-Math.min(1,dt*4));
       let got=0;for(let k=0;k<v.n;k++)if(crateU(v,k)>=1)got++;if(got>v.got){ANXPILE+=got-v.got;v.got=got}
-      if(v.wait<=0){v.ph='aout';v.route=[{x:v.x,y:v.y},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-3,LANE_B,16),{x:-34,y:LANE_B}];v.rl=pathLen(v.route);v.s=0}}
-  }
+      if(v.wait<=0){v.ph='aout';v.route=[{x:v.x,y:v.y},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-YARD_LEN,LANE_B),{x:-34,y:LANE_B}];v.rl=pathLen(v.route);v.s=0}}
+    v.vs=v.ph===ph0&&dt>0?(v.s-s0)/dt:0}// velocidade (m/s) para quem sai da doca saber se alguém está passando
   TRUCKS=TRUCKS.filter(v=>!v.gone);
   // caminhão da casa: leva para o depósito só as caixas que faltam lá (estoque acima do que cabe na oficina)
   if(S&&S.annex&&(S.anxRacks||0)>0&&!S.demo&&!S.setup&&!ANXB){shuttleT+=dt;
@@ -2949,7 +3291,7 @@ function buildClick(x,y){
   if(BUILD.sel){
     const F=FURN[t],cost=priceOf(t);if(S.money<cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(cost)}.`,1);return}
     const r=canPlace(t,g.x,g.y,undefined,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
-    S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();
+    S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();placeFx(f,true);
     {const c=fCenter(f);floaters.push({x:c.x,y:c.y,txt:cost?'-'+fmt(cost):'Grátis',col:cost?'#e5484d':'#2fb67c',life:1,small:1})}
     if(S.setup){setupCheck();if(!S.setup){BUILD.sel=null;ui();closeDrawer();return}if(!(S.kit[t]>0))BUILD.sel=nextKit()}
     sfx('pop');S.stats.built=(S.stats.built||0)+1;
@@ -2958,7 +3300,7 @@ function buildClick(x,y){
   }else{
     const f=furnById(BUILD.move);if(!f){buildReset();return}
     const r=canPlace(f.t,g.x,g.y,f.id,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
-    f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
+    f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();placeFx(f,false);BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
   }
 }
 function sellFurn(id){
@@ -2976,7 +3318,7 @@ function buildHTML(){
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3><div class="shopg">`;
-  h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k);return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
+  h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k),cap=k==='desk'?DESK_CAP[S.zone]:0,full=cap&&n>=cap;return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${cap?`<span class="cnt${full?' full':''}">${n}/${cap}</span>`:n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}${full&&ZONES[S.zone+1]?` <em class="capm">Para mais bancadas, expanda para o ${ZONES[S.zone+1].n}.</em>`:''}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)||full?'disabled':''}>${full?'Limite da área':on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
   {let x='';const nd=nDocks();
     x+=`<h3>Área externa</h3>`
      +artRow('x:dock',`<b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><small class="d">${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small>`)
@@ -3038,7 +3380,7 @@ function rotateFurn(id){
   const f=furnById(id);if(!f)return;const c=fCenter(f),r=(fRot(f)+1)%4,Z=fSize(f.t,r);
   const x=Math.round((c.x-Z.w/2)/CELL)*CELL,y=Math.round((c.y-Z.h/2)/CELL)*CELL,ok=canPlace(f.t,x,y,f.id,r);
   if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase(),1);sfx('bad');return}
-  f.x=x;f.y=y;f.r=r;relayout();sfx('pop');renderPane();
+  f.x=x;f.y=y;f.r=r;relayout();placeFx(f,false);sfx('pop');renderPane();
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
@@ -3171,7 +3513,7 @@ function drawAnxFX(dt){
       ctx.lineWidth=.16*(1-u)+.02;ctx.strokeStyle='#ffffff';ctx.stroke()}
     else if(p.k==='glow'){ctx.globalAlpha=1-u;C(a,b,.09*(1-u)+.02,'#bfe6ff')}
     else if(p.k==='conf'){ctx.save();ctx.globalAlpha=u>.8?(1-u)*5:1;ctx.translate(a,b);ctx.rotate(p.rot);ctx.scale(1,Math.abs(Math.cos(p.fl))*.85+.15);ctx.fillStyle=p.c;ctx.fillRect(-.11,-.065,.22,.13);ctx.restore()}
-    else if(p.k==='banner'){const s=easeBack(p.life/.3),al=u>.75?(1-u)*4:1,str='DEPÓSITO PRONTO!';ctx.globalAlpha=al;
+    else if(p.k==='banner'){const s=easeBack(p.life/.3),al=u>.75?(1-u)*4:1,str=p.str||'DEPÓSITO PRONTO!';ctx.globalAlpha=al;
       txt(str,a+.07,b+.1,.8*s,'#1f2433','center',900);txt(str,a,b,.8*s,'#ffd23f','center',900,'#1f2433')}}
   ctx.restore();
 }
@@ -3338,11 +3680,11 @@ function drawAnnex(t){
    "front" do draw() com chave x+y, e o que fica do outro lado da rua ganha +100 para ficar na frente dos carros. */
 let ENV=null,ENV_T=0;
 const SIDE_Y0=ROAD0+5.12,SIDE_Y1=ROAD0+6.35,SIDE_Y=ROAD0+5.55;
-const POND={x:24.8,y:22.1,rx:3.1,ry:2.15};
+const POND={x:24.8,y:22.1+SVC_W,rx:3.1,ry:2.15};
 const pondK=a=>1+.1*Math.sin(3*a+1.3)+.06*Math.sin(5*a+.4);   // borda irregular do lago
 function inPond(x,y,m=0){const dx=(x-POND.x)/(POND.rx+m),dy=(y-POND.y)/(POND.ry+m);return Math.hypot(dx,dy)<pondK(Math.atan2(dy,dx))}
 function pondPoly(k,z=0){const o=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=pondK(a)*k;o.push(P(POND.x+Math.cos(a)*POND.rx*r,POND.y+Math.sin(a)*POND.ry*r,z))}return o}
-const LOTX=[Math.min(YARD_OUT-3.6,AX.x0-1.2),Math.max(YARD_IN+.6,AX.x1+1.2)];// pátio, entradas e depósito
+const LOTX=[Math.min(YARD_OUT-YARD_LEN-.8,AX.x0-1.2),Math.max(YARD_IN+.6,AX.x1+1.2)];// pátio, entradas e depósito
 /* chão livre para enfeite (fora de pátio, ruas, recuo, depósito e lago) */
 function envFree(x,y,pad=0){
   if(x>-1.6-pad&&x<UW+1.6+pad&&y>-1.4-pad&&y<UH+1.6+pad)return false;                    // pátio da fábrica
@@ -3488,9 +3830,9 @@ function envClouds(){const s=ENV_T/1000*.32;ctx.save();ctx.fillStyle='rgba(28,44
   ctx.fill();ctx.restore()}
 
 /* ---------- objetos com altura ---------- */
-const LAMPS_S=[-11.5,-5.5,24.4,33];
+const LAMPS_S=[-13.5,-8.2,24.4,33];
 /* banco e ponto de ônibus ficam fora da calçada, numa pracinha de cimento na grama; só o hidrante fica na beira da calçada */
-const SPOTS=[{k:'bench',x:-3.6},{k:'hydrant',x:-7.4},{k:'bench',x:20.4},{k:'stop',x:29.6}];
+const SPOTS=[{k:'bench',x:-5.4},{k:'hydrant',x:-10.6},{k:'bench',x:20.4},{k:'stop',x:29.6}];
 const PADS=SPOTS.filter(s=>s.k!=='hydrant').map(s=>s.k==='bench'?[s.x-.9,s.x+1.5,SIDE_Y1+.95]:[s.x-1.35,s.x+2.0,SIDE_Y1+1.05]);
 function envBehind(){if(!ENV)return;const L=[];
   for(const[x,y,k]of TREES)if((y<0||x<0)&&y<ROAD0-1)L.push({k:x+y,f:()=>tree(x,y,k)});
@@ -3507,7 +3849,7 @@ function envFront(front,night){if(!ENV)return;const isF=(x,y)=>!((y<0||x<0)&&y<R
     if(k==='bench'){const yb=SIDE_Y1+.22,yl=SIDE_Y1+.45;front.push({k:envKey(x,yb+.2),f:()=>benchAt(x,yb)});front.push({k:envKey(x+1.1,yl),f:()=>binAt(x+1.1,yl)})}
     else if(k==='stop'){const ys=SIDE_Y1+.32,yl=SIDE_Y1+.4;front.push({k:envKey(x,ys),f:()=>busStopAt(x,ys)});front.push({k:envKey(x+1.65,yl),f:()=>binAt(x+1.65,yl)})}
     else{const yh=SIDE_Y1-.13;front.push({k:envKey(x,yh),f:()=>hydrantAt(x,yh)})}}
-  for(const x of LAMPS_S)front.push({k:envKey(x,SIDE_Y1-.15),f:()=>drawLamp(x,SIDE_Y1-.15,night>.05)});
+  for(const x of LAMPS_S)front.push({k:envKey(x,SIDE_Y1-.15),f:()=>drawLamp(x,SIDE_Y1-.15,lampOn(x+50,night,ENV_T)>.5)});
   yardFront(front,night);
   npcFront(front)}
 
@@ -3531,9 +3873,9 @@ function npcFront(front){if(!(G3.ok&&G3.makeWorker&&G3.makeDog))return;const dt=
     /* mão de cada sentido: quem vai para a direita anda junto do meio-fio, quem volta anda do lado dos bancos; quem corre usa o meio para ultrapassar */
     const y=SIDE_Y+(n.mode==='Run'?-.05:n.dir>0?-.25:.15),x=n.x,rot=n.dir>0?Math.PI/2:-Math.PI/2,A=n.A;
     if(hold)G3.play(A,'Idle',1);else G3.play(A,n.mode,n.sp*(n.mode==='Run'?1.1:1.6));animatePerson(A,dt);A.rot=rot;
-    if(onScr(x,y))front.push({k:envKey(x,y),f:()=>{const[a,b]=P(x,y,0);E(a,b,.3,.13,'rgba(25,20,15,.3)');g3Draw(A.o,x,y,0,1.0,1.2,rot)}});
-    if(n.D){const D=n.D,dx=x+n.dir*.95,dy=y+.07;if(!hold)D.ph+=dt*n.sp*11;D.legs.forEach((g,i)=>g.rotation.x=Math.sin(D.ph+(i===0||i===3?0:Math.PI))*.65);
-      D.tail.rotation.y=Math.sin(ENV_T/85)*.6;D.body.position.y=Math.abs(Math.sin(D.ph))*.02;D.head.rotation.x=Math.sin(D.ph*.5)*.08;
+    if(onScr(x,y))front.push({k:envKey(x,y),f:()=>{const[a,b]=P(x,y,0);E(a,b,.3,.13,'rgba(25,20,15,.3)');g3Draw(A.o,x,y,0,1.0,1.2,rot);umbrella(n,x,y)}});
+    if(n.D){const D=n.D,dx=x+n.dir*.95,dy=y+.07;if(!hold)D.ph+=dt*n.sp*11;/* parado: as pernas voltam para o lugar */const lg=D.lg=(D.lg==null?1:D.lg)+((hold?0:1)-(D.lg==null?1:D.lg))*Math.min(1,dt*8);D.legs.forEach((g,i)=>g.rotation.x=Math.sin(D.ph+(i===0||i===3?0:Math.PI))*.65*lg);
+      D.tail.rotation.y=Math.sin(ENV_T/85)*.6;D.body.position.y=Math.abs(Math.sin(D.ph))*.02*lg;D.head.rotation.x=Math.sin(D.ph*.5)*.08;
       const kD=envKey(dx,dy);if(onScr(dx,dy))front.push({k:kD,f:()=>{const[a,b]=P(dx,dy,0);E(a,b,.26,.1,'rgba(25,20,15,.28)');g3Draw(D.o,dx,dy,0,.7,.6,rot)}});
       front.push({k:Math.max(kD,envKey(x,y))+.01,f:()=>{const[a,b]=P(x+n.dir*.18,y+.14,.62),[c,d]=P(dx-n.dir*.02,dy,.4);ctx.save();ctx.strokeStyle='#d9412b';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(a,b);ctx.quadraticCurveTo((a+c)/2,Math.max(b,d)+.12,c,d);ctx.stroke();ctx.restore()}})}}}
 
@@ -3541,19 +3883,18 @@ function npcFront(front){if(!(G3.ok&&G3.makeWorker&&G3.makeDog))return;const dt=
 let FLOCK=null,flockT=5;
 function envSky(night){if(!ENV)return;const dt=Math.min(.1,FRAME_DT||.016),t=ENV_T/1000,day=night<.05;
   // borboletas perto das flores
-  if(day)for(const bf of ENV.butter){const x=bf.x+Math.sin(t*.6+bf.ph)*.8+Math.sin(t*1.3+bf.ph*2)*.2,y=bf.y+Math.cos(t*.45+bf.ph)*.6,z=.5+Math.sin(t*2.2+bf.ph)*.18,f=Math.abs(Math.sin(t*15+bf.ph)),[a,b]=P(x,y,z);
-    ctx.fillStyle=bf.c;for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(a+s*.055*f,b-.01,.06*f+.012,.045,s*.4,0,6.283);ctx.fill()}ctx.fillStyle='#2b2f36';ctx.fillRect(a-.008,b-.04,.016,.07)}
+  const bA=1-sm01(night/.12);if(bA>.01){ctx.save();ctx.globalAlpha=bA;for(const bf of ENV.butter){const x=bf.x+Math.sin(t*.6+bf.ph)*.8+Math.sin(t*1.3+bf.ph*2)*.2,y=bf.y+Math.cos(t*.45+bf.ph)*.6,z=.5+Math.sin(t*2.2+bf.ph)*.18,f=Math.abs(Math.sin(t*15+bf.ph)),[a,b]=P(x,y,z);
+    ctx.fillStyle=bf.c;for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(a+s*.055*f,b-.01,.06*f+.012,.045,s*.4,0,6.283);ctx.fill()}ctx.fillStyle='#2b2f36';ctx.fillRect(a-.008,b-.04,.016,.07)}ctx.restore()}
   // bando de passarinhos atravessando de vez em quando (de noite eles já foram dormir)
-  if(!day)FLOCK=null;
-  if(!FLOCK){flockT-=dt;if(flockT<=0&&day){const dir=Math.random()<.5?1:-1;FLOCK={x:dir>0?-30:48,y:-12+Math.random()*40,dir,vy:(Math.random()-.5)*.6,n:3+Math.floor(Math.random()*4),z:6.5+Math.random()*2,ph:Math.random()*9}}}
+  if(!FLOCK){flockT-=dt;if(flockT<=0&&day&&wxR<.2){/* na chuva os passarinhos ficam escondidos */const dir=Math.random()<.5?1:-1;FLOCK={x:dir>0?-30:48,y:-12+Math.random()*40,dir,vy:(Math.random()-.5)*.6,n:3+Math.floor(Math.random()*4),z:6.5+Math.random()*2,ph:Math.random()*9}}}
   else{const F=FLOCK;F.x+=F.dir*3.2*dt;F.y+=F.vy*dt;if(F.x>50||F.x<-32){FLOCK=null;flockT=14+Math.random()*22}
     else{ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<F.n;i++){const row=Math.ceil(i/2),side=i%2?1:-1,bx=F.x-F.dir*row*.75,by=F.y+side*row*.6,bz=F.z+Math.sin(t*1.4+i)*.15;
       const[s1,s2]=P(bx,by,0);E(s1,s2,.13,.05,'rgba(20,25,30,.1)');const[a,b]=P(bx,by,bz),f=Math.sin(t*12+i*1.7+F.ph);
       ctx.strokeStyle='#2b2f36';ctx.lineWidth=.05;ctx.beginPath();ctx.moveTo(a-.24,b-.05-f*.13);ctx.quadraticCurveTo(a-.1,b-.1-f*.05,a,b);ctx.quadraticCurveTo(a+.1,b-.1-f*.05,a+.24,b-.05-f*.13);ctx.stroke()}ctx.restore()}}}
 /* vaga-lumes e postes do outro lado da rua (só à noite, no modo de luz somada) */
 function envGlow(night,glow){if(!ENV)return;const t=ENV_T/1000,k=night/.45;
-  for(const x of LAMPS_S)glow(x+.45,SIDE_Y1-.15,2.5,2.4,`rgba(255,220,140,${night*.75})`);
-  for(const x of YARD_LAMPS)glow(x+.45,YARD_N-.2,2.5,2.4,`rgba(255,220,140,${night*.75})`);
+  for(const x of LAMPS_S){const k=lampOn(x+50,night,ENV_T);if(k)glow(x+.45,SIDE_Y1-.15,2.5,2.4,`rgba(255,220,140,${night*.75*k})`)}
+  for(const x of YARD_LAMPS){const k=lampOn(x+80,night,ENV_T);if(k)glow(x+.45,YARD_N-.2,2.5,2.4,`rgba(255,220,140,${night*.75*k})`)}
   for(const[x0,y0,ph]of ENV.fire){const x=x0+Math.sin(t*.21+ph)*.7,y=y0+Math.cos(t*.17+ph*1.3)*.5,z=.35+Math.sin(t*.9+ph)*.25,i=Math.max(0,Math.sin(t*1.3+ph*3))**2;
     if(i>.02)glow(x,y,z,.32,`rgba(214,255,120,${.85*i*k})`)}}
 
@@ -3561,12 +3902,12 @@ function envGlow(night,glow){if(!ENV)return;const t=ENV_T/1000,k=night/.45;
    Entrada à direita (com cancela que levanta quando o caminhão chega) e saída à esquerda, as duas cortando a
    calçada com faixa de pedestre; guia com canteiro florido entre o pátio e a calçada; setas de mão única,
    placas de ENTRADA e SAÍDA e dois postes iluminando o pátio. O caminhão faz o mesmo caminho (trucks.js). */
-const YARD_N=SIDE_Y1+.35,YARD_S=ANX_Y0-.3,YARD_LAMPS=[5.6,12.2],GATE_X=YARD_IN-4.4;
+const YARD_N=SIDE_Y1+.35,YARD_S=ANX_Y0-.3,YARD_LAMPS=[5.6,11.6],GATE_X=YARD_IN-YARD_LEN-.7;
 let YARD=null,GATE_A=0;
-function yardPath(k){return k==='in'?[{x:YARD_IN+1.8,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-3,BAYY,16),{x:YARD_IN-4,y:BAYY}]
-  :[{x:YARD_OUT+1,y:BAYY},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-3,LANE_B,16),{x:YARD_OUT-4.8,y:LANE_B}]}
+function yardPath(k){return k==='in'?[{x:YARD_IN+.6,y:LANE_B},{x:YARD_IN,y:LANE_B},...sCurve(YARD_IN,LANE_B,YARD_IN-YARD_LEN,BAYY,26),{x:YARD_IN-YARD_LEN-1,y:BAYY}]
+  :[{x:YARD_OUT+1,y:BAYY},{x:YARD_OUT,y:BAYY},...sCurve(YARD_OUT,BAYY,YARD_OUT-YARD_LEN,LANE_B,26),{x:YARD_OUT-YARD_LEN-.6,y:LANE_B}]}
 function yardGeo(){if(YARD)return YARD;const G={};
-  for(const k of['in','out']){const C=yardPath(k),[A,B]=k==='in'?slipEdges(C,1.45,.95):slipEdges(C,.95,1.45);
+  for(const k of['in','out']){const C=yardPath(k),[A,B]=k==='in'?slipEdges(C,1.2,.95):slipEdges(C,.95,1.2);
     const at=y=>[crossX(A,y),crossX(B,y)].filter(x=>!isNaN(x)),sw=[...at(SIDE_Y0),...at(SIDE_Y1)],cb=at(YARD_N);
     G[k]={poly:[...A,...B.slice().reverse()],band:[Math.min(...sw),Math.max(...sw)],curb:[Math.min(...cb),Math.max(...cb)]}}
   return YARD=G}
@@ -3577,7 +3918,7 @@ function envYard(){const Y=yardGeo(),AS='#3f4247';
   // entradas: asfalto só do meio-fio para dentro (não cobre a faixa amarela da rua)
   ctx.save();polyPath([{x:-40,y:ROAD0+4.92},{x:60,y:ROAD0+4.92},{x:60,y:ANX_Y0},{x:-40,y:ANX_Y0}]);ctx.clip();
   for(const k of['in','out']){polyPath(Y[k].poly);ctx.fillStyle=AS;ctx.fill()}ctx.restore();
-  floorQ(YARD_OUT-1,YARD_N,YARD_IN-2.2-(YARD_OUT-1),YARD_S-YARD_N,AS);
+  floorQ(YARD_OUT-1,YARD_N,YARD_IN-YARD_LEN+.8-(YARD_OUT-1),YARD_S-YARD_N,AS);
   if(S&&S.annex)floorQ(AX.x0-.3,YARD_S,AX.x1-AX.x0+.6,ANX_Y0-YARD_S+.05,'#b9b5aa');           // calçadinha na porta do galpão
   for(const k of['in','out']){const[b0,b1]=Y[k].band;
     for(let x=b0-1.1;x<b1+1.1;x+=.8)floorQ(x,ROAD0+5.06,.45,.06,'#e8e6dfcc');                  // guia rebaixada na boca
@@ -3587,7 +3928,7 @@ function envYard(){const Y=yardGeo(),AS='#3f4247';
   floorQ(c0,SIDE_Y1,c1-c0,YARD_N-SIDE_Y1,'#5f814a');box(c0,YARD_N-.1,0,c1-c0,.1,.07,'#b9b5aa','#d6d2c6');
   for(let x=c0+.25;x<c1-.2;x+=.27){if(YARD_LAMPS.some(l=>Math.abs(l-x)<.3)||Math.abs(x-GATE_X)<.45)continue;const[a,b]=P(x,SIDE_Y1+.14,.08);C(a,b-.03,.06,'#4f8146');C(a,b-.07,.04,FC[Math.floor(x/1.1)%5])}
   // setas de mão única
-  yardArrow(YARD_IN-5.6,BAYY);yardArrow(YARD_OUT+1.3,BAYY)}
+  yardArrow(GATE_X-1.2,BAYY);yardArrow(YARD_OUT+1.3,BAYY)}
 /* cancela: poste listrado, braço vermelho e branco que levanta; luz verde quando abre */
 function gateAt(x,y,a){const L=2.15,ang=a*1.38,z0=.92;shadowQ(x-.12,y-.1,.24,.22,.2);
   box(x-.1,y-.1,0,.2,.2,1.0,'#e2b93b','#f2cf55');for(let z=.15;z<.9;z+=.3)box(x-.101,y-.101,z,.202,.202,.12,'#2b2f36','#3a3f47');
@@ -3602,7 +3943,7 @@ function yardSign(x,y,txt,col){const G='#3a3f47';shadowQ(x-.1,y-.06,.2,.14,.18);
 function yardFront(front,night){const Y=yardGeo(),dt=Math.min(.1,FRAME_DT||.016);
   const want=typeof TRUCKS!=='undefined'&&TRUCKS.some(v=>v.kind==='shuttle'&&v.ph==='cross'&&v.x>GATE_X-1.7&&v.x<GATE_X+9)?1:0;GATE_A+=(want-GATE_A)*Math.min(1,dt*(want?2.6:1.8));
   const gy=YARD_N-.14;front.push({k:100+GATE_X+gy,f:()=>gateAt(GATE_X,gy,GATE_A)});
-  for(const x of YARD_LAMPS)front.push({k:100+x+YARD_N-.2,f:()=>drawLamp(x,YARD_N-.2,night>.05)});
+  for(const x of YARD_LAMPS)front.push({k:100+x+YARD_N-.2,f:()=>drawLamp(x,YARD_N-.2,lampOn(x+80,night,ENV_T)>.5)});
   const yi=SIDE_Y1+.2,xi=Y.in.band[1]+.55,xo=Y.out.band[0]-.55;
   front.push({k:envKey(xi,yi),f:()=>yardSign(xi,yi,'ENTRADA','#1f63c9')});front.push({k:envKey(xo,yi),f:()=>yardSign(xo,yi,'SAÍDA','#1f63c9')})}
 /* ================= figuras dos painéis =================
@@ -3731,7 +4072,23 @@ const ITEM_ART={
     faceY(x+.05,y+d,.1,w-.1,h-.2,'#20242c');for(let v=.16;v<h-.16;v+=.06)faceY(x+.08,y+d+.001,v,w-.16,.022,'#2b3039');
     onY(x,y+d+.002,0,()=>{const g=ctx.createLinearGradient(0,.15,0,h-.15);['#ff4fd8','#7b6cf0','#38c4df','#2fe08a'].forEach((c,i)=>g.addColorStop(i/3,c));ctx.fillStyle=g;ctx.fillRect(w/2-.025,.15,.05,h-.3)});
     {const[a,b]=P(x+w*.5,y+d,h-.06);C(a,b,.03,'#38c4df')}
-    for(let k=0;k<5;k++)floorQ(x+.12,y+.2+k*.12,w-.24,.04,'#14171d',h+.001)}
+    for(let k=0;k<5;k++)floorQ(x+.12,y+.2+k*.12,w-.24,.04,'#14171d',h+.001)},
+  /* notebook meio aberto: base com teclado e a tela de pé, com o logo */
+  note(){gshadow(0,.05,.9,.2);
+    box(-.78,-.5,0,1.56,1.0,.07,'#9aa3b4','#cfd6e0');
+    onTop(-.7,-.42,.071,()=>{ctx.fillStyle='#2b3039';for(let r=0;r<4;r++)for(let c=0;c<11;c++)ctx.fillRect(.04+c*.127,.04+r*.11,.1,.08);ctx.fillStyle='#b8c0cc';ctx.fillRect(.5,.5,.42,.26)});
+    box(-.78,-.56,.07,1.56,.06,.98,'#3d4552','#5a6474');
+    onY(-.74,-.5,.1,()=>{const W=1.48,H=.86,g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a4f8f');g.addColorStop(1,'#4d7cc9');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.55,0);ctx.lineTo(W*.75,0);ctx.lineTo(W*.2,H);ctx.fill();
+      ctx.fillStyle='#eef0f5';ctx.font='900 .16px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText('BYTE',W/2,H/2+.05)})},
+  /* servidor de rack: gabinete alto com gavetas e luzinhas */
+  srv(){gshadow(0,0,.8);
+    const x=-.42,y=-.5,w=.84,d=1.0,h=1.5;
+    box(x,y,0,w,d,h,'#1b2636','#2c3e57');
+    for(let k=0;k<6;k++){const z=.1+k*.22;faceY(x+.05,y+d,z,w-.1,.17,'#22324a');faceY(x+.08,y+d+.001,z+.06,w*.55,.04,'#14202f');
+      onY(x,y+d+.002,0,()=>{ctx.fillStyle=k%2?'#2fe08a':'#38c4df';ctx.beginPath();ctx.arc(w-.14,h-z-.085,.028,0,7);ctx.fill();ctx.fillStyle='#f2a541';ctx.beginPath();ctx.arc(w-.22,h-z-.085,.022,0,7);ctx.fill()})}
+    for(let k=0;k<8;k++)floorQ(x+.1,y+.1+k*.1,w-.2,.035,'#111a27',h+.001);
+    faceText('BYTE',x+w/2,y+d+.003,h-.02,.09,'#9fb3cc','Y',900)}
 };
 /* ---------- esteiras, melhorias, decoração, automação e área externa ---------- */
 function beltArt(i){const T=BELTS[+i]||BELTS[0],gold=+i===2;gshadow(0,0,.95);
@@ -3809,6 +4166,139 @@ const ARTS={
 };
 /* prepara as figuras depois que as fontes carregam (o texto das peças usa a fonte do jogo) */
 (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(function w(){if(!S)return setTimeout(w,1000);artWarm()},1200));
+/* ================= animações =================
+   Anoitecer e amanhecer suaves com as luzes acendendo uma a uma, carros que freiam atrás dos caminhões,
+   móvel caindo no lugar com poeira e a obra da área nova quando a oficina é expandida.
+   Os efeitos (poeira, faísca, confete, faixa) usam as partículas do depósito (ANXFX, build.js). */
+
+/* ---------- luz do dia ---------- */
+const sm01=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+/* escuridão da noite (0 a .45) contínua: escurece das 17h36 às 20h12 e clareia das 5h às 7h */
+function nightAt(h){if(h>=20.2||h<5)return .45;if(h>=17.6)return .45*sm01((h-17.6)/2.6);if(h<7)return .45*(1-sm01((h-5)/2));return 0}
+/* tom alaranjado do pôr do sol e do nascer do sol */
+function duskAt(h){return Math.max(0,1-Math.abs(h-18.3)/1.5,.8*(1-Math.abs(h-6.1)/1.1))}
+/* cada luz acende num ponto diferente do anoitecer e pisca um instante ao ligar (0 apagada, 1 acesa) */
+function lampOn(id,night,t){const thr=.04+hsh(id*1.31,7.7)*.17,k=(night-thr)/.035;if(k<=0)return 0;if(k>=1)return 1;return Math.sin((t||0)/45+id*5.1)>-.1?1:.12}
+const hexRgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mixHex=(a,b,u)=>{const A=hexRgb(a),B=hexRgb(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*u).toString(16).padStart(2,'0')).join('')};
+/* céu refletido nas janelas, misturando as cores entre os horários */
+const SKY_K=[[0,'#16204a','#2b3a74'],[5,'#16204a','#2b3a74'],[6.1,'#f6b3a0','#ffe0b8'],[7.3,'#8fd3ff','#c9ecff'],[16.9,'#8fd3ff','#c9ecff'],[18.3,'#ff9a6b','#ffd29a'],[19.9,'#16204a','#2b3a74'],[24,'#16204a','#2b3a74']];
+function skyAt(h){for(let i=1;i<SKY_K.length;i++)if(h<SKY_K[i][0]){const[a,a1,a2]=SKY_K[i-1],[b,b1,b2]=SKY_K[i],u=sm01((h-a)/(b-a));return[mixHex(a1,b1,u),mixHex(a2,b2,u)]}return[SKY_K[0][1],SKY_K[0][2]]}
+
+/* ---------- carros da rua: andam sozinhos, mas freiam atrás de caminhão (com luz de freio) ---------- */
+const CARS=[{y:ROAD0+2.55,dir:1,vmax:8.3,x:-30,v:8.3,n:0,wait:0,br:0},{y:ROAD0+4.25,dir:-1,vmax:9.5,x:UW+35,v:9.5,n:1,wait:3,br:0}];
+/* distância livre até o caminhão mais próximo na frente, na mesma faixa */
+function carGap(c){let best=99;const fr=c.x+c.dir*.95;
+  for(const v of TRUCKS){const hl=vLen(v)/2,hw=.74,s=Math.abs(Math.sin(v.rot||0)),co=Math.abs(Math.cos(v.rot||0)),dx=s*hl+co*hw,dy=co*hl+s*hw;
+    if(Math.abs(v.y-c.y)>dy+.45)continue;const g=c.dir>0?(v.x-dx)-fr:fr-(v.x+dx);if(g>-1.5&&g<best)best=g}
+  return best}
+function stepCars(dt){for(const c of CARS){if(c.wait>0){c.wait-=dt;continue}
+  const g=carGap(c),tg=c.vmax*Math.max(0,Math.min(1,(g-.7)/5)),dv=tg-c.v;
+  const v0=c.v;c.v=Math.max(0,c.v+Math.max(-18*dt,Math.min(5*dt,dv)));const brk=(v0-c.v)/Math.max(dt,1e-3)>1||(c.v<.3&&g<3);// freando: luz de freio acende
+  c.br=brk?Math.min(1,c.br+dt*10):Math.max(0,c.br-dt*2.5);c.x+=c.dir*c.v*dt;
+  if(c.dir>0?c.x>UW+33:c.x<-35){c.x=c.dir>0?-32:UW+37;c.n++;c.v=c.vmax;c.wait=.5+Math.random()*4}}}
+function drawCarObj(c){if(c.wait>0)return;
+  if(G3.ok&&G3.car.length){shadowQ(c.x-.9,c.y-.4,1.9,.8,.3);g3Draw(G3.car[c.n%G3.car.length],c.x,c.y,0,1.7,1.2,c.dir>0?Math.PI/2:-Math.PI/2)}
+  else if(c.dir>0)drawCar2D(c.x-.85,c.y-.35);else return;
+  if(c.br>.05)for(const s of[-.26,.26]){const[a,b]=P(c.x-c.dir*.93,c.y+s,.36);C(a,b,.14,`rgba(255,70,50,${.22*c.br})`);C(a,b,.065,`rgba(255,60,45,${.95*c.br})`)}}
+
+/* ---------- móvel caindo no lugar ---------- */
+const PLACEFX=new Map();
+function placeFx(f,big){PLACEFX.set(f.id,{t0:performance.now(),big,land:false})}
+function popWrap(f,t,fn){const p=PLACEFX.get(f.id);if(!p)return fn();
+  const fall=p.big?.28:0,e=Math.max(0,(t-p.t0)/1000);if(e>=fall+.45){PLACEFX.delete(f.id);return fn()}
+  const c=fCenter(f),[a,b]=P(c.x,c.y,0);let dy=0,sx=1,sy=1;
+  if(e<fall){const u=e/fall,Z=fSize(f.t,fRot(f)),r=Math.min(1,Math.max(.35,(Z.w+Z.h)/3));dy=-2.2*(1-u*u);ctx.save();ctx.globalAlpha=.28*u;E(a,b,.75*r,.36*r,'#1f2433');ctx.restore()}
+  else{if(!p.land){p.land=true;landDust(f,p.big)}const v=(e-fall)/.45,k=Math.sin(v*Math.PI*2.4)*Math.exp(-v*4)*(p.big?1:.6);sy=1-.2*k;sx=1+.12*k}
+  ctx.save();ctx.translate(a,b+dy);ctx.scale(sx,sy);ctx.translate(-a,-b);fn();ctx.restore()}
+function landDust(f,big){const Z=fSize(f.t,fRot(f)),x0=f.x,y0=f.y,cx=x0+Z.w/2,cy=y0+Z.h/2;
+  const small=Z.w*Z.h<1.3;for(const[u,v]of small?[[.1,.9],[.9,.9],[.95,.15]]:[[0,0],[1,0],[0,1],[1,1],[.5,1.05],[1.05,.5]]){anxPuff(x0+Z.w*u,y0+Z.h*v,0,0);if(small)ANXFX[ANXFX.length-1].r*=.6}
+  if(big){ANXFX.push({k:'ring',x:cx,y:cy,r0:.2,r1:1.4,life:0,max:.35});anxChips(cx,cy,3);SHAKE=Math.max(SHAKE,.05);sfx('thud')}}
+
+/* ---------- obra da área nova (expandir a oficina) ----------
+   fita zebrada sai da frente para o fundo → piso vira em onda → janelas acendem → a mureta da doca nova afunda,
+   as balizas sobem e a vaga é pintada → festa com confete e faixa. */
+let ZONEB=null;const ZT={tape:.05,floor:.35,wave:.9,dock:1.5,fin:2.35,end:3.4};
+function zoneStart(z){const Z=ZONES[z];ZONEB={z,t0:null,f:{},e:-1,wait:0};camGlide((Z.x0+Z.x1)/2+.3,UH/2+.8,1.35)}
+function zoneTick(t,dt){const B=ZONEB;if(!B)return;
+  if(B.t0==null){B.wait+=dt;if(!CAMGO||(CAMGO.d!=null&&CAMGO.d<.8)||B.wait>.9){B.t0=t;sfx('expand')}}
+  B.e=B.t0==null?-1:(t-B.t0)/1000;if(B.e>=0)zoneCues(B.e)}
+const zTileT=(Z,x,y)=>ZT.floor+ZT.wave*Math.max(0,x+.75-Z.x0)/(Z.x1-Z.x0)+hsh(x,y)*.06+y*.012;
+const zWinT=(Z,x)=>ZT.floor+ZT.wave*(x-Z.x0)/(Z.x1-Z.x0)+.18;
+const zTapeT=k=>ZT.tape+(UH-k*.5)/UH*.42;
+const zDock=()=>ZONEB&&ZONEB.z<DOCKX.length?ZONEB.z:-1;
+/* docas que aparecem abertas: a nova só abre na hora dela */
+const nDocksVis=()=>zDock()>=0&&ZONEB.e<ZT.dock?nDocks()-1:nDocks();
+function zoneCues(e){const B=ZONEB,Z=ZONES[B.z],cx=(Z.x0+Z.x1)/2,cy=UH/2,cue=(k,at,fn)=>{if(e>=at&&!B.f[k]){B.f[k]=1;fn()}};
+  for(let k=0;k<UH*2;k++)cue('t'+k,zTapeT(k),()=>{anxChips(Z.x0,k*.5+.25,2);if(k%4===0)anxPuff(Z.x0,k*.5+.25,0,0)});
+  if(e>ZT.floor&&e<ZT.floor+ZT.wave){const xw=Z.x0+(e-ZT.floor)/ZT.wave*(Z.x1-Z.x0);for(let i=0;i<3;i++)ANXFX.push({k:'glow',x:xw+rnd(-.25,.25),y:rnd(.2,UH-.2),z:.05,life:0,max:.45})}
+  FWIN_X.filter(x=>x>Z.x0&&x<Z.x1).forEach(x=>cue('w'+x,zWinT(Z,x),()=>{anxStar(x,.08,1.6);sfx('pop')}));
+  const di=zDock();
+  if(di>=0){const d=dockDoor(di);
+    cue('dock',ZT.dock,()=>{for(const dx of[-.35,0,.35])anxPuff(d+dx,UH+.2,0,1);anxChips(d,UH+.15,6);SHAKE=Math.max(SHAKE,.1);sfx('thud')});
+    cue('boll',ZT.dock+.22,()=>{anxSparks(d-.5,UH+.1,.6,6);anxSparks(d+.5,UH+.1,.6,6);sfx('click')});
+    cue('paint',ZT.dock+.45,()=>{anxStar(DOCKX[di]+1.6,UH+.9,.4);anxStar(DOCKX[di]+.3,UH+.5,.3)})}
+  cue('fin',ZT.fin,()=>{ANXFX.push({k:'ring',x:cx,y:cy,r0:.4,r1:9,life:0,max:.7});ANXFX.push({k:'ring',x:cx,y:cy,r0:.2,r1:6,life:-.1,max:.55});
+    for(let i=0;i<120;i++)anxConf(rnd(Z.x0+.3,Z.x1-.3),rnd(.3,UH-.3),rnd(2,3.2));for(const[x,y]of[[Z.x0,0],[Z.x1,0],[Z.x0,UH],[Z.x1,UH]])anxStar(x,y,WALL);
+    ANXFX.push({k:'banner',x:cx,y:cy,z:WALL+1.2,life:0,max:2.1,str:Z.n.toUpperCase()+' ABERTO!'});SHAKE=Math.max(SHAKE,.18);sfx('ach')});
+  if(e>=ZT.end)ZONEB=null}
+/* chão da área: ladrilhos ainda bloqueados, os que estão virando (crescem com brilho) e a fita zebrada */
+function zoneFloorFx(){const B=ZONEB;if(!B)return;const Z=ZONES[B.z],e=B.e;
+  for(let gx=Math.floor(Z.x0/1.5)*1.5;gx<Z.x1-.01;gx+=1.5)for(let y=0;y<UH-.01;y+=1.5){const x=Math.max(gx,Z.x0),w=Math.min(gx+1.5,Z.x1)-x,d=Math.min(1.5,UH-y);if(w<=.01)continue;
+    const u=(e-zTileT(Z,gx,y))/.24;if(u>=1)continue;
+    floorQ(x,y,w,d,'#8f8b82');if(hsh(gx,y)<.4&&gx>=Z.x0)floorQ(x+.2,y+.3,Math.min(.9,w-.2),.6,'#878379');
+    if(u>0){const s=easeBack(u),f=hsh(gx,y),ww=w*s,dd=d*s,xx=x+(w-ww)/2,yy=y+(d-dd)/2;floorQ(xx,yy,ww,dd,f<.33?'#a6a39b':f<.66?'#adaaa2':'#a3a098');
+      ctx.save();ctx.globalAlpha=(1-u)*.75;floorQ(xx,yy,ww,dd,'#eef7ff');ctx.restore()}}
+  for(let k=0;k<UH*2;k++)if(e<zTapeT(k))floorQ(Z.x0-.05,k*.5,.1,.5,k%2?'#e2b93b':'#2b2b2b')}
+/* parede do fundo: sombra de área bloqueada some aos poucos; janela só acende quando a onda chega, com um brilho */
+function zoneWallShade(){if(!ZONEB)return;const Z=ZONES[ZONEB.z],a=.25*(1-clamp01((ZONEB.e-.45)/.7));if(a>0)faceY(Z.x0,0,0,Z.x1-Z.x0,WALL,`rgba(60,55,50,${a.toFixed(3)})`)}
+const zWinLit=x=>{if(!ZONEB)return true;const Z=ZONES[ZONEB.z];return!(x>Z.x0&&x<Z.x1)||ZONEB.e>=zWinT(Z,x)};
+function zWinGlint(x){if(!ZONEB)return;const Z=ZONES[ZONEB.z];if(!(x>Z.x0&&x<Z.x1))return;const g=(ZONEB.e-zWinT(Z,x))/.45;if(g<=0||g>=1)return;
+  const Q=(u,z)=>P(u,0,z),a=x-.84,w=1.68,z=1.21,h=.73;ctx.save();ctx.beginPath();[Q(a,z),Q(a+w,z),Q(a+w,z+h),Q(a,z+h)].forEach(([p,q],i)=>i?ctx.lineTo(p,q):ctx.moveTo(p,q));ctx.closePath();ctx.clip();
+  const gx=a-.6+(w+1.2)*g;ctx.globalAlpha=.8;poly([Q(gx,z-.2),Q(gx+.22,z-.2),Q(gx+.22,z+h+.2),Q(gx,z+h+.2)],'#ffffff');poly([Q(gx+.32,z-.2),Q(gx+.4,z-.2),Q(gx+.4,z+h+.2),Q(gx+.32,z+h+.2)],'#ffffff');ctx.restore()}
+/* altura das balizas da doca nova (0 a 1, com um passinho a mais) e a mureta que afunda no vão */
+const zBollard=i=>i===zDock()?Math.max(0,easeBack((ZONEB.e-ZT.dock-.2)/.3)):1;
+function zoneDockWall(){const di=zDock();if(di<0)return;const u=(ZONEB.e-ZT.dock)/.4;if(u<0||u>=1)return;const d=dockDoor(di),h=.55*(1-u*u);
+  box(d-.45,UH,0,.9,.22,h,'#4f6d8a','#3a3f47');for(let x=d-.35;x<d+.45;x+=.2)faceY(x,UH+.22,0,.04,h,'#45627e')}
+/* pintura da vaga nova aparecendo */
+const zDockPaint=i=>i===zDock()?clamp01((ZONEB.e-ZT.dock-.3)/.45):1;
+
+/* ===================== clima: céu fechado, sombra de nuvem, chuva, poças e guarda-chuvas ===================== */
+let wxR=0,wxC=0,wxWet=0;
+const fr=v=>{const s=Math.sin(v)*43758.5453;return s-Math.floor(s)};
+/* chão molhado: durante a chuva e secando por 3 horas depois */
+function wetAt(h){const w=S&&S.wx;if(!w||w.t!=='chuva'||h<w.a)return 0;return h<w.b?Math.min(1,(h-w.a)/.6):Math.max(0,1-(h-w.b)/3)}
+function wxTick(dt){if(!S||S.demo){wxR=wxC=wxWet=0;return}const h=S.hour+S.hacc/hourLen(),k=Math.min(1,dt*1.5);
+  wxR+=(rainAt(h)-wxR)*k;wxC+=(cloudAt(h)-wxC)*k;wxWet+=(wetAt(h)-wxWet)*k}
+const skyWx=s=>wxC>.01?s.map(c=>mixHex(c,'#7d8696',wxC*.6)):s;
+const PUDDLES=[[-11,ROAD0+3.2,.8],[-5.5,ROAD0+1.3,1],[3.5,ROAD0+3.5,.8],[10.5,ROAD0+1.8,1.1],[18.5,ROAD0+4.0,.9],[26,ROAD0+2.5,1],[33,ROAD0+1.4,.9],
+  [6.5,(CURB+THRU)/2,.75],[13.8,THRU+.3,.8],[-2,SIDE_Y+.3,.6],[22.5,SIDE_Y-.15,.7],[29,SIDE_Y+.25,.55]];
+function wxGround(t){if(wxWet<.02)return;
+  for(const[x,y,s]of PUDDLES){if(!onScr(x,y))continue;const[a,b]=P(x,y,0),k=s*(.45+.55*wxWet);
+    ctx.fillStyle=`rgba(140,162,196,${(.24*wxWet).toFixed(3)})`;ctx.beginPath();ctx.ellipse(a,b,.95*k,.42*k,0,0,7);ctx.fill();
+    ctx.fillStyle=`rgba(232,240,255,${(.14*wxWet).toFixed(3)})`;ctx.beginPath();ctx.ellipse(a-.22*k,b-.09*k,.36*k,.09*k,0,0,7);ctx.fill();
+    if(wxR>.15)for(let j=0;j<3;j++){const ph=(t/650+j/3+fr(x*3.1+y))%1,ox=(fr(x+j*7.7)-.5)*.9*k,oy=(fr(y+j*3.3)-.5)*.35*k;
+      ctx.strokeStyle=`rgba(235,242,255,${(.55*(1-ph)*wxR).toFixed(3)})`;ctx.lineWidth=.022;ctx.beginPath();ctx.ellipse(a+ox,b+oy,.28*ph*k+.02,.12*ph*k+.01,0,0,7);ctx.stroke()}}}
+/* guarda-chuva por cima de quem anda na calçada (a figura é 3D, o guarda-chuva é desenhado por cima) */
+const UMB=['#e5484d','#3d9bd1','#f2a541','#2fb67c','#8d6cd9','#1f2433','#ff6b4a'];
+function umbrella(n,x,y){if(wxR<.25)return;if(n.umb===undefined)n.umb=Math.random()<.8?pick(UMB):null;if(!n.umb)return;
+  const[a,b]=P(x,y,2.0),[c,d]=P(x+.05,y+.05,1.1),o=Math.min(1,(wxR-.25)*3),rx=.82,ry=.5;ctx.save();ctx.globalAlpha=o;
+  ctx.strokeStyle='#2a2f3a';ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(a,b-ry);ctx.lineTo(c,d);ctx.stroke();
+  ctx.fillStyle=n.umb;ctx.beginPath();ctx.ellipse(a,b,rx,ry,0,Math.PI,0);
+  for(let i=4;i>=0;i--){const x0=a-rx+i*rx*.4;ctx.quadraticCurveTo(x0+rx*.2,b-.07,x0,b)}ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffffff38';ctx.beginPath();ctx.ellipse(a-.24,b-.28,.26,.11,-.35,0,7);ctx.fill();
+  ctx.strokeStyle='#00000030';ctx.lineWidth=.022;for(const u of[-.4,0,.4]){ctx.beginPath();ctx.moveTo(a,b-ry);ctx.quadraticCurveTo(a+u*rx*.55,b-ry*.55,a+u*rx,b);ctx.stroke()}
+  C(a,b-ry-.03,.035,'#2a2f3a');ctx.restore()}
+/* por cima de tudo, em pixels da tela: céu fechado, sombra de nuvem e os pingos */
+function wxOverlay(t){if(wxC<.01&&wxR<.01)return;const W=cv.width,H=cv.height;
+  ctx.fillStyle=`rgba(56,66,86,${(.17*wxC+.08*wxR).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+  if(wxC>.05&&wxR<.6)for(let i=0;i<3;i++){const R=Math.max(W,H)*.42,x=((t*.018*(1+i*.3)+i*W*.53)%(W+2*R))-R,y=H*(.2+.32*i);
+    const g=ctx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(30,38,56,${(.13*wxC*(1-wxR)).toFixed(3)})`);g.addColorStop(1,'rgba(30,38,56,0)');ctx.fillStyle=g;ctx.fillRect(x-R,y-R,2*R,2*R)}
+  if(wxR>.01){const n=Math.round(380*wxR*Math.min(1.8,W*H/1.6e6));ctx.strokeStyle=`rgba(214,226,244,${(.55*wxR).toFixed(3)})`;ctx.lineWidth=Math.max(1,W/1500);
+    /* sem chuva dentro da oficina (a câmera corta o telhado, mas lá dentro está seco) */
+    const v=view(),pt=(x,y,z)=>{const[a,b]=P(x,y,z);return[v.ox+a*v.s,v.oy+b*v.s]};ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);
+    [pt(0,UH,2.6),pt(0,0,2.6),pt(UW,0,2.6),pt(UW,UH,0),pt(0,UH,0)].forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.clip('evenodd');ctx.beginPath();
+    for(let i=0;i<n;i++){const h1=fr(i*12.9898),h2=fr(i*78.233),h3=fr(i*39.425),L=H*(.02+.014*h3),y=(h2*H*1.25+t*H*(.85+.45*h3)/850)%(H*1.25)-H*.12,x=((h1*W*1.15+y*.2)%(W*1.15))-W*.05;
+      ctx.moveTo(x,y);ctx.lineTo(x-L*.2,y+L)}ctx.stroke();ctx.restore()}}
 
 /* ---------- som e música ---------- */
 const AU={ctx:null};
@@ -3818,6 +4308,8 @@ function audioInit(){
     AU.mus=c.createGain();AU.fx=c.createGain();AU.mus.connect(c.destination);AU.fx.connect(c.destination);
     AU.lp=c.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=1700;AU.lp.connect(AU.mus);
     const len=c.sampleRate*.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=buf;
+    {const s=c.createBufferSource();s.buffer=buf;s.loop=true;const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;lp.type='lowpass';lp.frequency.value=2600;
+      AU.rain=c.createGain();AU.rain.gain.value=0;s.connect(hp);hp.connect(lp);lp.connect(AU.rain);AU.rain.connect(AU.fx);s.start()}/* chuva: ruído contínuo com volume pela intensidade */
     setVol();AU.t=c.currentTime+.15;AU.step=0;setInterval(sched,90);
   }catch(e){}
 }
@@ -3837,6 +4329,8 @@ const SFX={
   crate:r=>{[523,659,784,1047,1319].slice(0,2+r).forEach((f,i)=>tone(f,.28,'triangle',.16,i*.09));if(r>=2)tone(r===3?2093:1568,.7,'sine',.12,.45)},
   ach:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.32,'square',.07,i*.08)),
   thud:()=>{tone(150,.16,'sine',.25,0,.5);nz(0,.08,700,.2)},
+  expand:()=>{// obra da área nova (ZT em anim.js): fita saindo e piso em onda
+    for(let i=0;i<8;i++)tone(1500-i*95,.03,'square',.03,.05+i*.055);for(let i=0;i<12;i++)tone(620+i*45,.035,'square',.035,.35+i*.075)},
   build:()=>{// mesmo roteiro do desenho da obra (BT em build.js)
     tone(700,.1,'sine',.22,0,.4);nz(.08,.2,1100,.25);                                         // placa afunda
     tone(320,.45,'sine',.07,.18,3.2);for(let i=0;i<6;i++)tone(1046+i*130,.09,'triangle',.05,.2+i*.065);// planta azul
@@ -3868,24 +4362,31 @@ function voice(m,t,dur,type,vol){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+dur);
   o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+dur+.05);
 }
+/* a música acompanha o dia: manhã mais animada, tarde normal, noite calma (sem caixa, filtro fechado, melodia grave); chuva abafa */
+function mood(){if(!inGame||!S||S.demo)return{bpm:74,lp:1700,dr:1,hat:1,mel:.32,oct:0,pad:'triangle'};
+  const h=S.hour+S.hacc/hourLen(),n=nightAt(h)/.45,m=Math.max(0,1-Math.abs(h-9)/3),r=typeof wxR==='number'?wxR:0;
+  return{bpm:74+8*m-12*n,lp:(1700+600*m-850*n)*(1-.35*r),dr:1-.75*n-.3*r,hat:1-.6*n,mel:.32+.12*m-.12*n,oct:n>.5?-12:m>.5?12:0,pad:n>.5?'sine':'triangle'}}
 function sched(){
-  const c=AU.ctx;if(!c||CFG.music<=0){if(c)AU.t=c.currentTime+.1;return}
-  const sp=60/74/4;
+  const c=AU.ctx;if(!c)return;
+  if(AU.rain){const r=inGame&&S&&!S.demo&&typeof wxR==='number'?wxR:0;AU.rain.gain.setTargetAtTime(r*.22,c.currentTime,.4);
+    if(r>.7&&CFG.sfx>0&&Math.random()<.0025){const w=rnd(.1,1.2);nz(w,2.4,90,.55,'lowpass');nz(w+.05,.5,700,.18);tone(48,1.8,'sine',.25,w,.7)}}/* trovão de vez em quando */
+  if(CFG.music<=0){AU.t=c.currentTime+.1;return}
+  const M=mood(),sp=60/M.bpm/4;AU.lp.frequency.setTargetAtTime(M.lp,c.currentTime,1.2);
   while(AU.t<c.currentTime+.35){
     const i=AU.step,s=i%16,bar=Math.floor(i/16)%8,ch=CH[Math.floor(bar/2)],t=AU.t+(s%2?sp*.18:0);
-    if(s===0||s===10){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+.32)}
-    if(s===4||s===12)hit('snare',t,.12);
-    if(s%2===0)hit('hat',t,.04);
-    if(s===0&&bar%2===0){voice(ch[0],t,sp*30,'sine',.18);ch.slice(1).forEach((m,k)=>voice(m,t+k*.03,sp*30,'triangle',.045))}
-    if(s%4===2&&Math.random()<.32)voice(pick(PENT),t,.5,'sine',.06);
+    if((s===0||s===10)&&M.dr>.15){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(.55*M.dr,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AU.lp);o.start(t);o.stop(t+.32)}
+    if((s===4||s===12)&&M.dr>.5)hit('snare',t,.12*M.dr);
+    if(s%(M.hat>.6?2:4)===0)hit('hat',t,.04*M.hat);
+    if(s===0&&bar%2===0){voice(ch[0],t,sp*30,'sine',.18);ch.slice(1).forEach((m,k)=>voice(m,t+k*.03,sp*30,M.pad,.045))}
+    if(s%4===2&&Math.random()<M.mel)voice(pick(PENT)+M.oct,t,M.oct<0?.9:.5,'sine',.06);
     AU.t+=sp;AU.step++;
   }
 }
 document.addEventListener('pointerdown',audioInit);document.addEventListener('keydown',audioInit);
 
 /* ---------- saves e menu ---------- */
-const DIFFS=[{n:'Fácil',money:1000,bills:.7,d:'Mais dinheiro no começo e contas 30% menores.'},{n:'Normal',money:600,bills:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,d:'Pouco dinheiro e contas 30% maiores.'}];
-let CFG={pace:0,auto:true,tips:true,speed:1,music:.6,sfx:.8,tutDone:false};
+const DIFFS=[{n:'Fácil',money:1000,bills:.7,pay:1.1,dl:1.15,riv:-.3,def:.6,d:'Mais dinheiro no começo, contas 30% menores, pedidos pagando mais e com mais prazo.'},{n:'Normal',money:600,bills:1,pay:1,dl:1,riv:0,def:1,d:'O jogo como foi pensado.'},{n:'Difícil',money:400,bills:1.3,pay:.85,dl:.85,riv:.35,def:1.5,d:'Pouco dinheiro, contas 30% maiores, pedidos pagando menos com prazo curto, rival mais forte e mais defeitos. A meta tem prazo: dia 40.'}];
+let CFG={pace:0,auto:true,tips:true,daycard:true,speed:1,music:.6,sfx:.8,tutDone:false,rec:{}};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('bytemade-cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('bytemade-cfg',JSON.stringify(CFG))}catch(e){}};
 const Store={db:null,id:null,mode:'local'};
@@ -3913,8 +4414,9 @@ function deserialize(j){
   o.inv=o.inv||[];o.up=Object.assign({cafe:0,tenis:0,solar:0,mkt:0},o.up);
   if(!o.q){o.q=Object.fromEntries(PRODS.map(k=>[k,[o.st[k]||0,0,0]]))}
   o.mk=o.mk||Object.fromEntries(PRODS.map(k=>[k,1]));o.mh=o.mh||Object.fromEntries(PRODS.map(k=>[k,[1]]));
+  for(const k of PRODS){if(o.st[k]==null)o.st[k]=0;if(!o.q[k])o.q[k]=[o.st[k],0,0];if(o.mk[k]==null)o.mk[k]=1;if(!o.mh[k])o.mh[k]=[1]}/* produtos que vieram depois do save */
   o.ev=o.ev||[];o.evCool=o.evCool??6;o.heat=o.heat||0;o.free=o.free||0;o.tut=o.tut??-1;
-  o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,master:0,leg:0},o.stats);
+  o.stats=Object.assign({del:0,contra:0,gpu:0,pc:0,srv:0,master:0,leg:0},o.stats);
   const fixPkg=p=>{if(p&&!p.qs)p.qs=Array(p.made||0).fill(0);return p};
   for(const w of o.workers){w.energy=w.energy??100;if(w.fem==null)w.fem=FEM_NAMES.has(w.name);if(typeof w.hs!=='string')w.hs=pick(w.fem?HAIR_F:HAIR_M);if(w.vest==null)w.vest=false;if(w.trait===undefined)w.trait=w.machine?null:pick(Object.keys(TRAITS));w.next=w.next||null;
     fixPkg(w.hold);fixPkg(w.next);if(w.carry&&!w.carry.qs){w.carry={k:w.carry.k,qs:Array(w.carry.n||0).fill(0)}}
@@ -4007,7 +4509,7 @@ function renderSettings(){
   const tg=(k,t,d)=>`<label class="set"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" data-cfg="${k}" ${CFG[k]?'checked':''}></label>`;
   const sl=(k,t)=>`<label class="set"><span><b>${t}</b><small data-volv="${k}">${Math.round(CFG[k]*100)}%</small></span><input type="range" min="0" max="100" value="${Math.round(CFG[k]*100)}" data-vol="${k}"></label>`;
   $('setList').innerHTML=sl('music','Música')+sl('sfx','Efeitos sonoros')
-    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina. Avisos de algo que não deu certo aparecem sempre.')
+    +tg('auto','Salvamento automático','Salva sozinho toda meia-noite do jogo.')+tg('tips','Notificações','Mensagens no canto da oficina. Avisos de algo que não deu certo aparecem sempre.')+tg('daycard','Resumo do dia','Card com o lucro do dia à meia-noite. A tela de Finanças abre clicando no caixa.')
     +`<div class="set"><span><b>Ritmo do relógio</b><small>${PACES[CFG.pace??0].d} no 1x. Pedidos, prazos e dias seguem o relógio.</small></span><span class="seg">${PACES.map((p,i)=>`<button class="${(CFG.pace??0)===i?'on':''}" data-cfgpace="${i}">${p.n}</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Velocidade ao entrar</b><small>Com que velocidade o jogo começa.</small></span><span class="seg">${[1,2,4].map(v=>`<button class="${CFG.speed===v?'on':''}" data-cfgspeed="${v}">${v}x</button>`).join('')}</span></div>`
     +`<div class="set"><span><b>Tutorial</b><small>${CFG.tutDone?'Já visto. Aparece de novo no próximo jogo novo se você reativar.':'Vai aparecer no próximo jogo novo.'}</small></span><button class="mbtn sm" data-tutreset ${CFG.tutDone?'':'disabled'}>Ver de novo</button></div>`;

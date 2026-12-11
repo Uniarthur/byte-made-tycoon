@@ -124,7 +124,23 @@ const ITEM_ART={
     faceY(x+.05,y+d,.1,w-.1,h-.2,'#20242c');for(let v=.16;v<h-.16;v+=.06)faceY(x+.08,y+d+.001,v,w-.16,.022,'#2b3039');
     onY(x,y+d+.002,0,()=>{const g=ctx.createLinearGradient(0,.15,0,h-.15);['#ff4fd8','#7b6cf0','#38c4df','#2fe08a'].forEach((c,i)=>g.addColorStop(i/3,c));ctx.fillStyle=g;ctx.fillRect(w/2-.025,.15,.05,h-.3)});
     {const[a,b]=P(x+w*.5,y+d,h-.06);C(a,b,.03,'#38c4df')}
-    for(let k=0;k<5;k++)floorQ(x+.12,y+.2+k*.12,w-.24,.04,'#14171d',h+.001)}
+    for(let k=0;k<5;k++)floorQ(x+.12,y+.2+k*.12,w-.24,.04,'#14171d',h+.001)},
+  /* notebook meio aberto: base com teclado e a tela de pé, com o logo */
+  note(){gshadow(0,.05,.9,.2);
+    box(-.78,-.5,0,1.56,1.0,.07,'#9aa3b4','#cfd6e0');
+    onTop(-.7,-.42,.071,()=>{ctx.fillStyle='#2b3039';for(let r=0;r<4;r++)for(let c=0;c<11;c++)ctx.fillRect(.04+c*.127,.04+r*.11,.1,.08);ctx.fillStyle='#b8c0cc';ctx.fillRect(.5,.5,.42,.26)});
+    box(-.78,-.56,.07,1.56,.06,.98,'#3d4552','#5a6474');
+    onY(-.74,-.5,.1,()=>{const W=1.48,H=.86,g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a4f8f');g.addColorStop(1,'#4d7cc9');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*.55,0);ctx.lineTo(W*.75,0);ctx.lineTo(W*.2,H);ctx.fill();
+      ctx.fillStyle='#eef0f5';ctx.font='900 .16px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText('BYTE',W/2,H/2+.05)})},
+  /* servidor de rack: gabinete alto com gavetas e luzinhas */
+  srv(){gshadow(0,0,.8);
+    const x=-.42,y=-.5,w=.84,d=1.0,h=1.5;
+    box(x,y,0,w,d,h,'#1b2636','#2c3e57');
+    for(let k=0;k<6;k++){const z=.1+k*.22;faceY(x+.05,y+d,z,w-.1,.17,'#22324a');faceY(x+.08,y+d+.001,z+.06,w*.55,.04,'#14202f');
+      onY(x,y+d+.002,0,()=>{ctx.fillStyle=k%2?'#2fe08a':'#38c4df';ctx.beginPath();ctx.arc(w-.14,h-z-.085,.028,0,7);ctx.fill();ctx.fillStyle='#f2a541';ctx.beginPath();ctx.arc(w-.22,h-z-.085,.022,0,7);ctx.fill()})}
+    for(let k=0;k<8;k++)floorQ(x+.1,y+.1+k*.1,w-.2,.035,'#111a27',h+.001);
+    faceText('BYTE',x+w/2,y+d+.003,h-.02,.09,'#9fb3cc','Y',900)}
 };
 /* ---------- esteiras, melhorias, decoração, automação e área externa ---------- */
 function beltArt(i){const T=BELTS[+i]||BELTS[0],gold=+i===2;gshadow(0,0,.95);

@@ -19,7 +19,7 @@ SRC = ROOT / "src"
 
 # A ordem importa: todos os arquivos formam um único bloco de código.
 # core.js abre o bloco com "{" e menu.js fecha com "}".
-JS_FILES = ["core.js", "layout.js", "ui.js", "people.js", "gl.js", "draw.js", "trucks.js", "build.js", "env.js", "art.js", "menu.js"]
+JS_FILES = ["core.js", "biz.js", "layout.js", "ui.js", "people.js", "gl.js", "draw.js", "trucks.js", "build.js", "env.js", "art.js", "anim.js", "menu.js"]
 
 # Modelos 3D embutidos em models.js (nome do arquivo em models/, sem .glb).
 MODELS = ["delivery_van", "truck", "sedan", "suv", "taxi", "van",

@@ -16,7 +16,9 @@ const ITEMS={
   cpu:{n:'Processador',c:'#b8953a',price:45},
   ram:{n:'Memória RAM',c:'#1f6e45',price:55},
   gpu:{n:'Placa de vídeo',c:'#d6394a',price:230},
-  pc:{n:'PC Gamer',c:'#ff6b4a',price:620}
+  pc:{n:'PC Gamer',c:'#ff6b4a',price:620},
+  note:{n:'Notebook',c:'#4d7cc9',price:340},
+  srv:{n:'Servidor',c:'#2c3e57',price:820}
 };
 const RAW=['sil','cobre','plast','alu'];
 const RECIPES={
@@ -26,11 +28,13 @@ const RECIPES={
   cpu:{in:{wafer:1,cobre:1},t:1.4,res:300},
   ram:{in:{wafer:1,pcb:1},t:1.4,res:800},
   gpu:{in:{cpu:1,ram:1,cooler:1},t:2.2,res:2500},
-  pc:{in:{gpu:1,cpu:1,ram:1},t:2.8,res:6000}
+  pc:{in:{gpu:1,cpu:1,ram:1},t:2.8,res:6000},
+  note:{in:{cpu:1,ram:2,pcb:1},t:2.4,res:4000},/* caminho sem placa de vídeo */
+  srv:{in:{cpu:2,ram:4,cooler:1},t:3.4,res:12000}/* topo: come muita memória */
 };
 const PRODS=Object.keys(RECIPES);
 const QN=['Comum','Boa','Obra-prima'],QC=['#8d96a8','#3d9bd1','#f2a541'],QV=[1,1.5,2.5];
-const LV=[{spd:1,sal:40,bat:1},{spd:1.3,sal:60,bat:2,cost:250},{spd:1.7,sal:85,bat:3,cost:600}];
+const LV=[{spd:1,sal:40,bat:2},{spd:1.3,sal:60,bat:3,cost:250},{spd:1.7,sal:85,bat:4,cost:600}];// bat: conjuntos levados por viagem
 const LVN=['Estagiário','Montador','Especialista'];
 const QROLL=[[.85,.14,.01],[.7,.26,.04],[.55,.35,.1]];
 const TRAITS={
@@ -41,7 +45,7 @@ const TRAITS={
   atleta:{n:'Atleta',c:'#2fb67c',d:'Anda 35% mais rápido.'},
   incans:{n:'Incansável',c:'#8d6cd9',d:'Cansa 40% mais devagar.'}
 };
-const MACH={cost:1500,pow:70,spd:1.6,bat:2,fix:50};
+const MACH={cost:1500,pow:70,spd:1.6,bat:3,fix:50};
 const BELTS=[
   {n:'Comum',c:'#8d96a8',spd:3,pow:15,jam:.012,slots:1,cost:300},
   {n:'Rápida',c:'#3d9bd1',spd:6,pow:30,jam:.007,slots:2,cost:900},
@@ -61,7 +65,18 @@ const GLOBAL={
 const TECH={
   esteira:{n:'Esteiras',d:'Libera as esteiras Comum e Rápida na aba Melhorias.',cost:600},
   indus:{n:'Esteira Industrial Max',d:'A esteira lendária: rapidíssima e com 3 acessórios.',cost:3000,req:'esteira'},
-  maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz.',cost:5000,req:'esteira'}};
+  qc:{n:'Controle de qualidade',d:'Testa cada peça antes de sair: 70% menos devoluções por defeito.',cost:1800},
+  maq:{n:'Máquinas automáticas',d:'Montam sozinhas, sem salário nem cansaço. Gastam bastante luz. Só cabem no Galpão.',cost:5000,req:'esteira',zone:2}};
+/* especializações: em cada nível dá para escolher só UM dos dois caminhos (vale para o resto do jogo) */
+const SPECS=[
+  {req:'cpu',cost:500,o:{maos:{n:'Mãos rápidas',d:'Todo mundo monta 15% mais rápido.'},olho:{n:'Olho clínico',d:'Bem mais peças Boas e Obras-primas.'}}},
+  {req:'ram',cost:1500,o:{atac:{n:'Atacadista',d:'Matéria-prima 25% mais barata e a van chega 1 hora antes.'},vend:{n:'Vendedor nato',d:'Pedidos novos pagam 15% a mais.'}}},
+  {req:'gpu',cost:4000,o:{fgpu:{n:'Foco em placas de vídeo',d:'Placa de vídeo monta 30% mais rápido e vale 20% a mais.'},fpc:{n:'Foco em computadores',d:'PC Gamer e Servidor montam 30% mais rápido e valem 20% a mais.'}}}];
+const hasSpec=k=>!!(S&&S.specs&&S.specs.includes(k));
+const focusOf=k=>(k==='gpu'&&hasSpec('fgpu'))||((k==='pc'||k==='srv')&&hasSpec('fpc'));
+const priceOfIt=k=>ITEMS[k].price*(focusOf(k)?1.2:1);
+/* cada área tem um teto de bancadas e libera uma coisa própria */
+const DESK_CAP=[3,6,10],ZONE_PERK=['','libera contratos recorrentes','libera as máquinas automáticas'];
 const DECOR={
   poster:{n:'Pôsteres gamer',cost:120,m:.03,d:'Inspiração na parede.'},
   tapete:{n:'Tapetes antifadiga',cost:250,m:.05,d:'Embaixo de cada bancada.'},
@@ -74,7 +89,8 @@ const EVENTS={
   calor:{n:'Onda de calor',d:'Todo mundo cansa mais rápido',h:24,w:2},
   boom:{n:'Lançamento de jogo',d:'Placas de vídeo e PCs valem +60% no mercado',h:30,w:2},
   viral:{n:'Post viral',d:'Novos pedidos pagam +30%',h:24,w:2},
-  streamer:{n:'Streamer famoso',d:'Um pedido urgente que paga o triplo',h:0,w:2}};
+  streamer:{n:'Streamer famoso',d:'Um pedido urgente que paga o triplo',h:0,w:2},
+  rival:{n:'Promoção da TechNova',d:'Pedidos novos pagam 15% menos',h:24,w:0}};
 const ACH=[
   {id:'d1',n:'Primeira entrega',d:'Entregue um pedido.',r:{crate:1}},
   {id:'m1k',n:'Primeiro milhar',d:'Tenha $1.000 em caixa.',r:{money:200}},
@@ -82,6 +98,7 @@ const ACH=[
   {id:'team4',n:'Equipe de quatro',d:'Tenha 4 na equipe.',r:{crate:1}},
   {id:'gpu',n:'Primeira placa de vídeo',d:'Monte uma Placa de vídeo.',r:{crate:1}},
   {id:'pc',n:'Máquina dos sonhos',d:'Monte um PC Gamer.',r:{crate:2}},
+  {id:'srv',n:'Data center',d:'Monte um Servidor.',r:{crate:2}},
   {id:'master',n:'Obra-prima!',d:'Monte uma peça Obra-prima.',r:{money:300}},
   {id:'nowalk',n:'Ninguém anda mais',d:'3 ou mais na equipe, todos com esteira.',r:{crate:2}},
   {id:'leg',n:'Sorte grande',d:'Tire um acessório Lendário.',r:{money:500}},
@@ -115,10 +132,10 @@ function fresh(o={}){
      auto:{sil:true,cobre:true,plast:true,alu:true},min:{sil:12,cobre:6,plast:6,alu:6},supply:[],restock2:1,un:new Set(['wafer','pcb','cooler']),offers:[],active:[],bail:false,over:false,won:false,speed:1,hacc:0,tab:'ped',sel:null,
      tech:new Set(),inv:[],up:{cafe:0,tenis:0,solar:0,mkt:0},drop:null,
      mk:Object.fromEntries(PRODS.map(k=>[k,1])),mh:Object.fromEntries(PRODS.map(k=>[k,[1]])),ev:[],evCool:6,heat:0,decor:new Set(),ach:new Set(),free:0,
-     contracts:[],rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,anxRacks:0,
-     stats:{del:0,contra:0,gpu:0,pc:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
+     contracts:[],specs:[],goal:null,goalNext:3,rival:{rep:2.6,steal:0},fr:0,city:0,annex:false,anxRacks:0,
+     stats:{del:0,contra:0,gpu:0,pc:0,srv:0,master:0,leg:0},tut:o.demo||CFG.tutDone?-1:0};
   Object.assign(S.st,{sil:10,cobre:4,plast:4,alu:2});S.furn=[];S.lv=1;S.setup=true;S.kit={shelf:1,copa:1,desk:1};
-  newOffer();newOffer();
+  newOffer();newOffer();S.ledg=[];ledgerOf(1);
 }
 function addWorker(slot,machine){
   const used=new Set(S.workers.map(w=>w.name));
@@ -143,29 +160,34 @@ function takeIt(k,n,minQ=0){
   S.st[k]-=n;return true;
 }
 const hasEv=t=>S.ev.some(e=>e.type===t);
-const rawCost=k=>ITEMS[k].cost*(k==='sil'&&hasEv('falta')?2.5:k==='cobre'&&hasEv('promo')?.5:1);
-const sellPrice=(k,qi=0)=>ITEMS[k].price*.8*S.mk[k]*QV[qi]*((k==='gpu'||k==='pc')&&hasEv('boom')?1.6:1);
+const rawCost=k=>ITEMS[k].cost*(k==='sil'&&hasEv('falta')?2.5:k==='cobre'&&hasEv('promo')?.5:1)*(hasSpec('atac')?.75:1)*cityMod('raw');
+const sellPrice=(k,qi=0)=>priceOfIt(k)*.8*S.mk[k]*QV[qi]*((k==='gpu'||k==='pc')&&hasEv('boom')?1.6:1);
 const stockValue=k=>S.q[k].reduce((a,n,qi)=>a+n*sellPrice(k,qi),0);
 
 /* ---------- pedidos ---------- */
 function bestProds(){return PRODS.filter(k=>S.un.has(k)).sort((a,b)=>ITEMS[b].price-ITEMS[a].price)}
 function newOffer(kind){
   const pool=[...S.un].flatMap(k=>RECIPES[k].res?[k,k]:[k]);
-  let item=pick(pool),pr=ITEMS[item].price;
+  let item=pick(pool),pr=priceOfIt(item);
   let qty=Math.max(2,Math.round(rnd(5,11)*Math.sqrt(15/pr)*(1+S.day*.07)));
-  let dl=Math.round(qty*3*RECIPES[item].t+rnd(14,24));
-  let pay=qty*pr*(1.35+S.rep*.08)*(1+.12*S.up.mkt)*(hasEv('viral')?1.3:1);
+  /* nos primeiros dias o pedido cabe na equipe que você tem */
+  const team=Math.max(1,S.workers.length);if(S.day<=3&&!kind)qty=Math.min(qty,2+2*team);
+  let dl=Math.round(qty*3*RECIPES[item].t+rnd(14,24));if(!kind)dl=Math.max(dl,Math.ceil(qty*2.2*RECIPES[item].t/team)+12);
+  let pay=qty*pr*(1.35+S.rep*.08)*(1+.12*S.up.mkt)*(hasEv('viral')?1.3:1)*(hasSpec('vend')?1.15:1);
   const o={id:uid++,item,client:pick(CLIENTS),qty,dl,pay,exp:18,minQ:0};
   if(kind==='contra'){
     const top=bestProds().slice(0,2);o.item=item=pick(top);pr=ITEMS[item].price;
     o.qty=qty=Math.max(4,Math.round(rnd(9,16)*Math.sqrt(15/pr)*(1+S.day*.07)*1.6));
     o.dl=Math.round(qty*3*RECIPES[item].t*1.2+rnd(24,36));o.pay=qty*pr*4.5;o.exp=10;o.contra=true;o.client='Cliente misterioso';
+  }else if(kind==='licit'){/* licitação: pedido grande, só aceita Boa ou melhor, prazo longo, paga muito e dá reputação */
+    const top=bestProds().slice(0,2);o.item=item=pick(top);pr=priceOfIt(item);o.qty=qty=Math.max(4,Math.round(rnd(9,13)*Math.sqrt(15/pr)*(1+S.day*.06)));
+    o.minQ=1;o.dl=Math.round(qty*3*RECIPES[item].t*1.3+rnd(30,40));o.pay=qty*pr*2.6*(hasSpec('vend')?1.15:1);o.exp=12;o.licit=true;o.client=pick(['Prefeitura','Governo do Estado','Universidade Federal','Rede de Hospitais','Banco Central']);
   }else if(kind==='streamer'){
     const top=bestProds()[0];o.item=item=top;pr=ITEMS[item].price;o.qty=qty=Math.max(2,Math.round(rnd(2,5)*Math.sqrt(15/pr)*2));
     o.dl=Math.round(qty*3*RECIPES[item].t*.7+8);o.pay=qty*pr*3;o.exp=9;o.streamer=true;o.client=pick(STREAMERS);
   }else if(S.rep>=3.5&&Math.random()<.2){o.vip=true;o.minQ=Math.random()<.6?1:2;o.pay*=o.minQ===1?1.8:3;o.qty=Math.max(2,Math.round(qty*.6));o.client+=' VIP'}
-  else if(kind!=='contra'&&kind!=='streamer'&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=20}
-  o.pay*=1+.15*(S.fr||0);o.pay=Math.round(o.pay);S.offers.push(o);return o;
+  else if(!kind&&S.zone>=1&&S.day>=3&&S.rep>=3&&Math.random()<.15&&(S.contracts||[]).length<3){o.contract=true;o.pay*=1.1;o.exp=20}// contratos: precisa do Escritório
+  o.pay*=(1+.15*(S.fr||0))*cityMod('pay')*(DIFFS[S.diff??1].pay||1)*(hasEv('rival')&&!o.contra?.85:1)*(S.camp>0?1.1:1);o.dl=Math.max(6,Math.round(o.dl*cityMod('dl')*(DIFFS[S.diff??1].dl||1)));o.pay=Math.round(o.pay);S.offers.push(o);return o;
 }
 function accept(o){
   S.offers=S.offers.filter(x=>x!==o);S.active.push({...o,left:o.dl});
@@ -174,34 +196,52 @@ function accept(o){
   ui();
 }
 function deliver(id){
-  const o=S.active.find(o=>o.id===id);if(!o||!takeIt(o.item,o.qty,o.minQ||0))return;
-  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);
+  const o=S.active.find(o=>o.id===id);if(!o)return;const q0=isProd(o.item)?[...S.q[o.item]]:null;if(!takeIt(o.item,o.qty,o.minQ||0))return;
+  S.money+=o.pay;S.active=S.active.filter(x=>x!==o);book('rev',o.pay);book('del',1);
+  if(q0&&!o.contra){const bad=defectsIn(q0.map((n,i)=>n-S.q[o.item][i]));if(bad)scheduleReturn(o,bad)}/* peça com defeito volta horas depois */
   {const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak++;c.fails=0}}
   S.workers.forEach(w=>{if(!w.machine&&Math.random()<.35)say(w,pick(['Entregue!','Mais um cliente feliz','Bora!','Foi!']))});S.stats.del++;S.cheer=2.5;spawnTruck('deliv',o.client);
-  if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.vip||o.streamer?.35:.2));
-  if((o.vip||o.contra||o.streamer)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
+  if(o.contra){S.heat=Math.min(1,S.heat+.2);S.stats.contra++;S.rep=Math.min(5,S.rep+.05)}else S.rep=Math.min(5,S.rep+(o.licit?.5:o.vip||o.streamer?.35:.2)*Math.max(.15,1-(S.rep/5)**2));/* perto de 5 estrelas cada entrega rende menos */
+  goalTick('deliv');if(o.vip||o.streamer||o.licit)goalTick('vip');
+  if((o.vip||o.contra||o.streamer||o.licit)&&Math.random()<.5){S.free++;toast('Bônus: uma caixa de acessórios grátis!')}
   floaters.push({x:1.3,y:7.9,txt:'+'+fmt(o.pay),col:'#2fb67c',life:1.4});sfx('coin');
   toast(`${o.client} recebeu ${o.qty} ${ITEMS[o.item].n} e pagou ${fmt(o.pay)}!`);ui();
 }
-function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
+function sellAll(k){const v=stockValue(k);if(!S.st[k])return;S.money+=v;book('sell',Math.round(v));S.st[k]=0;S.q[k]=[0,0,0];floaters.push({x:1.3,y:7.9,txt:'+'+fmt(v),col:'#2fb67c',life:1.2});sfx('coin');ui()}
 /* ---------- fornecedor: a matéria-prima chega de van, umas horas depois do pedido ---------- */
-const SUP_ETA=2;
+const SUP_ETA=2,supEta=()=>Math.round(SUP_ETA*cityMod('eta'))-(hasSpec('atac')?1:0);
 const pendingOf=k=>(S.supply||[]).reduce((a,o)=>a+(o.items[k]||0),0);
 const pendingTotal=()=>RAW.reduce((a,k)=>a+pendingOf(k),0);
 const freeRoom=()=>stockRoom()-pendingTotal();
 const bulkPrice=(k,n)=>Math.round(rawCost(k)*n*(n>=30?.85:1));
-function orderRaw(k,n,auto){
-  n=Math.min(n,freeRoom());if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.',1);return false}
+function orderRaw(k,n,auto,urgent){
+  n=Math.min(n,freeRoom()+(urgent?10:0));/* urgente: um pedido aceito precisa disso (pode passar um pouco da estante) */
+  if(n<=0){if(!auto)toast('Não cabe mais nada: o estoque (com o que já está a caminho) vai lotar. Venda peças ou compre outra estante.',1);return false}
   const c=bulkPrice(k,n);if(S.money<c){if(!auto)toast(`Falta dinheiro: ${n} ${ITEMS[k].n} custam ${fmt(c)}.`,1);return false}
-  S.money-=c;S.stats.orders=(S.stats.orders||0)+1;
-  let o=S.supply.find(o=>!o.sent&&o.eta>=SUP_ETA);if(!o){o={id:uid++,items:{},eta:SUP_ETA,sent:false};S.supply.push(o)}
+  S.money-=c;book('raw',c);S.stats.orders=(S.stats.orders||0)+1;
+  let o=S.supply.find(o=>!o.sent&&o.eta>=supEta());if(!o){o={id:uid++,items:{},eta:supEta(),sent:false};S.supply.push(o)}
   o.items[k]=(o.items[k]||0)+n;
-  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${SUP_ETA} horas.`);sfx('click');ui()}
+  if(!auto){toast(`Pedido feito: ${n} ${ITEMS[k].n}. A van chega em ${supEta()} hora${supEta()>1?'s':''}.`);sfx('click');ui()}
   return true;
 }
 function buy(k,n){return orderRaw(k,n)}
+/* quanto de cada matéria-prima os pedidos aceitos ainda vão gastar (descontando o que já está pronto ou sendo montado) */
+function rawDemand(){const{need}=autoNeeds(),dem={};for(const[k,n]of Object.entries(need))for(const[i,m]of Object.entries(RECIPES[k].in))if(!RECIPES[i])dem[i]=(dem[i]||0)+m*n;return dem}
+/* Automático com a estante quase cheia: vende as peças Comuns que nenhum pedido aceito vai usar */
+function autoSellSurplus(){if(S.demo||!S.workers.some(w=>w.auto)||stockRoom()>Math.max(6,capacity()*.08))return;
+  const any={},high={},add=(k,n,mq)=>{if(n<=0||!RECIPES[k])return;(mq?high:any)[k]=((mq?high:any)[k]||0)+n;const short=Math.max(0,n-countQ(k,mq||0));for(const[i,m]of Object.entries(RECIPES[k].in))add(i,m*short,0)};
+  for(const o of S.active)add(o.item,o.qty,o.minQ||0);
+  let got=0,n=0;
+  for(const k of PRODS.slice().sort((a,b)=>ITEMS[a].price-ITEMS[b].price)){const[q0,q1,q2]=S.q[k],hl=q1+q2-Math.min(q1+q2,high[k]||0),keep=Math.min(q0,Math.max(0,(any[k]||0)-hl))+2,s=q0-keep;
+    if(s>0){S.q[k][0]-=s;S.st[k]-=s;got+=s*sellPrice(k,0);n+=s}if(stockRoom()>capacity()*.2)break}
+  if(n){S.money+=got;book('sell',Math.round(got));floaters.push({x:1.3,y:7.9,txt:'+'+fmt(got),col:'#2fb67c',life:1.2});toast(`Estante quase cheia: vendemos ${n} peça${n>1?'s':''} Comum que nenhum pedido usa, por ${fmt(got)}.`)}}
 function supplyHour(){
-  for(const k of RAW){if(!S.auto[k])continue;const have=S.st[k]+pendingOf(k),mn=S.min[k]||10;if(have<mn&&freeRoom()>=5)orderRaw(k,Math.max(10,Math.ceil((mn-have+5)/5)*5),true)}
+  autoSellSurplus();
+  /* reposição automática: pede antes de acabar o que os pedidos aceitos vão gastar (ou o mínimo escolhido);
+     o que nenhum pedido usa fica só no mínimo, para sobrar espaço para as peças prontas */
+  {const dem=rawDemand();
+    for(const k of[...RAW].sort((a,b)=>(dem[b]||0)-(dem[a]||0))){if(!S.auto[k])continue;const d=dem[k]||0,have=S.st[k]+pendingOf(k),want=Math.max(S.min[k]||6,d+4);if(have>=want)continue;
+      let n=Math.ceil((want-have)/5)*5;if(d>0)n=Math.max(n,8);n=Math.min(n,freeRoom()+(d>0?10:-6));if(n>=3)orderRaw(k,n,true,d>0)}}
   for(const o of S.supply){if(o.sent)continue;o.eta--;if(o.eta<=0){o.sent=true;if(S.demo)deliverSupply([o.id]);else spawnTruck('supply',null,o.id)}}
 }
 function deliverSupply(ids){
@@ -211,7 +251,8 @@ function deliverSupply(ids){
   if(drawerOpen&&S.tab==='est')renderPane();
 }
 let lackT=0;function lackWarn(k){if(S.auto[k])return;if(pendingOf(k)>0)return;if(performance.now()-lackT>30000){lackT=performance.now();toast(`Acabou ${ITEMS[k].n}! A reposição automática dele está desligada: ligue na aba Estoque ou peça na mão.`);sfx('alert')}}
-function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res)return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
+const resReady=k=>Object.keys(RECIPES[k].in).every(i=>!RECIPES[i]||S.un.has(i));/* só pesquisa o que já sabe montar as peças de dentro */
+function research(k){const R=RECIPES[k];if(S.un.has(k)||S.money<R.res||!resReady(k))return;S.money-=R.res;S.un.add(k);toast(`Pesquisa pronta: agora dá para montar ${ITEMS[k].n}!`);sfx('pop');ui()}
 
 /* ---------- funcionários, máquinas e esteiras ---------- */
 const fxOf=(w,type)=>w.belt?w.belt.acc.reduce((s,a)=>s+(a&&a.type===type?ACC[type].fx[a.rar]:0),0):0;
@@ -221,11 +262,11 @@ const morale=()=>Math.min(.4,[...S.decor].reduce((a,k)=>a+(DECOR[k]?DECOR[k].m:0
 function craftSpd(w){
   if(w.machine)return MACH.spd;
   const tr={rapido:1.25,preg:.85,perf:.9}[w.trait]||1;
-  return LV[w.lvl].spd*(1+.1*S.up.cafe)*tr*(w.energy<25?.8:1);
+  return LV[w.lvl].spd*(1+.1*S.up.cafe)*tr*(w.energy<25?.8:1)*(hasSpec('maos')?1.15:1)*(S.extra>0?1.35:1);
 }
 const walkSpd=w=>WALK*LV[w.lvl].spd*(1+.25*S.up.tenis)*(w.trait==='atleta'?1.35:1);
 const salary=w=>w.machine?0:LV[w.lvl].sal+(w.trait==='desas'?-10:0)+(w.raise||0);
-const unitT=task=>BASE_T*RECIPES[task].t;
+const unitT=task=>BASE_T*RECIPES[task].t/(focusOf(task)?1.3:1);
 const pathLen=P=>P.slice(1).reduce((a,p,i)=>a+Math.hypot(p.x-P[i].x,p.y-P[i].y),0);
 function ptAt(P,d){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L=Math.hypot(b.x-a.x,b.y-a.y);if(d<=L){const k=L?d/L:0;return{x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}d-=L}return P[P.length-1]}
 function tryPick(w,viaBelt){
@@ -286,7 +327,7 @@ function autoPlan(){
   for(const w of A){if(busyW(w)&&w.task)continue;if(w.task&&cnt[w.task]>0)cnt[w.task]--;else free.push(w)}
   const open=jobs.flatMap(k=>Array(cnt[k]).fill(k));
   const base=PRODS.filter(k=>S.un.has(k)&&Object.entries(RECIPES[k].in).every(([i,m])=>!RECIPES[i]&&S.st[i]-m>=(S.min[i]||6)));
-  const room=stockRoom()>12;
+  const room=stockRoom()>Math.max(12,capacity()*.25);// sem adiantar peça quando a estante está quase cheia
   for(const w of free){
     const k=open.shift();if(k){setTask(w,k);continue}
     // sem pedido para montar: adianta peças básicas até AUTO_BUF de cada, depois descansa
@@ -335,7 +376,7 @@ function stepBelt(w,dt){
 }
 function rollQ(w){
   if(w.machine)return Math.random()<.8?0:1;
-  let[c,b,o]=QROLL[w.lvl];if(w.trait==='perf'){o+=.08;b+=.07;c-=.15}
+  let[c,b,o]=QROLL[w.lvl];if(w.trait==='perf'){o+=.08;b+=.07;c-=.15}if(hasSpec('olho')){o+=.06;b+=.12;c-=.18}
   const r=Math.random();return r<o?2:r<o+b?1:0;
 }
 function goBreak(w,fromShelf){
@@ -344,14 +385,14 @@ function goBreak(w,fromShelf){
 }
 function drain(w,dt,k=1){
   if(w.machine)return;
-  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1)*(w.sad>0?1.3:1)*(w.glad>0?.8:1);
+  const r=1.05*k*(w.trait==='preg'||w.trait==='incans'?.6:1)*(1-morale())*(hasEv('calor')&&!S.decor.has('ar')?1.8:1)*(w.sad>0?1.3:1)*(w.glad>0?.8:1)*cityMod('tired')*(S.extra>0?1.3:1);
   w.energy=Math.max(0,w.energy-r*dt);
 }
 function finishUnit(w){
   const h=w.hold;h.made++;
   if(w.trait==='desas'&&Math.random()<.08){floaters.push({x:w.x,y:w.y-1,txt:'Ops!',col:'#e5484d',life:1,small:1});sfx('bad')}
-  else{const q=rollQ(w);h.qs.push(q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
-    if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++}
+  else{const q=rollQ(w);h.qs.push(q);goalTick('make',h.task,q);if(q===2){S.stats.master++;floaters.push({x:w.x,y:w.y-1,txt:'Obra-prima!',col:'#f2a541',life:1.2,small:1});sfx('pop');say(w,'Ficou perfeito!')}
+    if(h.task==='gpu')S.stats.gpu++;if(h.task==='pc')S.stats.pc++;if(h.task==='srv')S.stats.srv=(S.stats.srv||0)+1}
   if(w.machine&&!S.demo&&Math.random()<.012){w.broken=true;sfx('bad');toast(`${w.name} quebrou! Clique em Consertar no card dele.`)}
 }
 function stepWorker(w,dt){
@@ -367,7 +408,7 @@ function stepWorker(w,dt){
       request(w,dt);break;
     case'go':drain(w,dt);if(walk(w,dt))w.state='shelf';break;
     case'shelf':
-      w.full=false;if(w.carry&&stockRoom()<w.carry.qs.length){w.full=true;fullWarn();say(w,'Estoque lotado!');break}
+      w.full=false;if(w.carry&&stockRoom()<w.carry.qs.length&&!S.active.some(o=>o.item===w.carry.k&&w.carry.qs.some(q=>q>=(o.minQ||0))&&haveOf(o)<o.qty)){w.full=true;fullWarn();say(w,'Estoque lotado!');break}
       if(w.carry){const c=w.carry;putOut(c);const sp=shelfPt(w);floaters.push({x:sp.x,y:sp.y-.6,txt:`+${c.qs.length} ${ITEMS[c.k].n}`,col:ITEMS[c.k].c,life:1,small:1});w.carry=null}
       if(w.energy<20&&!w.hold){goBreak(w,true);break}
       if(!w.task||beltOK(w)){w.state='back';w.path=pathBack(w);break}
@@ -458,7 +499,7 @@ function equip(w,i,id){
 }
 function scrap(id){const a=S.inv.find(a=>a.id===id);if(!a)return;S.inv=S.inv.filter(x=>x!==a);S.money+=SCRAP[a.rar];if(S.drop===a)S.drop=null;sfx('coin');ui()}
 function upgrade(k){const G=GLOBAL[k],l=S.up[k];if(l>=G.cost.length||S.money<G.cost[l])return;S.money-=G.cost[l];S.up[k]++;toast(`${G.n} nível ${S.up[k]}!`);sfx('pop');ui()}
-function buyTech(k){const T=TECH[k];if(S.tech.has(k)||(T.req&&!S.tech.has(T.req))||S.money<T.cost)return;S.money-=T.cost;S.tech.add(k);toast(`Pesquisa pronta: ${T.n}!`);sfx('pop');ui()}
+function buyTech(k){const T=TECH[k];if(S.tech.has(k)||(T.req&&!S.tech.has(T.req))||S.money<T.cost)return;if(T.zone&&S.zone<T.zone){toast(`${T.n} só cabem no ${ZONES[T.zone].n}. Expanda a oficina primeiro.`,1);return}S.money-=T.cost;S.tech.add(k);toast(`Pesquisa pronta: ${T.n}!`);sfx('pop');ui()}
 function buyDecor(k){const D=DECOR[k];if(S.decor.has(k)||S.money<D.cost)return;S.money-=D.cost;S.decor.add(k);toast(`${D.n} na oficina! A equipe ficou mais animada.`);sfx('pop');ui()}
 function fix(w){
   if(w.machine&&w.broken){if(S.money<MACH.fix)return;S.money-=MACH.fix;w.broken=false}
@@ -485,7 +526,7 @@ function eventsHour(){
   end.forEach(e=>toast(`Acabou: ${EVENTS[e.type].n}.`));
   S.evCool--;
   if(S.evCool<=0&&Math.random()<.07){
-    const opts=Object.entries(EVENTS).filter(([k])=>!hasEv(k)&&!(k==='boom'&&!S.un.has('gpu'))&&!(k==='apagao'&&!S.workers.some(w=>w.belt)));
+    const opts=Object.entries(EVENTS).filter(([k,E])=>E.w>0&&!hasEv(k)&&!(k==='boom'&&!S.un.has('gpu'))&&!(k==='apagao'&&!S.workers.some(w=>w.belt)));
     const tot=opts.reduce((a,[,E])=>a+E.w,0);let r=Math.random()*tot;
     for(const[k,E]of opts){r-=E.w;if(r<=0){startEvent(k);break}}
     S.evCool=10;
@@ -512,10 +553,10 @@ function marketHour(){
 /* ---------- conquistas ---------- */
 function checkAch(){
   if(!S||S.demo)return;
-  const W=S.workers,t={d1:S.stats.del>0,m1k:S.money>=1000,m10k:S.money>=10000,team4:W.length>=4,gpu:S.stats.gpu>0,pc:S.stats.pc>0,master:S.stats.master>0,
+  const W=S.workers,t={d1:S.stats.del>0,m1k:S.money>=1000,m10k:S.money>=10000,team4:W.length>=4,gpu:S.stats.gpu>0,pc:S.stats.pc>0,srv:(S.stats.srv||0)>0,master:S.stats.master>0,
     nowalk:W.length>=3&&W.every(w=>w.belt),leg:S.stats.leg>0,contra:S.stats.contra>0,robot:W.some(w=>w.machine),zone2:S.zone>=2,decor:S.decor.size+S.furn.filter(f=>FURN[f.t].m).length>=4,day10:S.day>=10,goal:S.money>=GOAL||(S.fr||0)>0};
   for(const A of ACH)if(t[A.id]&&!S.ach.has(A.id)){S.ach.add(A.id);
-    if(A.r.crate)S.free+=A.r.crate;if(A.r.money)S.money+=A.r.money;
+    if(A.r.crate)S.free+=A.r.crate;if(A.r.money){S.money+=A.r.money;book('bonus',A.r.money)}
     sfx('ach');showAch(A);header();if(S.tab==='mel')renderPane()}
 }
 function showAch(A){
@@ -533,26 +574,28 @@ function step(dt){
   S.hacc+=dt;const H=hourLen();while(S.hacc>=H){S.hacc-=H;hourTick()}
 }
 function hourTick(){
-  if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer).length<3))newOffer();
+  if(S.offers.length<1||(S.hour%4===0&&S.offers.filter(o=>!o.contra&&!o.streamer&&!o.licit).length<3))newOffer();
+  if(!S.demo&&S.day>=6&&S.hour===10&&S.day>=(S.licitNext||6)&&S.un.has('cpu')){const o=newOffer('licit');S.licitNext=S.day+3;toast(`Licitação aberta: ${o.client} quer ${o.qty} ${ITEMS[o.item].n} Boa ou melhor e paga ${fmt(o.pay)}.`);sfx('alert')}
   S.offers.forEach(o=>o.exp--);S.offers=S.offers.filter(o=>o.exp>0);
   if(!S.demo)rivalHour();
   supplyHour();
   for(const o of S.active){o.left--;
     if(o.left===4){const h=haveOf(o);if(h<o.qty){toast(`Faltam 4 horas para o pedido de ${o.client} (${h} de ${o.qty} ${ITEMS[o.item].n}).`);sfx('alert')}}
-    if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
+    if(o.left<=0){o.fin=1;{const c=o.cid&&S.contracts.find(c=>c.id===o.cid);if(c){c.streak=0;c.fails++;if(c.fails>=2){S.contracts=S.contracts.filter(x=>x!==c);toast(`${c.client} cancelou o contrato depois de dois atrasos.`)}}}S.rep=Math.max(0,S.rep-(o.contra?.2:.5));S.missToday=true;book('late',1);toast(`Perdemos o prazo de ${o.client}. Reputação caiu.`);sfx('bad')}}
   S.active=S.active.filter(o=>!o.fin);
-  if(!S.demo)eventsHour();marketHour();
+  if(!S.demo)eventsHour();marketHour();bizHour();
   S.hour++;if(S.hour>=24){S.hour=0;S.day++;midnight();if(CFG.auto&&!S.over)save()}
-  if(!S.won&&S.money>=goalOf()){S.won=true;const nc=CITIES[(S.fr||0)+1];over('Você virou um império!',`Chegou a ${fmt(S.money)} em ${S.day} dias.`+(nc?` Dá para abrir uma filial em ${nc}: você começa uma oficina nova do zero, mas mantém as pesquisas, as receitas e os acessórios, e todo pedido paga +15% pela marca conhecida. A meta dobra.`:' Você já está em todas as cidades!'),'Continuar aqui',nc?`Abrir filial em ${nc}`:null)}
+  if(!S.won&&S.money>=goalOf()){S.won=true;const nc=CITIES[(S.fr||0)+1],R=recordWin(),M=CITYMOD[(S.fr||0)+1];
+    over(`Você virou um império! ${starTxt(R.st)}`,`Chegou a ${fmt(S.money)} em ${R.d} dias${R.best?(R.old?` (recorde novo! antes: ${R.old} dias)`:' (seu primeiro recorde)'):` (recorde: ${R.old} dias)`}. Três estrelas é chegar em até ${STAR_DAYS[S.diff??1][0]} dias.`+(nc?` Dá para abrir uma filial em ${nc} (${M.n}: ${M.d}): você começa uma oficina nova do zero, mas mantém as pesquisas, as receitas e os acessórios, e todo pedido paga +15% pela marca conhecida. A meta dobra.`:' Você já está em todas as cidades!'),'Continuar aqui',nc?`Abrir filial em ${nc}`:null)}
   hourly();
 }
 function midnight(){
-  const sal=S.workers.reduce((a,w)=>a+salary(w),0),rent=80+S.zone*70,pow=Math.round(S.workers.reduce((a,w)=>a+powerOf(w),0));
-  const mult=DIFFS[S.diff??1].bills;S.money-=Math.round((sal+rent+pow)*mult);S.dayStart=S.money;S.heat=Math.max(0,S.heat-.04);
-  midnightExtras();
-  toast(`Meia-noite: salários ${fmt(sal*mult)} + aluguel ${fmt(rent*mult)}${pow?` + luz ${fmt(pow*mult)}`:''}.`);
+  const L=closeDay();S.dayStart=S.money;S.heat=Math.max(0,S.heat-.04);
+  midnightExtras();bizMidnight();
+  if(S.demo||CFG.daycard===false)toast(`Meia-noite: salários ${fmt(L.sal)} + aluguel ${fmt(L.rent)}${L.pow?` + luz ${fmt(L.pow)}`:''}${L.tax?` + impostos ${fmt(L.tax)}`:''}.`);else showDay(L);
   if(S.money<0){if(!S.bail){S.bail=true;S.money+=1500;toast('O banco emprestou $1.500. Só acontece uma vez!')}
     else{S.over=true;sfx('bad');over('Faliu!',`A oficina fechou no dia ${S.day}. Dica: entregar pedidos paga bem mais que vender no mercado.`,'Recomeçar')}}
+  ledgerOf(S.day).start=Math.round(S.money);
 }
 function over(t,p,b,b2){if(S.demo)return;$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ovB2').textContent=b2||'';$('ovB2').hidden=!b2;$('ov').classList.add('show');S.speed=0}
 /* toast(m) = notificação (some se o jogador desligar Notificações);
@@ -574,8 +617,9 @@ function rivalHour(){
   toast(`A TechNova pegou o pedido de ${o.client}. Suba sua reputação para ganhar deles!`);
 }
 function midnightExtras(){
+  goalMidnight();
   const R=S.rival||(S.rival={rep:2.6,steal:0});
-  const target=Math.min(4.6,2.6+S.day*.045+(S.fr||0)*.3);R.rep=Math.max(1,Math.min(5,R.rep+(target-R.rep)*.25+rnd(-.12,.12)));
+  const target=Math.min(4.8,2.7+S.day*.085+(S.fr||0)*.3+cityMod('riv')+(DIFFS[S.diff??1].riv||0));R.rep=Math.max(1,Math.min(5,R.rep+(target-R.rep)*.25+rnd(-.12,.12)));
   for(const c of S.contracts||[]){if(S.day<c.next)continue;c.next=S.day+3;
     const pay=Math.round(c.pay*(1+Math.min(.5,.1*c.streak)));
     S.active.push({id:uid++,item:c.item,client:c.client,qty:c.qty,dl:c.dl,left:c.dl,pay,minQ:c.minQ,cid:c.id,exp:0});
@@ -585,6 +629,26 @@ function midnightExtras(){
     if(w.ask){w.askD=(w.askD||0)+1;if(w.askD>=2){answerRaise(w,false,true)}continue}
     if(w.days>=6&&Math.random()<.3){w.ask=Math.max(5,Math.round(salary(w)*.2/5)*5);w.askD=0;say(w,'Posso falar com você?',true);toast(`${w.name} quer um aumento de ${fmt(w.ask)}/dia. Responda no card dele, na Equipe.`);sfx('alert')}}
 }
+/* ---------- metas: uma por vez a partir do dia 3, com prêmio; a próxima chega no dia seguinte ---------- */
+function newGoal(){const ks=[...S.un],T=[];
+  T.push(()=>{const pool=ks.filter(k=>RECIPES[k].res),k=pick(pool.length?pool:ks),n=Math.max(4,Math.round(26/Math.sqrt(ITEMS[k].price/14)*(1+S.day*.04)/3));return{t:'make',k,n,d:`Monte ${n} ${ITEMS[k].n}`}});
+  T.push(()=>{const n=3+Math.floor(S.day/5);return{t:'deliv',n,d:`Entregue ${n} pedidos`}});
+  T.push(()=>{const n=Math.max(4,Math.round(5+S.day*.4));return{t:'qual',n,d:`Monte ${n} peças Boa ou melhor`}});
+  if(S.rep>=3.5||S.day>=8)T.push(()=>({t:'vip',n:2,d:'Entregue 2 pedidos VIP, de streamer ou de licitação'}));
+  T.push(()=>({t:'clean',n:2,d:'Passe 2 dias sem perder nenhum prazo'}));
+  const g=pick(T)();g.p=0;g.end=S.day+2;g.money=Math.round((300+S.day*100)*(1+.15*(S.fr||0))/50)*50;g.crate=S.day>=7?1:0;S.goal=g;
+  toast(`Nova meta: ${g.d}. Prêmio ${fmt(g.money)}${g.crate?' + caixa de acessórios':''}.`);sfx('alert')}
+function goalTick(kind,k,qi){const g=S&&S.goal;if(!g||S.demo)return;
+  if((g.t==='make'&&kind==='make'&&k===g.k)||(g.t==='qual'&&kind==='make'&&qi>=1)||(g.t==='deliv'&&kind==='deliv')||(g.t==='vip'&&kind==='vip')||(g.t==='clean'&&kind==='clean'))g.p++;
+  if(g.p>=g.n){S.money+=g.money;book('bonus',g.money);S.free+=g.crate;S.goalN=(S.goalN||0)+1;S.goal=null;S.goalNext=S.day+1;
+    floaters.push({x:1.3,y:7.9,txt:'Meta! +'+fmt(g.money),col:'#f2a541',life:1.6});toast(`Meta cumprida: ${g.d}! Ganhou ${fmt(g.money)}${g.crate?' e uma caixa de acessórios':''}.`);sfx('ach')}}
+function goalMidnight(){if(S.demo)return;const g=S.goal;
+  if(g&&g.t==='clean'){if(S.missToday)g.p=0;else goalTick('clean')}S.missToday=false;
+  if(S.goal&&S.day>S.goal.end){toast(`A meta "${S.goal.d}" acabou sem ser cumprida. Amanhã chega outra.`);S.goal=null;S.goalNext=S.day+1}
+  if(!S.goal&&S.day>=(S.goalNext||3))newGoal()}
+/* especialização: escolhe um dos dois caminhos do nível (o outro fica fechado) */
+function pickSpec(k){const T=SPECS.find(T=>T.o[k]);if(!T||!S.un.has(T.req)||Object.keys(T.o).some(hasSpec)||S.money<T.cost)return;
+  S.money-=T.cost;(S.specs||(S.specs=[])).push(k);toast(`Especialização escolhida: ${T.o[k].n}!`);sfx('ach');ui()}
 function answerRaise(w,yes,silent){
   if(!w||!w.ask)return;
   if(yes){w.raise=(w.raise||0)+w.ask;w.glad=4;w.energy=Math.min(100,w.energy+25);say(w,'Valeu, chefe!',true);toast(`${w.name} ficou feliz com o aumento e vai cansar menos por uns dias.`)}
@@ -596,11 +660,12 @@ function answerRaise(w,yes,silent){
 function quitWorker(w){refund(w);if(w.belt)w.belt.acc.forEach(a=>a&&S.inv.push(a));S.workers=S.workers.filter(x=>x!==w);if(S.sel===w.id)S.sel=S.workers[0]?.id??null}
 function openFranchise(){
   const fr=(S.fr||0)+1,city=CITIES[fr];if(!city)return;
-  const keep={tech:S.tech,un:S.un,inv:[...S.inv,...S.workers.flatMap(w=>w.belt?w.belt.acc.filter(Boolean):[])],ach:S.ach,stats:S.stats,diff:S.diff,slot:S.slot,day:S.day,free:S.free,rival:S.rival,mh:S.mh,mk:S.mk};
+  const keep={tech:S.tech,un:S.un,specs:S.specs||[],inv:[...S.inv,...S.workers.flatMap(w=>w.belt?w.belt.acc.filter(Boolean):[])],ach:S.ach,stats:S.stats,diff:S.diff,slot:S.slot,day:S.day,free:S.free,rival:S.rival,mh:S.mh,mk:S.mk};
   const tut=CFG.tutDone;CFG.tutDone=true;fresh({diff:keep.diff});CFG.tutDone=tut;
-  Object.assign(S,keep);S.rival={rep:Math.min(4.6,2.6+.3*fr),steal:0};S.fr=fr;S.city=fr;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
+  Object.assign(S,keep);S.rival={rep:Math.min(4.8,2.6+.3*fr+(CITYMOD[fr].riv||0)),steal:0};S.fr=fr;S.city=fr;S.frDay0=S.day;S.rep=3;S.money=DIFFS[S.diff??1].money+1500*fr;S.dayStart=S.money;S.tut=-1;
   TRUCKS=[];G3.actors.clear();
-  toast(`Bem-vindo à filial de ${city}! Nova meta: ${fmt(goalOf())}.`);sfx('ach');
+  S.ledg=[];ledgerOf(S.day);
+  toast(`Bem-vindo à filial de ${city}! ${CITYMOD[fr].n}: ${CITYMOD[fr].d} Nova meta: ${fmt(goalOf())}.`);sfx('ach');
 }
 
 /* começo do jogo: o jogador monta a oficina antes do primeiro funcionário chegar */

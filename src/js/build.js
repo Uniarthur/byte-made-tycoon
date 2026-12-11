@@ -27,7 +27,7 @@ function buildClick(x,y){
   if(BUILD.sel){
     const F=FURN[t],cost=priceOf(t);if(S.money<cost){toast(`Falta dinheiro: ${F.n} custa ${fmt(cost)}.`,1);return}
     const r=canPlace(t,g.x,g.y,undefined,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
-    S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();
+    S.money-=cost;if(S.kit&&S.kit[t]>0)S.kit[t]--;const f=newFurn(t,g.x,g.y,BUILD.rot);if(!cost)f.free=1;relayout();placeFx(f,true);
     {const c=fCenter(f);floaters.push({x:c.x,y:c.y,txt:cost?'-'+fmt(cost):'Grátis',col:cost?'#e5484d':'#2fb67c',life:1,small:1})}
     if(S.setup){setupCheck();if(!S.setup){BUILD.sel=null;ui();closeDrawer();return}if(!(S.kit[t]>0))BUILD.sel=nextKit()}
     sfx('pop');S.stats.built=(S.stats.built||0)+1;
@@ -36,7 +36,7 @@ function buildClick(x,y){
   }else{
     const f=furnById(BUILD.move);if(!f){buildReset();return}
     const r=canPlace(f.t,g.x,g.y,f.id,BUILD.rot);if(!r.ok){toast(r.why,1);sfx('bad');return}
-    f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
+    f.x=g.x;f.y=g.y;f.r=BUILD.rot;relayout();placeFx(f,false);BUILD.move=null;BUILD.pick=f.id;sfx('pop');renderPane();
   }
 }
 function sellFurn(id){
@@ -54,7 +54,7 @@ function buildHTML(){
     h+=`<div class="tk bpick"><b>${F.n}</b>${w?` <small>de ${esc(w.name)}</small>`:''}<div class="row"><button class="btn sm main" data-fmove="${f.id}">${BUILD.move===f.id?'Clique no novo lugar…':'Mover'}</button><button class="btn sm" data-frot="${f.id}">Girar</button><button class="btn sm" data-fsell="${f.id}" ${why?`title="${why}"`:''}>Vender · +${fmt(Math.floor(F.cost/2))}</button></div>${why?`<small class="m">${why}</small>`:''}</div>`}
   const cnt=t=>furnOf(t).length;
   h+=`<h3>Móveis <small class="mor">estoque ${stockTotal()}/${capacity()} · ânimo +${Math.round(morale()*100)}%</small></h3><div class="shopg">`;
-  h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k);return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)?'disabled':''}>${on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
+  h+=FURN_ORDER.map(k=>{const F=FURN[k],on=BUILD.sel===k,n=cnt(k),cap=k==='desk'?DESK_CAP[S.zone]:0,full=cap&&n>=cap;return`<div class="shop${on?' on':''}"><div class="pic">${artImg('f:'+k)}${cap?`<span class="cnt${full?' full':''}">${n}/${cap}</span>`:n?`<span class="cnt">×${n}</span>`:''}</div><b>${F.n}</b><small>${F.d}${full&&ZONES[S.zone+1]?` <em class="capm">Para mais bancadas, expanda para o ${ZONES[S.zone+1].n}.</em>`:''}</small><button class="btn sm${on||(S.setup&&S.kit[k]>0)?' main':''}" data-place="${k}" ${S.money<priceOf(k)||full?'disabled':''}>${full?'Limite da área':on?'Colocando…':priceOf(k)?fmt(priceOf(k)):'Grátis'}</button></div>`}).join('')+'</div>';
   {let x='';const nd=nDocks();
     x+=`<h3>Área externa</h3>`
      +artRow('x:dock',`<b>Docas de carga</b> <small class="cnt">${nd}/${DOCKX.length}</small><small class="d">${nd<DOCKX.length?`A próxima doca abre junto quando você expandir para ${ZONES[nd].n}.`:'Uma doca na frente de cada área: todas abertas.'}</small>`)
@@ -116,7 +116,7 @@ function rotateFurn(id){
   const f=furnById(id);if(!f)return;const c=fCenter(f),r=(fRot(f)+1)%4,Z=fSize(f.t,r);
   const x=Math.round((c.x-Z.w/2)/CELL)*CELL,y=Math.round((c.y-Z.h/2)/CELL)*CELL,ok=canPlace(f.t,x,y,f.id,r);
   if(!ok.ok){toast('Não dá para girar aqui: '+ok.why.toLowerCase(),1);sfx('bad');return}
-  f.x=x;f.y=y;f.r=r;relayout();sfx('pop');renderPane();
+  f.x=x;f.y=y;f.r=r;relayout();placeFx(f,false);sfx('pop');renderPane();
 }
 
 /* depósito do outro lado da rua: terreno à venda ou galpão de estoque com empilhadeira */
@@ -249,7 +249,7 @@ function drawAnxFX(dt){
       ctx.lineWidth=.16*(1-u)+.02;ctx.strokeStyle='#ffffff';ctx.stroke()}
     else if(p.k==='glow'){ctx.globalAlpha=1-u;C(a,b,.09*(1-u)+.02,'#bfe6ff')}
     else if(p.k==='conf'){ctx.save();ctx.globalAlpha=u>.8?(1-u)*5:1;ctx.translate(a,b);ctx.rotate(p.rot);ctx.scale(1,Math.abs(Math.cos(p.fl))*.85+.15);ctx.fillStyle=p.c;ctx.fillRect(-.11,-.065,.22,.13);ctx.restore()}
-    else if(p.k==='banner'){const s=easeBack(p.life/.3),al=u>.75?(1-u)*4:1,str='DEPÓSITO PRONTO!';ctx.globalAlpha=al;
+    else if(p.k==='banner'){const s=easeBack(p.life/.3),al=u>.75?(1-u)*4:1,str=p.str||'DEPÓSITO PRONTO!';ctx.globalAlpha=al;
       txt(str,a+.07,b+.1,.8*s,'#1f2433','center',900);txt(str,a,b,.8*s,'#ffd23f','center',900,'#1f2433')}}
   ctx.restore();
 }
