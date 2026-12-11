@@ -24,3 +24,18 @@ jobs:
           open('/tmp/game.js','w',encoding='utf-8').write(max(js,key=len))
           PY
           node --check /tmp/game.js
+
+  robo:
+    name: Robô joga alguns dias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar o navegador do robô
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Jogar (falha se travar, der erro, engarrafar ou falir)
+        run: python3 tools/robo/robo.py

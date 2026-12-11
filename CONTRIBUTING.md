@@ -35,6 +35,7 @@ python3 build.py --check
 | `src/template.html` | Estrutura da página: painéis, barra de ferramentas, menus e telas. |
 | `src/styles.css` | Todo o visual da interface (cores, botões, painéis, celular). |
 | `src/js/core.js` | **Regras do jogo.** Preços, receitas, traços dos funcionários, esteiras, acessórios, eventos, conquistas, áreas da oficina, pedidos, como os funcionários trabalham e as contas da meia-noite. |
+| `src/js/biz.js` | **Negócio:** livro-caixa do dia e tela de Finanças, aluguel e impostos, defeitos e devoluções, decisões com duas saídas (`CHOICES`), lances nas licitações, promoção da rival, campanha de marketing, clima do dia, jeito de cada cidade (`CITYMOD`) e as estrelas da meta (`STAR_DAYS`). |
 | `src/js/layout.js` | Móveis (`FURN`), grade do piso, caminhos dos funcionários (A*), traçado das esteiras e a checagem de onde um móvel cabe. |
 | `src/js/ui.js` | Painéis e botões: pedidos, equipe, estoque, melhorias, pesquisa e o tutorial. |
 | `src/js/people.js` | Funcionários 3D low poly: corpo, uniforme ByteMade, cabelos e as poses animadas (andar, correr, sentar, digitar, bater palmas, carregar caixa). |
@@ -42,7 +43,9 @@ python3 build.py --check
 | `src/js/draw.js` | Desenho da oficina em perspectiva: piso, paredes, mesas, estante, esteiras, câmera e zoom. |
 | `src/js/trucks.js` | Veículos que encostam na doca: a van do fornecedor e o carro de cada loja que vem buscar o pedido. As pinturas ficam em `LIVERY`. |
 | `src/js/build.js` | Modo Construir: catálogo, fantasma verde/vermelho, girar (R), mover e vender móveis, e o kit grátis do começo do jogo. |
-| `src/js/menu.js` | Som e música, saves, tela inicial, configurações e a linha que inicia o jogo. |
+| `src/js/art.js` | Figuras dos painéis: cada peça e móvel desenhado uma vez numa tela escondida e guardado como imagem (`ITEM_ART` para as peças). |
+| `src/js/anim.js` | Animações: pôr do sol e luzes acendendo, carros que freiam, móveis caindo no lugar, obra da área nova e o clima na tela (chuva, nuvens, poças e guarda-chuvas). |
+| `src/js/menu.js` | Som e música (que muda com a hora do dia e abafa na chuva), saves, tela inicial, configurações e a linha que inicia o jogo. |
 | `models/` | Modelos 3D originais (`.glb`) e a licença deles. |
 
 Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de código (`core.js` abre com `{` e `menu.js` fecha com `}`). Por isso, uma função de um arquivo enxerga as dos outros.
@@ -50,14 +53,16 @@ Os arquivos de `src/js/` são colados em sequência dentro de um único bloco de
 ### Mudanças comuns
 
 - **Balancear o jogo** (preços, salários, tempos, metas): constantes no topo de `src/js/core.js`, como `ITEMS`, `RECIPES`, `LV`, `BELTS`, `GLOBAL`, `DECOR`, `EVENTS` e `GOAL`.
-- **Novo produto:** adicione em `ITEMS` e `RECIPES` (`core.js`) e desenhe o ícone dele na função `icon()` (`draw.js`).
+- **Novo produto:** adicione em `ITEMS` e `RECIPES` (`core.js`), desenhe o ícone pequeno na função `icon()` (`draw.js`) e a figura do painel em `ITEM_ART` (`art.js`).
+- **Nova decisão:** adicione uma função em `CHOICES` (`biz.js`) que devolve o card (título, texto e as duas saídas) ou `null` quando não faz sentido agora, e o nome dela na lista do sorteio em `choiceHour()`.
 - **Novo evento aleatório:** adicione em `EVENTS` e trate o efeito onde ele é usado (procure por `hasEv(`).
 - **Nova conquista:** adicione em `ACH` e a condição na função `checkAch()` (`core.js`).
 - **Novo corte de cabelo:** adicione o nome em `HAIR_M` ou `HAIR_F` e monte os blocos dele na função `hair()` (`people.js`).
 - **Mudar o uniforme:** cores `UNI`, `UNI_D` e `NAVY` no começo de `buildPeople()` (`people.js`).
 - **Novo móvel:** adicione em `FURN` (`layout.js`), em `FURN_ORDER` (`build.js`) e crie a função de desenho dele em `draw.js` (veja `drawSofa`).
 - **Pintura de uma loja nova:** adicione o nome em `CLIENTS` (`core.js`) e a pintura em `LIVERY` (`trucks.js`): modelo, cor da lataria, cor da cabine e o adesivo.
-- **Contratos, rival e filiais:** final de `core.js` (`midnightExtras`, `rivalHour`, `openFranchise`, `CITIES`).
+- **Contratos, rival e filiais:** final de `core.js` (`midnightExtras`, `rivalHour`, `openFranchise`, `CITIES`) e `biz.js` (lances, promoção, `CITYMOD`).
+- **Balancear contas e dificuldade:** `RENT`, `taxOf()` e `DEFECT` (`biz.js`) e o que cada dificuldade muda em `DIFFS` (`menu.js`). Depois rode o robô (abaixo) com `--dias 25` para ver em que dia ele bate a meta.
 - **Textos da interface:** a maioria está em `ui.js` e `template.html`.
 
 ## Fluxo de trabalho (branches e Pull Requests)
@@ -92,4 +97,16 @@ Os modelos 3D são de [Kenney](https://kenney.nl) e [Quaternius](https://quatern
 
 ## Checagem automática
 
-Todo PR roda `.github/workflows/check.yml`: confere se o `index.html` e o `models.js` foram gerados pelo `build.py` e se o JavaScript não tem erro de sintaxe. Se der vermelho, rode `python3 build.py`, faça commit dos arquivos gerados e envie de novo.
+Todo PR roda `.github/workflows/check.yml`, com duas partes:
+
+1. **Checar build:** confere se o `index.html` e o `models.js` foram gerados pelo `build.py` e se o JavaScript não tem erro de sintaxe. Se der vermelho, rode `python3 build.py`, faça commit dos arquivos gerados e envie de novo.
+2. **Robô joga alguns dias:** o robô de `tools/robo/` abre o jogo num navegador sem janela e joga sozinho três partidas curtas (Normal no Automático, Normal no manual e Difícil). Fica vermelho se a página der erro, se a oficina passar 12 horas com todo mundo parado ou 36 horas sem entregar nada, se entregar bem menos que o normal, se os caminhões engarrafarem ou se o robô falir no Fácil ou no Normal.
+
+Para rodar o robô na sua máquina:
+
+```bash
+pip install playwright
+python -m playwright install chromium
+python3 tools/robo/robo.py              # as mesmas partidas do CI
+python3 tools/robo/robo.py --dias 25    # partidas longas, para ver em que dia bate a meta
+```
